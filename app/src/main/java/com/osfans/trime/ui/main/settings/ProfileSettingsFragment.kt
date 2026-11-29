@@ -22,8 +22,8 @@ import com.osfans.trime.core.data.DataManager
 import com.osfans.trime.core.data.DataStorageMode
 import com.osfans.trime.core.data.UserDataBackup
 import com.osfans.trime.core.data.UserDataManager
-import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.dictionary.DictionaryEnhancement
+import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.prefs.PreferenceDelegate
 import com.osfans.trime.ui.common.PaddingPreferenceFragment
 import com.osfans.trime.ui.common.withLoadingDialog

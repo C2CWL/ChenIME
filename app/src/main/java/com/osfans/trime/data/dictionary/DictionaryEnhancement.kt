@@ -32,8 +32,7 @@ object DictionaryEnhancement {
     private val file get() = UserDataManager.userDataDir.resolve("custom_phrase.txt")
     private val importFile get() = UserDataManager.userDataDir.resolve(IMPORT_FILE)
 
-    fun decode(value: String): Set<String> =
-        value.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    fun decode(value: String): Set<String> = value.split(',').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
 
     fun encode(ids: Collection<String>): String = ids.joinToString(",")
 
@@ -75,12 +74,11 @@ object DictionaryEnhancement {
         return out.joinToString("\n").trimEnd('\n') + "\n"
     }
 
-    private fun readCustomPhrase(context: Context): String =
-        if (file.exists()) {
-            file.readText()
-        } else {
-            context.assets.open("shared/custom_phrase.txt").bufferedReader().use { it.readText() }
-        }
+    private fun readCustomPhrase(context: Context): String = if (file.exists()) {
+        file.readText()
+    } else {
+        context.assets.open("shared/custom_phrase.txt").bufferedReader().use { it.readText() }
+    }
 
     private fun writeAtomic(target: java.io.File, content: String) {
         val atomic = AtomicFile(target)
@@ -94,17 +92,15 @@ object DictionaryEnhancement {
         }
     }
 
-    suspend fun saveImport(text: String) =
-        withContext(Dispatchers.IO) {
-            require(text.toByteArray(Charsets.UTF_8).size <= MAX_IMPORT_BYTES) { "文件超过 1 MiB" }
-            parseImport(text)
-            writeAtomic(importFile, text)
-        }
+    suspend fun saveImport(text: String) = withContext(Dispatchers.IO) {
+        require(text.toByteArray(Charsets.UTF_8).size <= MAX_IMPORT_BYTES) { "文件超过 1 MiB" }
+        parseImport(text)
+        writeAtomic(importFile, text)
+    }
 
-    suspend fun clearImport() =
-        withContext(Dispatchers.IO) {
-            if (importFile.exists()) check(importFile.delete()) { "无法删除导入词典" }
-        }
+    suspend fun clearImport() = withContext(Dispatchers.IO) {
+        if (importFile.exists()) check(importFile.delete()) { "无法删除导入词典" }
+    }
 
     suspend fun apply(
         context: Context,

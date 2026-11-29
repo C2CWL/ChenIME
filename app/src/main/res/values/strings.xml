@@ -354,10 +354,8 @@
     <string name="dict_categories">Preset categories</string>
     <string name="dict_categories_summary">Choose narrow word lists such as drug names or medical terms.</string>
     <string name="dict_cat_drug_generic">Generic drug names</string>
-    <string name="dict_cat_drug_patent">Chinese patent medicines</string>
     <string name="dict_cat_exam_lab">Exams and lab tests</string>
     <string name="dict_cat_common_disease">Common diseases</string>
-    <string name="dict_cat_tcm_herb">Common herbal medicines</string>
     <string name="dict_import">Import custom dictionary</string>
     <string name="dict_import_summary">UTF-8 text: word&lt;TAB&gt;code, one entry per line.</string>
     <string name="dict_clear_import">Clear imported dictionary</string>

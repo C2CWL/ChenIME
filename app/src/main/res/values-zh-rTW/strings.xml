@@ -338,10 +338,8 @@
     <string name="dict_categories">預設分類</string>
     <string name="dict_categories_summary">選擇藥品、檢驗、疾病等小型專用詞表。</string>
     <string name="dict_cat_drug_generic">西藥通用名</string>
-    <string name="dict_cat_drug_patent">成藥</string>
     <string name="dict_cat_exam_lab">检查檢驗</string>
     <string name="dict_cat_common_disease">常見疾病</string>
-    <string name="dict_cat_tcm_herb">常用中藥</string>
     <string name="dict_import">匯入自訂詞典</string>
     <string name="dict_import_summary">UTF-8 文本：词语&lt;TAB&gt;编码，每行一条。</string>
     <string name="dict_clear_import">清除匯入詞典</string>

@@ -357,11 +357,9 @@
     <string name="dict_cat_banking">银行支付</string>
     <string name="dict_cat_legal">法律常识</string>
     <string name="dict_cat_it">计算机与互联网</string>
-    <string name="dict_cat_education">教育考试</string>
     <string name="dict_cat_transport">交通汽车</string>
     <string name="dict_cat_property">房产家居</string>
     <string name="dict_cat_workplace">职场办公</string>
     <string name="dict_cat_tech">科学技术</string>
     <string name="dict_cat_sports">运动健身</string>
-    <string name="dict_cat_food">烹饪食材</string>
 </resources>

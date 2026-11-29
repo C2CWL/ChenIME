@@ -25,7 +25,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 TREE_SOURCES = [
     ("app/src/main/assets/shared/cn_dicts", "cn_dicts"),
-    ("app/src/main/assets/shared/chen_dicts", "chen_dicts"),
     ("app/src/main/assets/shared/lua", "lua"),
     ("app/src/main/assets/shared/rime_frost", "rime_frost"),
     ("app/data/rime-frost/opencc", "opencc"),

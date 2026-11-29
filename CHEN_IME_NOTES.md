@@ -316,8 +316,10 @@ candidate position), limited to 1 MiB / 10,000 entries; imported entries live in
 `chen_dict_import.txt` and can be cleared without removing presets. Every change
 is written atomically with Rime user data closed and followed by deploy. Disabled
 means no extra entries are written or loaded. Presets are filtered against the bundled White Frost dictionaries so they
-primarily add missing terms. Words are input aids, not medical advice. Preset assets live in `shared/chen_dicts/` and are included in the White
-Frost update bundle.
+primarily add missing terms. Words are input aids, not medical advice. Preset assets live in `shared/chen_dicts/` and ship with the app. They are
+intentionally excluded from the White Frost update bundle so older releases
+whose updater only allows cn_dicts/lua/rime_frost/opencc can still apply
+bundle updates from Settings.
 
 ### Automatic upstream mirror
 

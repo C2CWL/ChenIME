@@ -6,7 +6,6 @@ on:
       - develop
     paths:
       - 'app/src/main/assets/shared/cn_dicts/**'
-      - 'app/src/main/assets/shared/chen_dicts/**'
       - 'app/src/main/assets/shared/lua/**'
       - 'app/src/main/assets/shared/rime_frost/**'
       - 'app/data/rime-frost/opencc/**'

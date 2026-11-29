@@ -82,6 +82,7 @@ object RimeResourceUpdater {
     private val allowedPrefixes =
         listOf(
             "cn_dicts/",
+            "chen_dicts/",
             "lua/",
             "rime_frost/",
             "opencc/",

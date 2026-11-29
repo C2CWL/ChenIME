@@ -5,13 +5,39 @@
 
 package com.osfans.trime.ime.candidates.compact
 
-/**
- * Decides which candidates get a real view. Everything outside the returned range stays a
- * fixed-width spacer, so the row can still scroll to its full width without measuring a
- * ConstraintLayout for every off-screen candidate.
+/*
+ * Width and scroll helpers for the compact candidate bar, plus the older spacer-window
+ * math kept for tests.
  *
- * A null result means the whole row fits and every item should be real.
+ * The compact bar itself no longer virtualizes off-screen items as hidden spacers:
+ * [compactCandidateDisplayWindow] is always null, so every candidate is a real view.
+ * Rime's compact bulk is at most 16 items, which is cheap enough to bind in full and
+ * avoids the blank-bar bugs caused by FlexboxLayoutManager 3.0.0 reporting scroll
+ * offset 0 in NOWRAP mode.
  */
+
+/**
+ * Display window used by the compact bar. Always null: every candidate is a real
+ * view, so a stale or always-zero Flexbox scroll offset cannot hide items as spacers.
+ */
+fun compactCandidateDisplayWindow(itemCount: Int): IntRange? {
+    if (itemCount < 0) return null
+    return null
+}
+
+/**
+ * Content width of a compact row: item widths plus separators *between* items only.
+ * A trailing separator would add a scrollable gap past the last real candidate.
+ */
+fun compactCandidateContentWidth(widths: List<Int>, separatorWidth: Int): Int {
+    if (widths.isEmpty()) return 0
+    return widths.sum() + separatorWidth.coerceAtLeast(0) * (widths.size - 1)
+}
+
+/** How far the compact bar can scroll before the last candidate reaches the end. */
+fun compactCandidateMaxScroll(widths: List<Int>, barWidth: Int, separatorWidth: Int): Int =
+    (compactCandidateContentWidth(widths, separatorWidth) - barWidth.coerceAtLeast(0)).coerceAtLeast(0)
+
 fun compactCandidateInitialWindow(
     widths: List<Int>,
     barWidth: Int,

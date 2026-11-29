@@ -14,6 +14,7 @@ import splitties.dimensions.dp
 
 class FlexboxVerticalDecoration(
     val drawable: Drawable,
+    private val decorateLast: Boolean = true,
 ) : RecyclerView.ItemDecoration() {
     override fun getItemOffsets(
         outRect: Rect,
@@ -21,6 +22,12 @@ class FlexboxVerticalDecoration(
         parent: RecyclerView,
         state: RecyclerView.State,
     ) {
+        val position = parent.getChildAdapterPosition(view)
+        val itemCount = parent.adapter?.itemCount ?: 0
+        if (!flexboxDecoratesItem(position, itemCount, decorateLast)) {
+            outRect.set(0, 0, 0, 0)
+            return
+        }
         when (parent.layoutDirection) {
             View.LAYOUT_DIRECTION_LTR -> {
                 outRect.right = drawable.intrinsicWidth
@@ -43,8 +50,11 @@ class FlexboxVerticalDecoration(
         state: RecyclerView.State,
     ) {
         val layoutManager = parent.layoutManager as FlexboxLayoutManager
+        val itemCount = parent.adapter?.itemCount ?: 0
         for (i in 0 until layoutManager.childCount) {
             val view = parent.getChildAt(i)
+            val position = parent.getChildAdapterPosition(view)
+            if (!flexboxDecoratesItem(position, itemCount, decorateLast)) continue
             val lp = view.layoutParams as FlexboxLayoutManager.LayoutParams
             val left: Int
             val right: Int

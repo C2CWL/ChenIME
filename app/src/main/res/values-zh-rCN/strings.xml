@@ -359,14 +359,9 @@
     <string name="dict_import_success">词典已导入并部署</string>
     <string name="dict_import_failed">词典导入失败</string>
     <string name="dict_apply_failed">词典设置部署失败，请重试</string>
-    <string name="dict_cat_finance">金融财税</string>
-    <string name="dict_cat_banking">银行支付</string>
-    <string name="dict_cat_legal">法律常识</string>
-    <string name="dict_cat_it">计算机与互联网</string>
-    <string name="dict_cat_transport">交通汽车</string>
-    <string name="dict_cat_property">房产家居</string>
-    <string name="dict_cat_workplace">职场办公</string>
-    <string name="dict_cat_tech">科学技术</string>
-    <string name="dict_cat_sports">运动健身</string>
     <string name="dict_cat_medicine">医学</string>
+    <string name="dict_cat_finance">财经金融</string>
+    <string name="dict_cat_legal">法律</string>
+    <string name="dict_cat_tech">科技</string>
+    <string name="dict_cat_life">生活职场</string>
 </resources>

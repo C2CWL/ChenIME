@@ -1,4 +1,0 @@
-# 房产家居（仅用于输入候选）
-不动产登记	bu dong chan deng ji
-学区房	xue qu fang
-loft	loft

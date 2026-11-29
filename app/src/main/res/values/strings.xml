@@ -360,14 +360,9 @@
     <string name="dict_import_success">Dictionary imported and deployed</string>
     <string name="dict_import_failed">Dictionary import failed</string>
     <string name="dict_apply_failed">Dictionary settings failed to deploy; please retry</string>
-    <string name="dict_cat_finance">Finance and taxation</string>
-    <string name="dict_cat_banking">Banking and payments</string>
-    <string name="dict_cat_legal">Law basics</string>
-    <string name="dict_cat_it">Computing and internet</string>
-    <string name="dict_cat_transport">Transport and cars</string>
-    <string name="dict_cat_property">Housing and home</string>
-    <string name="dict_cat_workplace">Workplace and office</string>
-    <string name="dict_cat_tech">Science and technology</string>
-    <string name="dict_cat_sports">Sports and fitness</string>
     <string name="dict_cat_medicine">Medicine</string>
+    <string name="dict_cat_finance">Finance</string>
+    <string name="dict_cat_legal">Law</string>
+    <string name="dict_cat_tech">Technology</string>
+    <string name="dict_cat_life">Daily life and work</string>
 </resources>

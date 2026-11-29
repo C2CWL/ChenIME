@@ -353,9 +353,6 @@
     <string name="dict_enhancement_summary">Off by default. Adds narrow word lists that prefer terms missing from the bundled White Frost dictionary.</string>
     <string name="dict_categories">Preset categories</string>
     <string name="dict_categories_summary">Choose narrow word lists such as drug names or medical terms.</string>
-    <string name="dict_cat_drug_generic">Generic drug names</string>
-    <string name="dict_cat_exam_lab">Exams and lab tests</string>
-    <string name="dict_cat_common_disease">Common diseases</string>
     <string name="dict_import">Import custom dictionary</string>
     <string name="dict_import_summary">UTF-8 text: word&lt;TAB&gt;code, one entry per line.</string>
     <string name="dict_clear_import">Clear imported dictionary</string>
@@ -363,12 +360,6 @@
     <string name="dict_import_success">Dictionary imported and deployed</string>
     <string name="dict_import_failed">Dictionary import failed</string>
     <string name="dict_apply_failed">Dictionary settings failed to deploy; please retry</string>
-    <string name="dict_cat_drug_usage">Medication and dosage forms</string>
-    <string name="dict_cat_symptom_sign">Symptoms and signs</string>
-    <string name="dict_cat_emergency">Emergencies and first aid</string>
-    <string name="dict_cat_procedure">Clinical procedures</string>
-    <string name="dict_cat_vaccine">Vaccines and immunization</string>
-    <string name="dict_cat_mental_health">Mental health</string>
     <string name="dict_cat_finance">Finance and taxation</string>
     <string name="dict_cat_banking">Banking and payments</string>
     <string name="dict_cat_legal">Law basics</string>
@@ -378,4 +369,5 @@
     <string name="dict_cat_workplace">Workplace and office</string>
     <string name="dict_cat_tech">Science and technology</string>
     <string name="dict_cat_sports">Sports and fitness</string>
+    <string name="dict_cat_medicine">Medicine</string>
 </resources>

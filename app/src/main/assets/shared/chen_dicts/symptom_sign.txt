@@ -1,5 +1,0 @@
-# 症状与体征（仅用于输入候选）
-口唇发绀	kou chun fa gan
-肝颈静脉回流征	gan jing jing mai hui liu zheng
-腹部压痛	fu bu ya tong
-肠鸣音亢进	chang ming yin kang jin

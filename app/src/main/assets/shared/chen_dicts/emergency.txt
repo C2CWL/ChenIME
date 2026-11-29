@@ -1,9 +1,0 @@
-# 急症与急救（仅用于输入候选）
-气道开放	qi dao kai fang
-药物过量	yao wu guo liang
-有机磷中毒	you ji lin zhong du
-急诊分诊	ji zhen fen zhen
-休克指数	xiu ke zhi shu
-创伤评分	chuang shang ping fen
-血液灌流	xue ye guan liu
-血液滤过	xue ye lv guo

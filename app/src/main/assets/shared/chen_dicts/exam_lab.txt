@@ -1,0 +1,34 @@
+# 检查与检验（仅用于输入候选）
+血常规	xue chang gui
+尿常规	niao chang gui
+大便常规	da bian chang gui
+肝功能	gan gong neng
+肾功能	shen gong neng
+电解质	dian jie zhi
+血糖	xue tang
+血脂	xue zhi
+糖化血红蛋白	tang hua xue hong dan bai
+C反应蛋白	c fan ying dan bai
+降钙素原	jiang gai su yuan
+血沉	xue chen
+凝血功能	ning xue gong neng
+甲状腺功能	jia zhuang xian gong neng
+肿瘤标志物	zhong liu biao zhi wu
+心电图	xin dian tu
+动态心电图	dong tai xin dian tu
+心脏彩超	xin zang chao se
+胸部CT	xiong bu ct
+胸部X线	xiong bu x xian
+核磁共振	he ci gong zhen
+脑电图	nao dian tu
+胃镜	wei jing
+肠镜	chang jing
+B超	b chao
+彩超	chao se
+骨密度	gu mi du
+肺功能	fei gong neng
+睡眠监测	shui mian jian ce
+幽门螺杆菌	you men luo gan jun
+结核菌素试验	jie he jun su shi yan
+核酸检测	he suan jian ce
+抗原检测	kang yuan jian ce

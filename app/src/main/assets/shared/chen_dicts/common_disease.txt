@@ -1,0 +1,43 @@
+# 常见疾病与症状（仅用于输入候选）
+高血压	gao xue ya
+低血压	di xue ya
+糖尿病	tang niao bing
+高脂血症	gao zhi xue zheng
+冠心病	guan xin bing
+心律失常	xin lv shi chang
+房颤	fang chan
+脑卒中	nao cu zhong
+偏头痛	pian tou tong
+哮喘	xiao chuan
+慢性阻塞性肺病	man xing zu se xing fei bing
+肺炎	fei yan
+支气管炎	zhi qi guan yan
+扁桃体炎	bian tao ti yan
+鼻炎	bi yan
+鼻窦炎	bi dou yan
+咽炎	yan yan
+胃食管反流	wei shi guan fan liu
+慢性胃炎	man xing wei yan
+胃溃疡	wei kui yang
+肠易激综合征	chang yi jie zong he zheng
+胆囊炎	dan nang yan
+胆结石	dan jie shi
+脂肪肝	zhi fang gan
+肝硬化	gan ying hua
+尿路感染	niao lu gan ran
+肾结石	shen jie shi
+前列腺炎	qian lie xian yan
+甲状腺结节	jia zhuang xian jie jie
+甲亢	jia kang
+甲减	jia jian
+乳腺增生	ru xian zeng sheng
+荨麻疹	xun ma zhen
+湿疹	shi zhen
+痤疮	cuo chuang
+银屑病	yin xie bing
+类风湿关节炎	lei feng shi guan jie yan
+骨质疏松	gu zhi shu song
+颈椎病	jing zhui bing
+腰椎间盘突出	yao zhui jian pan tu chu
+失眠	shi mian
+焦虑症	jiao lv zheng

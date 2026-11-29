@@ -348,4 +348,20 @@
     <string name="frost_update_status_success">已更新至 %1$s</string>
     <string name="frost_update_status_failed">更新失败：%1$s</string>
     <string name="frost_update_status_last_updated">最后更新：%1$s</string>
+    <string name="dict_enhancement">词典增强</string>
+    <string name="dict_enhancement_summary">默认关闭。按需为拼音候选补充窄分类词表，不影响已有词条。</string>
+    <string name="dict_categories">预设分类</string>
+    <string name="dict_categories_summary">选择药品、检验、疾病等小型专用词表。</string>
+    <string name="dict_cat_drug_generic">西药通用名</string>
+    <string name="dict_cat_drug_patent">中成药</string>
+    <string name="dict_cat_exam_lab">检查检验</string>
+    <string name="dict_cat_common_disease">常见疾病</string>
+    <string name="dict_cat_tcm_herb">常用中药</string>
+    <string name="dict_import">导入自定义词典</string>
+    <string name="dict_import_summary">UTF-8 文本：词语&lt;TAB&gt;编码，每行一条。</string>
+    <string name="dict_clear_import">清除导入词典</string>
+    <string name="dict_clear_import_summary">仅删除导入词条，保留预设分类。</string>
+    <string name="dict_import_success">词典已导入并部署</string>
+    <string name="dict_import_failed">词典导入失败</string>
+    <string name="dict_apply_failed">词典设置部署失败，请重试</string>
 </resources>

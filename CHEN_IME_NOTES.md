@@ -305,3 +305,17 @@ The pinyin schema's mixed English (`melt_eng` inside `rime_frost`) is unchanged.
 ## Pinyin candidate panel
 
 The expanded pinyin panel keeps syllable filters. Frequency, the single-character toggle, stroke filtering and the handwriting-find-character button are no longer shown there. The handwriting keyboard itself is unchanged and is still opened from the keyboard switcher, not from this panel.
+
+## Optional dictionary enhancement
+
+Path: 尘输入法设置 → 配置 → 词典增强. Off by default. Five narrow bundled
+lists (generic drug names, Chinese patent medicines, exams/lab tests, common
+diseases, common herbal medicines) are appended to `custom_phrase.txt` inside
+managed markers, with candidate position 3. Other custom phrases are preserved.
+SAF import accepts UTF-8 `word<TAB>code` text (optional third column sets
+candidate position), limited to 1 MiB / 10,000 entries; imported entries live in
+`chen_dict_import.txt` and can be cleared without removing presets. Every change
+is written atomically with Rime user data closed and followed by deploy. Disabled
+means no extra entries are written or loaded. Words are input aids, not medical
+advice. Preset assets live in `shared/chen_dicts/` and are included in the White
+Frost update bundle.

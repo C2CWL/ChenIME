@@ -392,6 +392,8 @@ class AppPrefs(
             const val EXTERNAL_RIME_DISPLAY_NAME = "profile_external_rime_display_name"
             const val DATA_STORAGE_MODE = "profile_data_storage_mode"
             const val PINYIN_CORRECTION = "pinyin_correction"
+            const val DICTIONARY_ENHANCEMENT = "dictionary_enhancement"
+            const val DICTIONARY_CATEGORIES = "dictionary_categories"
             const val PERIODIC_BACKGROUND_SYNC = "periodic_background_sync"
             const val PERIODIC_BACKGROUND_SYNC_INTERVAL = "periodic_background_sync_interval"
             const val LAST_BACKGROUND_SYNC_STATUS = "last_background_sync_status"
@@ -401,6 +403,8 @@ class AppPrefs(
         val dataStorageMode = enum(R.string.data_storage_mode, DATA_STORAGE_MODE, DataStorageMode.EXTERNAL_SYNC)
         val externalRimeTreeUri = string(EXTERNAL_RIME_TREE_URI, "")
         val pinyinCorrection = bool(PINYIN_CORRECTION, true)
+        val dictionaryEnhancement = bool(DICTIONARY_ENHANCEMENT, false)
+        val dictionaryCategories = string(DICTIONARY_CATEGORIES, "")
         val periodicBackgroundSync = bool(PERIODIC_BACKGROUND_SYNC, false)
         val periodicBackgroundSyncInterval = int(PERIODIC_BACKGROUND_SYNC_INTERVAL, 30)
         val lastBackgroundSyncStatus = bool(LAST_BACKGROUND_SYNC_STATUS, false)

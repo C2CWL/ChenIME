@@ -1,0 +1,37 @@
+# 常用中药（仅用于输入候选，非用药建议）
+黄芪	huang qi
+当归	dang gui
+白术	bai zhu
+茯苓	fu ling
+甘草	gan cao
+枸杞	qi qi
+党参	dang shen
+山药	shan yao
+陈皮	chen pi
+半夏	ban xia
+黄连	huang lian
+黄芩	huang qin
+金银花	jin yin hua
+连翘	lian qiao
+蒲公英	pu gong ying
+丹参	dan shen
+川芎	chuan xiong
+白芍	bai shao
+熟地黄	shu di huang
+麦冬	mai dong
+玉竹	yu zhu
+百合	bai he
+莲子	lian zi
+红枣	hong zao
+生姜	sheng jiang
+桂枝	gui zhi
+麻黄	ma huang
+杏仁	xing ren
+桔梗	jie geng
+紫苏叶	zi su ye
+薄荷	bo he
+菊花	ju hua
+决明子	jue ming zi
+山楂	shan zha
+麦芽	mai ya
+神曲	shen qu

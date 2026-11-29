@@ -1,4 +1,4 @@
-name: Frost Upstream Sync
+name: Frost Upstream Auto Sync
 
 on:
   schedule:
@@ -10,38 +10,59 @@ permissions:
   contents: write
 
 concurrency:
-  group: frost-upstream-sync
+  group: frost-upstream-auto-sync
   cancel-in-progress: false
 
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    if: github.repository == 'C2CWL/ChenIME'
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout develop
+        uses: actions/checkout@v7
         with:
+          ref: develop
           fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Configure git
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
       - name: Fetch upstream
         env:
           UPSTREAM_REPO: gaboolic/rime-frost
-        run: git fetch --no-tags --depth=1 "https://github.com/${UPSTREAM_REPO}.git" HEAD:refs/remotes/upstream/HEAD
-      - name: Mirror upstream into dedicated branch
         run: |
           set -euo pipefail
-          target="third_party/rime-frost"
-          tmp="$(mktemp -d)"
-          git archive refs/remotes/upstream/HEAD | tar -x -C "$tmp"
-          git checkout -B frost-upstream
-          git rm -r -q --ignore-unmatch "$target" || true
-          mkdir -p "$target"
-          cp -a "$tmp"/. "$target"/
-          git add -A "$target"
-          if git diff --cached --quiet; then
-            echo "upstream unchanged"
+          git fetch --no-tags --depth=1 "https://github.com/${UPSTREAM_REPO}.git" HEAD:refs/remotes/upstream/HEAD
+          echo "UPSTREAM_SHA=$(git rev-parse refs/remotes/upstream/HEAD)" >> "$GITHUB_ENV"
+
+      - name: Extract upstream assets
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/upstream-chen
+          mkdir -p /tmp/upstream-chen
+          git archive refs/remotes/upstream/HEAD \
+            cn_dicts lua opencc \
+            rime_frost.dict.yaml rime_frost.schema.yaml \
+            rime_frost_aux.dict.yaml rime_frost_aux.schema.yaml \
+            symbols_v.yaml zh-moqi.gram | tar -x -C /tmp/upstream-chen
+
+      - name: Sync preserving local adaptations
+        run: python3 tools/sync_frost_upstream.py --upstream /tmp/upstream-chen
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "already in sync"
             exit 0
           fi
-          git commit -m "chore: sync upstream rime-frost $(git rev-parse --short refs/remotes/upstream/HEAD)"
-          git push --force-with-lease origin frost-upstream
+          git add -A
+          git commit -m "chore(frost): auto sync upstream ${UPSTREAM_SHA}"
+          git push origin HEAD:develop

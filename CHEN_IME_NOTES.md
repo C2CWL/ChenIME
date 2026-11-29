@@ -318,3 +318,14 @@ is written atomically with Rime user data closed and followed by deploy. Disable
 means no extra entries are written or loaded. Presets are filtered against the bundled White Frost dictionaries so they
 primarily add missing terms. Words are input aids, not medical advice. Preset assets live in `shared/chen_dicts/` and are included in the White
 Frost update bundle.
+
+### Automatic upstream mirror
+
+`.github/workflows/frost-upstream-sync.yml` runs weekly (Monday 02:00 UTC+8)
+and on demand. It fetches `gaboolic/rime-frost`, stores an upstream snapshot in
+`third_party/rime-frost/`, and commits synchronized files directly to `develop`.
+Files locally adapted by ChenIME are preserved: the snapshot is used as the
+baseline, so only files that still match upstream baseline are replaced.
+The push to `develop` triggers `frost-update-ci.yml` automatically; no manual
+approval step is involved. If branch protection blocks the bot push, allow
+`github-actions[bot]` to push to `develop` or replace GITHUB_TOKEN with a PAT.

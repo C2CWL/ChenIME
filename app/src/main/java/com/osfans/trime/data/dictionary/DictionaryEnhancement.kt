@@ -31,6 +31,17 @@ object DictionaryEnhancement {
             Category("procedure", R.string.dict_cat_procedure, "procedure.txt"),
             Category("vaccine", R.string.dict_cat_vaccine, "vaccine.txt"),
             Category("mental_health", R.string.dict_cat_mental_health, "mental_health.txt"),
+            Category("finance", R.string.dict_cat_finance, "finance.txt"),
+            Category("banking", R.string.dict_cat_banking, "banking.txt"),
+            Category("legal", R.string.dict_cat_legal, "legal.txt"),
+            Category("it", R.string.dict_cat_it, "it.txt"),
+            Category("education", R.string.dict_cat_education, "education.txt"),
+            Category("transport", R.string.dict_cat_transport, "transport.txt"),
+            Category("property", R.string.dict_cat_property, "property.txt"),
+            Category("workplace", R.string.dict_cat_workplace, "workplace.txt"),
+            Category("tech", R.string.dict_cat_tech, "tech.txt"),
+            Category("sports", R.string.dict_cat_sports, "sports.txt"),
+            Category("food", R.string.dict_cat_food, "food.txt"),
         )
 
     private val file get() = UserDataManager.userDataDir.resolve("custom_phrase.txt")

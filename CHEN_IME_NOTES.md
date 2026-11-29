@@ -308,9 +308,11 @@ The expanded pinyin panel keeps syllable filters. Frequency, the single-characte
 
 ## Optional dictionary enhancement
 
-Path: 尘输入法设置 → 配置 → 词典增强. Off by default. Nine narrow bundled
+Path: 尘输入法设置 → 配置 → 词典增强. Off by default. Twenty narrow bundled
 lists (generic drug names, medication forms, exams/lab tests, common diseases,
-symptoms/signs, emergencies, clinical procedures, vaccines, mental health) are appended to `custom_phrase.txt` inside
+symptoms/signs, emergencies, clinical procedures, vaccines, mental health,
+finance, banking, law, IT, education, transport, housing, workplace, science,
+sports and cooking) are appended to `custom_phrase.txt` inside
 managed markers, with candidate position 3. Other custom phrases are preserved.
 SAF import accepts UTF-8 `word<TAB>code` text (optional third column sets
 candidate position), limited to 1 MiB / 10,000 entries; imported entries live in

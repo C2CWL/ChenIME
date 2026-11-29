@@ -369,4 +369,15 @@
     <string name="dict_cat_procedure">Clinical procedures</string>
     <string name="dict_cat_vaccine">Vaccines and immunization</string>
     <string name="dict_cat_mental_health">Mental health</string>
+    <string name="dict_cat_finance">Finance and taxation</string>
+    <string name="dict_cat_banking">Banking and payments</string>
+    <string name="dict_cat_legal">Law basics</string>
+    <string name="dict_cat_it">Computing and internet</string>
+    <string name="dict_cat_education">Education and exams</string>
+    <string name="dict_cat_transport">Transport and cars</string>
+    <string name="dict_cat_property">Housing and home</string>
+    <string name="dict_cat_workplace">Workplace and office</string>
+    <string name="dict_cat_tech">Science and technology</string>
+    <string name="dict_cat_sports">Sports and fitness</string>
+    <string name="dict_cat_food">Cooking and ingredients</string>
 </resources>

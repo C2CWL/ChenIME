@@ -1,0 +1,47 @@
+name: Frost Upstream Sync
+
+on:
+  schedule:
+    # 18:00 UTC = 02:00 UTC+8 on Monday.
+    - cron: '0 18 * * SUN'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: frost-upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Fetch upstream
+        env:
+          UPSTREAM_REPO: gaboolic/rime-frost
+        run: git fetch --no-tags --depth=1 "https://github.com/${UPSTREAM_REPO}.git" HEAD:refs/remotes/upstream/HEAD
+      - name: Mirror upstream into dedicated branch
+        run: |
+          set -euo pipefail
+          target="third_party/rime-frost"
+          tmp="$(mktemp -d)"
+          git archive refs/remotes/upstream/HEAD | tar -x -C "$tmp"
+          git checkout -B frost-upstream
+          git rm -r -q --ignore-unmatch "$target" || true
+          mkdir -p "$target"
+          cp -a "$tmp"/. "$target"/
+          git add -A "$target"
+          if git diff --cached --quiet; then
+            echo "upstream unchanged"
+            exit 0
+          fi
+          git commit -m "chore: sync upstream rime-frost $(git rev-parse --short refs/remotes/upstream/HEAD)"
+          git push --force-with-lease origin frost-upstream

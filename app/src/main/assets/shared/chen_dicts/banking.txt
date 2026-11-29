@@ -1,0 +1,3 @@
+# 银行支付（仅用于输入候选）
+快捷支付	kuai jie zhi fu
+账单日	zhang dan ri

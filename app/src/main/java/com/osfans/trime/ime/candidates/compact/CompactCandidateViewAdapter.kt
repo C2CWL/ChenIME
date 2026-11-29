@@ -43,10 +43,10 @@ open class CompactCandidateViewAdapter(
         private set
 
     /**
-     * Inclusive range that gets a real candidate view. Positions outside it keep a
-     * fixed-width spacer, so Flexbox does not measure a ConstraintLayout for every
-     * off-screen candidate. Null means every item is real: before the first window,
-     * or while the row still fits the bar.
+     * Inclusive range that gets a real candidate view. The compact bar always
+     * passes null so every candidate is bound as real content: the Rime bulk is
+     * at most 16 items, and spacer windows went blank when Flexbox reported a
+     * 0 scroll offset in NOWRAP mode.
      */
     var fullWindow: IntRange? = null
         private set

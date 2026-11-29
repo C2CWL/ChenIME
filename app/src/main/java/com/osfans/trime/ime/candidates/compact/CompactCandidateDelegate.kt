@@ -105,17 +105,6 @@ class CompactCandidateDelegate(override val di: DI) :
             publishRunner.run()
         }
     }
-    private var windowUpgradePosted = false
-    private val windowUpgradeCallback =
-        Choreographer.FrameCallback {
-            windowUpgradePosted = false
-            if (!view.isAttachedToWindow) return@FrameCallback
-            if (view.isComputingLayout) {
-                postWindowUpgrade()
-                return@FrameCallback
-            }
-            upgradeVisibleWindow()
-        }
     private val publishHandler = Handler(Looper.getMainLooper())
     private val publishRunner =
         Runnable {
@@ -300,11 +289,6 @@ class CompactCandidateDelegate(override val di: DI) :
                     LagDiagnostics.candidatesLaidOut(getChildAt(0)?.parent as? View)
                     candidateUpdateAt = 0L
                 }
-                // A fast swipe moves several bars before the next frame, and a posted upgrade can
-                // be dropped while layout is computing. Recompute after every layout while the
-                // gesture is live so spacers that just entered the screen become candidates.
-                // IDLE corrections come from the scroll listener.
-                if (this@CompactCandidateDelegate.adapter.scrolling) postWindowUpgrade()
             }
         }
     }
@@ -329,14 +313,15 @@ class CompactCandidateDelegate(override val di: DI) :
             }
             adapter = this@CompactCandidateDelegate.adapter
             layoutManager = this@CompactCandidateDelegate.layoutManager
-            addItemDecoration(FlexboxVerticalDecoration(separatorDrawable))
+            // Do not decorate the last item: a trailing separator would add a scrollable
+            // gap past the last real candidate.
+            addItemDecoration(FlexboxVerticalDecoration(separatorDrawable, decorateLast = false))
             addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) = Unit
 
                 override fun onViewDetachedFromWindow(v: View) {
                     // A queued frame callback must not touch a detached or torn-down view.
                     cancelPendingPublish()
-                    cancelWindowUpgrade()
                     this@CompactCandidateDelegate.adapter.updateFullWindow(null)
                 }
             })
@@ -346,27 +331,16 @@ class CompactCandidateDelegate(override val di: DI) :
                     this@CompactCandidateDelegate.adapter.scrolling = scrolling
                     this@CompactCandidateDelegate.adapter.trace("scroll_state") {
                         "state=$newState scrolling=$scrolling " +
-                            "offset=${recyclerView.computeHorizontalScrollOffset()} " +
-                            "items=${this@CompactCandidateDelegate.adapter.itemCount} window=${this@CompactCandidateDelegate.adapter.fullWindow}"
+                            "items=${this@CompactCandidateDelegate.adapter.itemCount}"
                     }
-                    // Restore around every state change, including IDLE at either edge.
-                    postWindowUpgrade()
+                    // Flexbox may leave a few pixels past the last item; snap only on
+                    // release, using child bounds rather than the broken NOWRAP offset.
+                    if (!scrolling) clampToContentEnd(recyclerView)
                 }
 
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     if (dx == 0) return
-                    this@CompactCandidateDelegate.adapter.trace("scroll") {
-                        "dx=$dx offset=${recyclerView.computeHorizontalScrollOffset()} " +
-                            "window=${this@CompactCandidateDelegate.adapter.fullWindow}"
-                    }
-                    // onScrolled runs after this frame's layout, so the window can grow before
-                    // the next draw. Waiting for another frame leaves the entering cell as a spacer.
-                    if (recyclerView.isComputingLayout) {
-                        postWindowUpgrade()
-                    } else {
-                        cancelWindowUpgrade()
-                        upgradeVisibleWindow()
-                    }
+                    this@CompactCandidateDelegate.adapter.trace("scroll") { "dx=$dx" }
                 }
             })
             addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
@@ -571,24 +545,17 @@ class CompactCandidateDelegate(override val di: DI) :
             }
             // Every candidate stays in the bar at its natural width: the row scrolls
             // horizontally, so nothing has to be packed, shrunk or ellipsized.
+            // Bind all of them as real views. The compact bulk is at most 16 items,
+            // and FlexboxLayoutManager 3.0.0 reports scroll offset 0 in NOWRAP, so a
+            // spacer window never advances and off-screen items look blank.
             val widths = candidates.map { ceil(measureCandidateWidth(it)).toInt().coerceAtLeast(1) }
             val previousWidths = adapter.itemWidths
             val separator = separatorDrawable.intrinsicWidth
-            // Typing rebinds the first screen only. A live scroll keeps one extra bar of
-            // real views on each side, so the next items are already bound before they enter.
-            val scrollOffset = view.computeHorizontalScrollOffset()
-            val window = compactCandidatePublishWindow(
-                widths = widths,
-                forceStart = forceStart,
-                scrollOffset = scrollOffset,
-                barWidth = barWidth,
-                separatorWidth = separator,
-            )
             adapter.trace("publish_window") {
-                "forceStart=$forceStart offset=$scrollOffset bar=$barWidth items=${widths.size} " +
-                    "sum=${widths.sum()} sep=$separator window=$window"
+                "forceStart=$forceStart bar=$barWidth items=${widths.size} " +
+                    "sum=${widths.sum()} sep=$separator window=all"
             }
-            adapter.updateFullWindow(window)
+            adapter.updateFullWindow(null)
             val widthsChanged = adapter.updateItemWidths(widths, lastEllipsized = false)
             val dataChanged = adapter.updateCandidates(candidates, pendingTotal, pendingHighlighted)
             if (widthsChanged && !dataChanged) {
@@ -607,7 +574,7 @@ class CompactCandidateDelegate(override val di: DI) :
             }
             // The row no longer clips, so "more candidates exist" is the width that
             // does not fit, not a truncated item count. The expand button follows that.
-            val contentWidth = widths.sum() + separator * (widths.size - 1).coerceAtLeast(0)
+            val contentWidth = compactCandidateContentWidth(widths, separator)
             updateUnrollButton(contentWidth > barWidth)
         } finally {
             publishCoalesced = 0
@@ -626,35 +593,39 @@ class CompactCandidateDelegate(override val di: DI) :
         }
     }
 
-    private fun postWindowUpgrade() {
-        if (windowUpgradePosted || !view.isAttachedToWindow) return
-        windowUpgradePosted = true
-        Choreographer.getInstance().postFrameCallback(windowUpgradeCallback)
-    }
-
-    private fun cancelWindowUpgrade() {
-        if (!windowUpgradePosted) return
-        windowUpgradePosted = false
-        Choreographer.getInstance().removeFrameCallback(windowUpgradeCallback)
-    }
-
     /**
-     * Promotes items about to enter the viewport and keeps one bar of real views behind it.
-     * Runs outside layout, so the view-type change cannot re-enter Flexbox.
+     * If a swipe stops a few pixels past the last real candidate, pull the row back.
+     * Uses attached child bounds, not computeHorizontalScrollOffset(), which is always
+     * 0 for FlexboxLayoutManager 3.0.0 in NOWRAP mode.
+     *
+     * A short row that already fits the bar is left alone, so AUTO_FILL stretching
+     * cannot be mistaken for an overscroll.
      */
-    private fun upgradeVisibleWindow() {
-        if (!view.isAttachedToWindow || view.isComputingLayout || adapter.itemCount == 0) return
-        val widths = adapter.itemWidths
-        if (widths.size != adapter.itemCount) return
-        val barWidth = view.width
-        if (barWidth <= 0) return
-        val offset = view.computeHorizontalScrollOffset()
-        val separator = separatorDrawable.intrinsicWidth
-        val window = compactCandidateVisibleWindow(widths, offset, barWidth, separator)
-        adapter.trace("window_upgrade") {
-            "offset=$offset bar=$barWidth items=${widths.size} sum=${widths.sum()} " +
-                "sep=$separator previous=${adapter.fullWindow} window=$window"
+    private fun clampToContentEnd(recyclerView: RecyclerView) {
+        if (!recyclerView.isAttachedToWindow || recyclerView.isComputingLayout) return
+        if (adapter.itemCount == 0 || recyclerView.childCount == 0) return
+        val last = recyclerView.getChildAt(recyclerView.childCount - 1) ?: return
+        if (recyclerView.getChildAdapterPosition(last) != adapter.itemCount - 1) return
+        val first = recyclerView.getChildAt(0) ?: return
+        val rtl = recyclerView.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        if (rtl) {
+            val overflow = last.left - recyclerView.paddingLeft
+            if (overflow <= 0) return
+            if (recyclerView.getChildAdapterPosition(first) == 0 &&
+                first.right <= recyclerView.width - recyclerView.paddingRight
+            ) {
+                return
+            }
+            recyclerView.scrollBy(overflow, 0)
+        } else {
+            val overflow = recyclerView.width - recyclerView.paddingRight - last.right
+            if (overflow <= 0) return
+            if (recyclerView.getChildAdapterPosition(first) == 0 &&
+                first.left >= recyclerView.paddingLeft
+            ) {
+                return
+            }
+            recyclerView.scrollBy(-overflow, 0)
         }
-        adapter.updateFullWindow(window)
     }
 }

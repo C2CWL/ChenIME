@@ -11,6 +11,31 @@ class CompactCandidateWindowTest :
         val widths = listOf(100, 100, 100, 100, 100)
         val separator = 10
 
+        given("the compact bar binds every candidate as a real view") {
+            then("a swipe offset cannot turn any item into a spacer") {
+                // FlexboxLayoutManager 3.0.0 reports offset 0 in NOWRAP, and a long
+                // swipe can also report a large offset. Display stays fully bound
+                // for a short row, a full 16-item bulk, and an empty list.
+                compactCandidateDisplayWindow(itemCount = 5) shouldBe null
+                compactCandidateDisplayWindow(itemCount = 16) shouldBe null
+                compactCandidateDisplayWindow(itemCount = 0) shouldBe null
+            }
+
+            then("content width counts only separators between items") {
+                // Five 100px items plus four 10px separators is 540px, not 550px.
+                compactCandidateContentWidth(widths, separator) shouldBe 540
+                compactCandidateContentWidth(listOf(80), separator) shouldBe 80
+                compactCandidateContentWidth(emptyList(), separator) shouldBe 0
+                compactCandidateContentWidth(widths, separatorWidth = 0) shouldBe 500
+            }
+
+            then("max scroll stops at the last real candidate") {
+                compactCandidateMaxScroll(widths, barWidth = 200, separatorWidth = separator) shouldBe 340
+                compactCandidateMaxScroll(widths, barWidth = 1000, separatorWidth = separator) shouldBe 0
+                compactCandidateMaxScroll(emptyList(), barWidth = 200, separatorWidth = separator) shouldBe 0
+            }
+        }
+
         given("a row that still fits the bar") {
             then("every candidate stays a real view") {
                 compactCandidateInitialWindow(widths, barWidth = 1000, separatorWidth = separator) shouldBe null

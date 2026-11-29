@@ -29,7 +29,7 @@ def upstream_files(upstream: Path):
         if not root.is_dir():
             raise SystemExit(f"Missing upstream directory: {root}")
         for path in sorted(root.rglob("*")):
-            if path.is_file():
+            if path.is_file() and "chaifen" not in path.name.lower() and "radical" not in path.name.lower():
                 yield path, target_dir / path.relative_to(root)
     for name, target in FILE_MAPPINGS.items():
         path = upstream / name

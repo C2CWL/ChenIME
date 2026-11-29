@@ -22,6 +22,7 @@ import com.osfans.trime.core.data.DataManager
 import com.osfans.trime.core.data.DataStorageMode
 import com.osfans.trime.core.data.UserDataBackup
 import com.osfans.trime.core.data.UserDataManager
+import com.osfans.trime.data.dictionary.DictionaryEnhancement
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.prefs.PreferenceDelegate
 import com.osfans.trime.ui.common.PaddingPreferenceFragment
@@ -89,6 +90,52 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
 
     private val importBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { runBackup(it, importing = true) }
+    }
+
+    private val importDictionary = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { picked ->
+            val ctx = requireContext()
+            lifecycleScope.launch {
+                try {
+                    withLoadingDialog(ctx) {
+                        val text =
+                            withContext(Dispatchers.IO) {
+                                ctx.contentResolver.openInputStream(picked)?.bufferedReader()?.use { it.readText() }
+                                    ?: error("无法读取文件")
+                            }
+                        DictionaryEnhancement.saveImport(text)
+                        DictionaryEnhancement.apply(
+                            ctx,
+                            viewModel.rime,
+                            prefs.dictionaryEnhancement.getValue(),
+                            DictionaryEnhancement.decode(prefs.dictionaryCategories.getValue()),
+                        )
+                    }
+                    ctx.toast(R.string.dict_import_success)
+                } catch (_: Exception) {
+                    ctx.toast(R.string.dict_import_failed)
+                }
+            }
+        }
+    }
+
+    private fun applyDictionary(enabled: Boolean? = null) {
+        val ctx = requireContext()
+        if (enabled != null) prefs.dictionaryEnhancement.setValue(enabled)
+        lifecycleScope.launch {
+            try {
+                withLoadingDialog(ctx) {
+                    DictionaryEnhancement.apply(
+                        ctx,
+                        viewModel.rime,
+                        prefs.dictionaryEnhancement.getValue(),
+                        DictionaryEnhancement.decode(prefs.dictionaryCategories.getValue()),
+                    )
+                }
+            } catch (_: Exception) {
+                ctx.toast(R.string.dict_apply_failed)
+            }
+        }
     }
 
     private fun runBackup(uri: Uri, importing: Boolean) {
@@ -282,6 +329,79 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
             )
             addPreference(R.string.custom_phrases) {
                 com.osfans.trime.data.phrase.CustomPhraseDialogs.list(ctx, lifecycleScope, viewModel.rime)
+            }
+            addPreference(
+                SwitchPreferenceCompat(ctx).apply {
+                    key = AppPrefs.Profile.DICTIONARY_ENHANCEMENT
+                    isIconSpaceReserved = false
+                    setTitle(R.string.dict_enhancement)
+                    setSummary(R.string.dict_enhancement_summary)
+                    setDefaultValue(false)
+                    setOnPreferenceChangeListener { _, value ->
+                        val enabled = value as Boolean
+                        isEnabled = false
+                        lifecycleScope.launch {
+                            try {
+                                withLoadingDialog(ctx) {
+                                    prefs.dictionaryEnhancement.setValue(enabled)
+                                    DictionaryEnhancement.apply(
+                                        ctx,
+                                        viewModel.rime,
+                                        enabled,
+                                        DictionaryEnhancement.decode(prefs.dictionaryCategories.getValue()),
+                                    )
+                                }
+                                isChecked = enabled
+                            } catch (_: Exception) {
+                                ctx.toast(R.string.dict_apply_failed)
+                            } finally {
+                                isEnabled = true
+                            }
+                        }
+                        false
+                    }
+                },
+            )
+            addPreference(R.string.dict_categories, R.string.dict_categories_summary) {
+                val selected =
+                    DictionaryEnhancement.decode(prefs.dictionaryCategories.getValue()).toMutableSet()
+                val categories = DictionaryEnhancement.categories
+                val checked =
+                    BooleanArray(categories.size) { categories[it].id in selected }
+                AlertDialog
+                    .Builder(ctx)
+                    .setTitle(R.string.dict_categories)
+                    .setMultiChoiceItems(
+                        categories.map { ctx.getString(it.labelRes) }.toTypedArray(),
+                        checked,
+                    ) { _, which, isChecked ->
+                        val id = categories[which].id
+                        if (isChecked) selected.add(id) else selected.remove(id)
+                    }.setPositiveButton(android.R.string.ok) { _, _ ->
+                        prefs.dictionaryCategories.setValue(DictionaryEnhancement.encode(selected))
+                        applyDictionary()
+                    }.setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+            addPreference(R.string.dict_import, R.string.dict_import_summary) {
+                importDictionary.launch(arrayOf("text/plain", "text/*", "application/octet-stream"))
+            }
+            addPreference(R.string.dict_clear_import, R.string.dict_clear_import_summary) {
+                lifecycleScope.launch {
+                    try {
+                        withLoadingDialog(ctx) {
+                            DictionaryEnhancement.clearImport()
+                            DictionaryEnhancement.apply(
+                                ctx,
+                                viewModel.rime,
+                                prefs.dictionaryEnhancement.getValue(),
+                                DictionaryEnhancement.decode(prefs.dictionaryCategories.getValue()),
+                            )
+                        }
+                    } catch (_: Exception) {
+                        ctx.toast(R.string.dict_apply_failed)
+                    }
+                }
             }
             addCategory(R.string.storage) {
                 isIconSpaceReserved = false

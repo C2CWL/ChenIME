@@ -305,3 +305,29 @@ The pinyin schema's mixed English (`melt_eng` inside `rime_frost`) is unchanged.
 ## Pinyin candidate panel
 
 The expanded pinyin panel keeps syllable filters. Frequency, the single-character toggle, stroke filtering and the handwriting-find-character button are no longer shown there. The handwriting keyboard itself is unchanged and is still opened from the keyboard switcher, not from this panel.
+
+## Optional dictionary enhancement
+
+Path: 尘输入法设置 → 配置 → 词典增强. Off by default. Ten narrow bundled
+lists (medicine, finance, banking, law, computing, transport, housing, workplace, science, sports) are appended to `custom_phrase.txt` inside
+managed markers, with candidate position 3. Other custom phrases are preserved.
+SAF import accepts UTF-8 `word<TAB>code` text (optional third column sets
+candidate position), limited to 1 MiB / 10,000 entries; imported entries live in
+`chen_dict_import.txt` and can be cleared without removing presets. Every change
+is written atomically with Rime user data closed and followed by deploy. Disabled
+means no extra entries are written or loaded. Presets are filtered against the bundled White Frost dictionaries so they
+primarily add missing terms. Words are input aids, not medical advice. Preset assets live in `shared/chen_dicts/` and ship with the app. They are
+intentionally excluded from the White Frost update bundle so older releases
+whose updater only allows cn_dicts/lua/rime_frost/opencc can still apply
+bundle updates from Settings.
+
+### Automatic upstream mirror
+
+`.github/workflows/frost-upstream-sync.yml` runs weekly (Monday 02:00 UTC+8)
+and on demand. It fetches `gaboolic/rime-frost`, stores an upstream snapshot in
+`third_party/rime-frost/`, and commits synchronized files directly to `develop`.
+Files locally adapted by ChenIME are preserved: the snapshot is used as the
+baseline, so only files that still match upstream baseline are replaced.
+The push to `develop` triggers `frost-update-ci.yml` automatically; no manual
+approval step is involved. If branch protection blocks the bot push, allow
+`github-actions[bot]` to push to `develop` or replace GITHUB_TOKEN with a PAT.

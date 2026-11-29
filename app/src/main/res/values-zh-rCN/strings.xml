@@ -348,4 +348,20 @@
     <string name="frost_update_status_success">已更新至 %1$s</string>
     <string name="frost_update_status_failed">更新失败：%1$s</string>
     <string name="frost_update_status_last_updated">最后更新：%1$s</string>
+    <string name="dict_enhancement">词典增强</string>
+    <string name="dict_enhancement_summary">默认关闭。优先补充白霜未收录的现代医学词条，不影响已有词条。</string>
+    <string name="dict_categories">预设分类</string>
+    <string name="dict_categories_summary">选择药品、检验、疾病等小型专用词表。</string>
+    <string name="dict_import">导入自定义词典</string>
+    <string name="dict_import_summary">UTF-8 文本：词语&lt;TAB&gt;编码，每行一条。</string>
+    <string name="dict_clear_import">清除导入词典</string>
+    <string name="dict_clear_import_summary">仅删除导入词条，保留预设分类。</string>
+    <string name="dict_import_success">词典已导入并部署</string>
+    <string name="dict_import_failed">词典导入失败</string>
+    <string name="dict_apply_failed">词典设置部署失败，请重试</string>
+    <string name="dict_cat_medicine">医学</string>
+    <string name="dict_cat_finance">财经金融</string>
+    <string name="dict_cat_legal">法律</string>
+    <string name="dict_cat_tech">科技</string>
+    <string name="dict_cat_life">生活职场</string>
 </resources>

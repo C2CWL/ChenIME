@@ -1,0 +1,68 @@
+name: Frost Upstream Auto Sync
+
+on:
+  schedule:
+    # 18:00 UTC = 02:00 UTC+8 on Monday.
+    - cron: '0 18 * * SUN'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: frost-upstream-auto-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'C2CWL/ChenIME'
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout develop
+        uses: actions/checkout@v7
+        with:
+          ref: develop
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch upstream
+        env:
+          UPSTREAM_REPO: gaboolic/rime-frost
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 "https://github.com/${UPSTREAM_REPO}.git" HEAD:refs/remotes/upstream/HEAD
+          echo "UPSTREAM_SHA=$(git rev-parse refs/remotes/upstream/HEAD)" >> "$GITHUB_ENV"
+
+      - name: Extract upstream assets
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/upstream-chen
+          mkdir -p /tmp/upstream-chen
+          git archive refs/remotes/upstream/HEAD \
+            cn_dicts lua opencc \
+            rime_frost.dict.yaml rime_frost.schema.yaml \
+            rime_frost_aux.dict.yaml rime_frost_aux.schema.yaml \
+            symbols_v.yaml zh-moqi.gram | tar -x -C /tmp/upstream-chen
+
+      - name: Sync preserving local adaptations
+        run: python3 tools/sync_frost_upstream.py --upstream /tmp/upstream-chen
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "already in sync"
+            exit 0
+          fi
+          git add -A
+          git commit -m "chore(frost): auto sync upstream ${UPSTREAM_SHA}"
+          git push origin HEAD:develop

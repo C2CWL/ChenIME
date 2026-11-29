@@ -1,0 +1,111 @@
+# 医学（仅用于输入候选，非医疗建议）
+伐昔洛韦	fa xi luo wei
+奥司他韦	ao si ta wei
+依托考昔	yi tuo kao xi
+氨酚伪麻	an fen wei ma
+孟鲁司特	meng lu si te
+沙美特罗	sha mei te luo
+艾司奥美拉唑	ai si ao mei la zuo
+甲氧氯普胺	jia yang lv pu an
+米格列醇	mi ge lie chun
+西格列汀	xi ge lie ting
+达格列净	da ge lie jing
+恩格列净	en ge lie jing
+瑞舒伐他汀	rui shu fa ta ting
+氨氯地平	an lv di ping
+贝那普利	bei na pu li
+吲达帕胺	yin da pa an
+阿哌沙班	a pai sha ban
+达比加群	da bi jia qun
+单硝酸异山梨酯	dan xiao suan yi shan li zhi
+左甲状腺素	zuo jia zhuang xian su
+阿仑膦酸钠	a lun lin suan na
+多糖铁复合物	duo tang tie fu he wu
+给药途径	gei yao tu jing
+吸入给药	xi ru gei yao
+控释片	kong shi pian
+滴鼻液	di bi ye
+单方制剂	dan fang zhi ji
+复方制剂	fu fang zhi ji
+治疗窗	zhi liao chuang
+负荷剂量	fu he ji liang
+维持剂量	wei chi ji liang
+粪常规	fen chang gui
+空腹血糖	kong fu xue tang
+餐后血糖	can hou xue tang
+糖化血红蛋白	tang hua xue hong dan bai
+C反应蛋白	C fan ying dan bai
+凝血功能	ning xue gong neng
+凝血酶原时间	ning xue mei yuan shi jian
+活化部分凝血活酶时间	huo hua bu fen ning xue huo mei shi jian
+D二聚体	D er ju ti
+糖类抗原125	tang lei kang yuan 125
+糖类抗原199	tang lei kang yuan 199
+冠脉造影	guan mai zao ying
+冠脉CTA	guan mai CTA
+低剂量CT	di ji liang CT
+头颅CT	tou lu CT
+头颅MRI	tou lu MRI
+腹部超声	fu bu chao sheng
+甲状腺超声	jia zhuang xian chao sheng
+乳腺超声	ru xian chao sheng
+睡眠监测	shui mian jian ce
+痰培养	tan pei yang
+尿培养	niao pei yang
+穿刺活检	chuan ci huo jian
+病理检查	bing li jian cha
+基因检测	ji yin jian ce
+染色体检查	ran se ti jian cha
+高血压急症	gao xue ya ji zheng
+继发性高血压	ji fa xing gao xue ya
+糖尿病视网膜病变	tang niao bing shi wang mo bing bian
+高尿酸血症	gao niao suan xue zheng
+冠状动脉粥样硬化	guan zhuang dong mai zhou yang ying hua
+不稳定型心绞痛	bu wen ding xing xin jiao tong
+急性心肌梗死	ji xing xin ji geng si
+陈旧性心肌梗死	chen jiu xing xin ji geng si
+心源性水肿	xin yuan xing shui zhong
+病态窦房结综合征	bing tai dou fang jie zong he zheng
+短暂性脑缺血发作	duan zan xing nao que xue fa zuo
+睡眠呼吸暂停	shui mian hu xi zan ting
+慢性萎缩性胃炎	man xing wei suo xing wei yan
+炎症性肠病	yan zheng xing chang bing
+肾小管酸中毒	shen xiao guan suan zhong du
+肾上腺皮质功能不全	shen shang xian pi zhi gong neng bu quan
+强直性脊柱炎	qiang zhi xing ji zhu yan
+乳腺结节	ru xian jie jie
+宫颈上皮内瘤变	gong jing shang pi nei liu bian
+口唇发绀	kou chun fa gan
+肝颈静脉回流征	gan jing jing mai hui liu zheng
+腹部压痛	fu bu ya tong
+肠鸣音亢进	chang ming yin kang jin
+气道开放	qi dao kai fang
+药物过量	yao wu guo liang
+有机磷中毒	you ji lin zhong du
+急诊分诊	ji zhen fen zhen
+休克指数	xiu ke zhi shu
+创伤评分	chuang shang ping fen
+血液灌流	xue ye guan liu
+血液滤过	xue ye lv guo
+胸腔穿刺	xiong qiang chuan ci
+骨髓穿刺	gu sui chuan ci
+动脉穿刺	dong mai chuan ci
+中心静脉置管	zhong xin jing mai zhi guan
+气管切开	qi guan qie kai
+机械通气	ji xie tong qi
+胃管置入	wei guan zhi ru
+清创缝合	qing chuang feng he
+影像引导	ying xiang yin dao
+支架植入	zhi jia zhi ru
+起搏器植入	qi bo qi zhi ru
+血液透析	xue ye tou xi
+破伤风疫苗	po shang feng yi miao
+腮腺炎疫苗	sai xian yan yi miao
+脑膜炎球菌疫苗	nao mo yan qiu jun yi miao
+登革热疫苗	deng ge re yi miao
+HPV疫苗	HPV yi miao
+脊灰疫苗	ji hui yi miao
+带状疱疹疫苗	dai zhuang pao zhen yi miao
+焦虑障碍	jiao lv zhang ai
+注意缺陷多动障碍	zhu yi que xian duo dong zhang ai
+社交焦虑	she jiao jiao lv

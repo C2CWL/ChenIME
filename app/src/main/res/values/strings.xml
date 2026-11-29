@@ -349,4 +349,20 @@
     <string name="frost_update_status_success">Updated to %1$s</string>
     <string name="frost_update_status_failed">Update failed: %1$s</string>
     <string name="frost_update_status_last_updated">Last updated: %1$s</string>
+    <string name="dict_enhancement">Dictionary enhancement</string>
+    <string name="dict_enhancement_summary">Off by default. Adds narrow word lists that prefer terms missing from the bundled White Frost dictionary.</string>
+    <string name="dict_categories">Preset categories</string>
+    <string name="dict_categories_summary">Choose narrow word lists such as drug names or medical terms.</string>
+    <string name="dict_import">Import custom dictionary</string>
+    <string name="dict_import_summary">UTF-8 text: word&lt;TAB&gt;code, one entry per line.</string>
+    <string name="dict_clear_import">Clear imported dictionary</string>
+    <string name="dict_clear_import_summary">Remove imported entries; presets remain.</string>
+    <string name="dict_import_success">Dictionary imported and deployed</string>
+    <string name="dict_import_failed">Dictionary import failed</string>
+    <string name="dict_apply_failed">Dictionary settings failed to deploy; please retry</string>
+    <string name="dict_cat_medicine">Medicine</string>
+    <string name="dict_cat_finance">Finance</string>
+    <string name="dict_cat_legal">Law</string>
+    <string name="dict_cat_tech">Technology</string>
+    <string name="dict_cat_life">Daily life and work</string>
 </resources>

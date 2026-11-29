@@ -333,4 +333,20 @@
     <string name="frost_update_status_success">已更新至 %1$s</string>
     <string name="frost_update_status_failed">更新失敗：%1$s</string>
     <string name="frost_update_status_last_updated">最後更新：%1$s</string>
+    <string name="dict_enhancement">词典增强</string>
+    <string name="dict_enhancement_summary">預設關閉。按需为拼音候选补充窄分类词表，不影响已有词条。</string>
+    <string name="dict_categories">預設分類</string>
+    <string name="dict_categories_summary">選擇藥品、檢驗、疾病等小型專用詞表。</string>
+    <string name="dict_import">匯入自訂詞典</string>
+    <string name="dict_import_summary">UTF-8 文本：词语&lt;TAB&gt;编码，每行一条。</string>
+    <string name="dict_clear_import">清除匯入詞典</string>
+    <string name="dict_clear_import_summary">仅删除导入词条，保留預設分類。</string>
+    <string name="dict_import_success">詞典已匯入並部署</string>
+    <string name="dict_import_failed">詞典匯入失敗</string>
+    <string name="dict_apply_failed">詞典設定部署失敗，請重試</string>
+    <string name="dict_cat_medicine">醫學</string>
+    <string name="dict_cat_finance">財經金融</string>
+    <string name="dict_cat_legal">法律</string>
+    <string name="dict_cat_tech">科技</string>
+    <string name="dict_cat_life">生活職場</string>
 </resources>

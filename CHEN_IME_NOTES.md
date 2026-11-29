@@ -308,13 +308,14 @@ The expanded pinyin panel keeps syllable filters. Frequency, the single-characte
 
 ## Optional dictionary enhancement
 
-Path: 尘输入法设置 → 配置 → 词典增强. Off by default. Three narrow bundled
-lists (generic drug names, exams/lab tests, common diseases) are appended to `custom_phrase.txt` inside
+Path: 尘输入法设置 → 配置 → 词典增强. Off by default. Nine narrow bundled
+lists (generic drug names, medication forms, exams/lab tests, common diseases,
+symptoms/signs, emergencies, clinical procedures, vaccines, mental health) are appended to `custom_phrase.txt` inside
 managed markers, with candidate position 3. Other custom phrases are preserved.
 SAF import accepts UTF-8 `word<TAB>code` text (optional third column sets
 candidate position), limited to 1 MiB / 10,000 entries; imported entries live in
 `chen_dict_import.txt` and can be cleared without removing presets. Every change
 is written atomically with Rime user data closed and followed by deploy. Disabled
-means no extra entries are written or loaded. Words are input aids, not medical
-advice. Preset assets live in `shared/chen_dicts/` and are included in the White
+means no extra entries are written or loaded. Presets are filtered against the bundled White Frost dictionaries so they
+primarily add missing terms. Words are input aids, not medical advice. Preset assets live in `shared/chen_dicts/` and are included in the White
 Frost update bundle.

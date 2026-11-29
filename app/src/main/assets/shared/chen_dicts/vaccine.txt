@@ -1,0 +1,8 @@
+# 疫苗与免疫（仅用于输入候选，非接种建议）
+破伤风疫苗	po shang feng yi miao
+腮腺炎疫苗	sai xian yan yi miao
+脑膜炎球菌疫苗	nao mo yan qiu jun yi miao
+登革热疫苗	deng ge re yi miao
+HPV疫苗	HPV yi miao
+脊灰疫苗	ji hui yi miao
+带状疱疹疫苗	dai zhuang pao zhen yi miao

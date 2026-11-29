@@ -23,8 +23,14 @@ object DictionaryEnhancement {
     val categories =
         listOf(
             Category("drug_generic", R.string.dict_cat_drug_generic, "drug_generic.txt"),
+            Category("drug_usage", R.string.dict_cat_drug_usage, "drug_usage.txt"),
             Category("exam_lab", R.string.dict_cat_exam_lab, "exam_lab.txt"),
             Category("common_disease", R.string.dict_cat_common_disease, "common_disease.txt"),
+            Category("symptom_sign", R.string.dict_cat_symptom_sign, "symptom_sign.txt"),
+            Category("emergency", R.string.dict_cat_emergency, "emergency.txt"),
+            Category("procedure", R.string.dict_cat_procedure, "procedure.txt"),
+            Category("vaccine", R.string.dict_cat_vaccine, "vaccine.txt"),
+            Category("mental_health", R.string.dict_cat_mental_health, "mental_health.txt"),
         )
 
     private val file get() = UserDataManager.userDataDir.resolve("custom_phrase.txt")

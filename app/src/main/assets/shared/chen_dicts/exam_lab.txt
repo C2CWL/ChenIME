@@ -1,34 +1,27 @@
 # 检查与检验（仅用于输入候选）
-血常规	xue chang gui
-尿常规	niao chang gui
-大便常规	da bian chang gui
-肝功能	gan gong neng
-肾功能	shen gong neng
-电解质	dian jie zhi
-血糖	xue tang
-血脂	xue zhi
+粪常规	fen chang gui
+空腹血糖	kong fu xue tang
+餐后血糖	can hou xue tang
 糖化血红蛋白	tang hua xue hong dan bai
-C反应蛋白	c fan ying dan bai
-降钙素原	jiang gai su yuan
-血沉	xue chen
+C反应蛋白	C fan ying dan bai
 凝血功能	ning xue gong neng
-甲状腺功能	jia zhuang xian gong neng
-肿瘤标志物	zhong liu biao zhi wu
-心电图	xin dian tu
-动态心电图	dong tai xin dian tu
-心脏彩超	xin zang chao se
-胸部CT	xiong bu ct
-胸部X线	xiong bu x xian
-核磁共振	he ci gong zhen
-脑电图	nao dian tu
-胃镜	wei jing
-肠镜	chang jing
-B超	b chao
-彩超	chao se
-骨密度	gu mi du
-肺功能	fei gong neng
+凝血酶原时间	ning xue mei yuan shi jian
+活化部分凝血活酶时间	huo hua bu fen ning xue huo mei shi jian
+D二聚体	D er ju ti
+糖类抗原125	tang lei kang yuan 125
+糖类抗原199	tang lei kang yuan 199
+冠脉造影	guan mai zao ying
+冠脉CTA	guan mai CTA
+低剂量CT	di ji liang CT
+头颅CT	tou lu CT
+头颅MRI	tou lu MRI
+腹部超声	fu bu chao sheng
+甲状腺超声	jia zhuang xian chao sheng
+乳腺超声	ru xian chao sheng
 睡眠监测	shui mian jian ce
-幽门螺杆菌	you men luo gan jun
-结核菌素试验	jie he jun su shi yan
-核酸检测	he suan jian ce
-抗原检测	kang yuan jian ce
+痰培养	tan pei yang
+尿培养	niao pei yang
+穿刺活检	chuan ci huo jian
+病理检查	bing li jian cha
+基因检测	ji yin jian ce
+染色体检查	ran se ti jian cha

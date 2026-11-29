@@ -1,41 +1,23 @@
 # 西药通用名（仅用于输入候选，非用药建议）
-阿莫西林	a mo xi lin
-氨苄西林	an bian xi lin
-头孢克肟	tou bao ke wo
-头孢呋辛	tou bao fu xin
-阿奇霉素	a qi mei su
-红霉素	hong mei su
-左氧氟沙星	zuo yang fu sha xing
-环丙沙星	huan bing sha xing
-甲硝唑	jia xiao zuo
-奥硝唑	ao xiao zuo
-阿昔洛韦	a xi luo wei
+伐昔洛韦	fa xi luo wei
 奥司他韦	ao si ta wei
-布洛芬	bu luo fen
-对乙酰氨基酚	dui yi xian an ji fen
-双氯芬酸	shuang lv fen suan
-塞来昔布	sai lai xi bu
-奥美拉唑	ao mei la zuo
-雷贝拉唑	lei bei la zuo
-泮托拉唑	pan tuo la zuo
-多潘立酮	duo pan li tong
-莫沙必利	mo sha bi li
-氯雷他定	lv lei ta ding
-西替利嗪	xi ti li qin
+依托考昔	yi tuo kao xi
+氨酚伪麻	an fen wei ma
 孟鲁司特	meng lu si te
-氨茶碱	an cha jian
-沙丁胺醇	sha ding an chun
-二甲双胍	er jia shuang gua
-格列美脲	ge lie mei niao
-阿卡波糖	a ka bo tang
+沙美特罗	sha mei te luo
+艾司奥美拉唑	ai si ao mei la zuo
+甲氧氯普胺	jia yang lv pu an
+米格列醇	mi ge lie chun
+西格列汀	xi ge lie ting
+达格列净	da ge lie jing
+恩格列净	en ge lie jing
 瑞舒伐他汀	rui shu fa ta ting
-阿托伐他汀	a tuo fa ta ting
 氨氯地平	an lv di ping
-硝苯地平	xiao ben di ping
-缬沙坦	xie sha tan
-厄贝沙坦	e bei sha tan
-氯吡嗪	lv bi qin
-阿司匹林	a si pi lin
-华法林	hua fa lin
+贝那普利	bei na pu li
+吲达帕胺	yin da pa an
+阿哌沙班	a pai sha ban
+达比加群	da bi jia qun
+单硝酸异山梨酯	dan xiao suan yi shan li zhi
 左甲状腺素	zuo jia zhuang xian su
-甲巯咪唑	jia qiu mi zuo
+阿仑膦酸钠	a lun lin suan na
+多糖铁复合物	duo tang tie fu he wu

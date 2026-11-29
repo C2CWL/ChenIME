@@ -350,7 +350,7 @@
     <string name="frost_update_status_failed">Update failed: %1$s</string>
     <string name="frost_update_status_last_updated">Last updated: %1$s</string>
     <string name="dict_enhancement">Dictionary enhancement</string>
-    <string name="dict_enhancement_summary">Off by default. Adds narrow, opt-in word lists to Pinyin candidates.</string>
+    <string name="dict_enhancement_summary">Off by default. Adds narrow word lists that prefer terms missing from the bundled White Frost dictionary.</string>
     <string name="dict_categories">Preset categories</string>
     <string name="dict_categories_summary">Choose narrow word lists such as drug names or medical terms.</string>
     <string name="dict_cat_drug_generic">Generic drug names</string>
@@ -363,4 +363,10 @@
     <string name="dict_import_success">Dictionary imported and deployed</string>
     <string name="dict_import_failed">Dictionary import failed</string>
     <string name="dict_apply_failed">Dictionary settings failed to deploy; please retry</string>
+    <string name="dict_cat_drug_usage">Medication and dosage forms</string>
+    <string name="dict_cat_symptom_sign">Symptoms and signs</string>
+    <string name="dict_cat_emergency">Emergencies and first aid</string>
+    <string name="dict_cat_procedure">Clinical procedures</string>
+    <string name="dict_cat_vaccine">Vaccines and immunization</string>
+    <string name="dict_cat_mental_health">Mental health</string>
 </resources>

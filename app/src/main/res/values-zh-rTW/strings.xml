@@ -347,4 +347,10 @@
     <string name="dict_import_success">詞典已匯入並部署</string>
     <string name="dict_import_failed">詞典匯入失敗</string>
     <string name="dict_apply_failed">詞典設定部署失敗，請重試</string>
+    <string name="dict_cat_drug_usage">用藥與劑型</string>
+    <string name="dict_cat_symptom_sign">症狀體徵</string>
+    <string name="dict_cat_emergency">急症急救</string>
+    <string name="dict_cat_procedure">診療操作</string>
+    <string name="dict_cat_vaccine">疫苗免疫</string>
+    <string name="dict_cat_mental_health">精神心理</string>
 </resources>

@@ -4,8 +4,8 @@ package com.osfans.trime.data.dictionary
 import android.content.Context
 import androidx.core.util.AtomicFile
 import com.c2cwl.chenime.R
-import com.osfans.trime.core.RimeApi
 import com.osfans.trime.core.data.UserDataManager
+import com.osfans.trime.daemon.RimeSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -104,7 +104,7 @@ object DictionaryEnhancement {
 
     suspend fun apply(
         context: Context,
-        rime: RimeApi,
+        rime: RimeSession,
         enabled: Boolean,
         selected: Set<String>,
     ) = withContext(Dispatchers.IO) {
@@ -133,20 +133,22 @@ object DictionaryEnhancement {
                 }
             }
         }
-        rime.withUserDataClosed {
-            val base = removeManaged(readCustomPhrase(context))
-            val managed =
-                if (presetLines.isEmpty()) {
-                    ""
-                } else {
-                    buildString {
-                        append('\n').append(BEGIN).append('\n')
-                        presetLines.forEach { append(it).append('\n') }
-                        append(END).append('\n')
+        rime.runOnReady {
+            withUserDataClosed {
+                val base = removeManaged(readCustomPhrase(context))
+                val managed =
+                    if (presetLines.isEmpty()) {
+                        ""
+                    } else {
+                        buildString {
+                            append('\n').append(BEGIN).append('\n')
+                            presetLines.forEach { append(it).append('\n') }
+                            append(END).append('\n')
+                        }
                     }
-                }
-            writeAtomic(file, base + managed)
+                writeAtomic(file, base + managed)
+            }
+            deploy()
         }
-        rime.deploy()
     }
 }

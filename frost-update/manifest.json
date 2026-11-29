@@ -1,11 +1,19 @@
 {
-  "version": "a4d157522843-20261127030718",
-  "zipSha256": "41b1e494996b5163e9692d0ce63ee773d4186fc90c5435ad4a0114b9f5687f48",
-  "fileCount": 44,
+  "version": "76386055654d-20261129171806",
+  "zipSha256": "3a57a6cd21eb7e312d32daaefb18abaea428686193b6ef2c161d5ec53a1859a7",
+  "fileCount": 95,
   "files": [
+    {
+      "path": "cn_dicts/41448.dict.yaml",
+      "sha256": "b2115eae3aea58190424c22825f6aea12f781ae23ea82b62cd951c41f6d576d5"
+    },
     {
       "path": "cn_dicts/8105.dict.yaml",
       "sha256": "5a6bb545d07140406208728aeed70706e84279daeee132f10b069cd6387a042a"
+    },
+    {
+      "path": "cn_dicts/GB18030-2022.dict.yaml",
+      "sha256": "cb1b9cb35eeb06dd04264b87d1312be7141209b118ba811e5298a9fd70e77acd"
     },
     {
       "path": "cn_dicts/base.dict.yaml",
@@ -24,8 +32,16 @@
       "sha256": "f9910a45a758a9ad5bc9b25c6d567baa2db53aacc7e0074ea6b43d02a079a342"
     },
     {
+      "path": "cn_dicts/tencent.dict.yaml",
+      "sha256": "55b1b1f32980d24a595e8a94a288f7896c84950622a34f2081d1147045ddceb7"
+    },
+    {
       "path": "lua/autocap_filter.lua",
       "sha256": "8b1cb8d836d0e544cc63278f31ab0c6e32a877083972535aa88049b4a6b37663"
+    },
+    {
+      "path": "lua/aux_code/log.lua",
+      "sha256": "ab9e9750d9e93b03147ec5951db5aced81fea621688a719c4b279bb082b7695d"
     },
     {
       "path": "lua/aux_code/moqi_aux_code.txt",
@@ -34,6 +50,10 @@
     {
       "path": "lua/aux_lookup_filter.lua",
       "sha256": "99478fa3c93be8c438f0eed49a6cef0d7bffcb108219f44587c96fffca517ce0"
+    },
+    {
+      "path": "lua/calc_translator.lua",
+      "sha256": "e772a2b152d4d031b0c92967f1689596c176dc14b3edb6193a7152afa11eeb09"
     },
     {
       "path": "lua/calculator.lua",
@@ -64,12 +84,60 @@
       "sha256": "ad7072d3dc33d6b58821d3ed53d5d0f38de18f5fe598377af5e67dd9c18614dc"
     },
     {
+      "path": "lua/cn_en_spacer.lua",
+      "sha256": "e86db835af06561b8d3bc90b15b88f81d1d187f49ae99d353af401eb09bd2f2e"
+    },
+    {
+      "path": "lua/cold_word_drop/debug_checker.lua",
+      "sha256": "e485a62613a37c21e34db3eb68d679862813fa71172cacf9bd53cf0015719c80"
+    },
+    {
+      "path": "lua/cold_word_drop/debugtool.lua",
+      "sha256": "7bdef824a72236a2512bd770e64f3545d33758925af4fa92493d51ff01a83890"
+    },
+    {
+      "path": "lua/cold_word_drop/drop_words.lua",
+      "sha256": "c16144a30a0942b6394b443ff1c4f890b931fe76c13e4dd3b9e52057d6a512a2"
+    },
+    {
+      "path": "lua/cold_word_drop/filter.lua",
+      "sha256": "d5469caf8a38493ce4079fd6e745a7521ab35bb4040f12aa94472f783de8b23a"
+    },
+    {
+      "path": "lua/cold_word_drop/hide_words.lua",
+      "sha256": "ed5f33580994938de1570e99bacb98a0218b2bde46f310185b709eaa94103d6a"
+    },
+    {
+      "path": "lua/cold_word_drop/metatable.lua",
+      "sha256": "ef67b7e498a391f836b13ff411cc35ddba43c012cee3ad5f941ff35994f7d5d6"
+    },
+    {
+      "path": "lua/cold_word_drop/processor.lua",
+      "sha256": "5f0243e0398cf413a82baeaeec80b7f36d75b755382aeb8611ce21affa61c106"
+    },
+    {
+      "path": "lua/cold_word_drop/string.lua",
+      "sha256": "a5a14665aaa0ba5c81b12da2e1bdf1e5bf0ce12fe754754ccf77f6e90ae35973"
+    },
+    {
+      "path": "lua/cold_word_drop/turndown_freq_words.lua",
+      "sha256": "60efe33feae59d52560f6b761b2bc4c5005e6b9245f8caa380a0e459bf837ea6"
+    },
+    {
       "path": "lua/corrector.lua",
       "sha256": "1d8fd9deda9e35e7fe6657f5883a3c02f95c93787ff9a92c25d9dc27017ae939"
     },
     {
       "path": "lua/date_translator.lua",
       "sha256": "e618d7ff9ef4cb1262b44e31904dcd3bc712884e4f6e5daac5d38114e6351884"
+    },
+    {
+      "path": "lua/debuger.lua",
+      "sha256": "833af467f40a6c84332788ae0e8ab18b761da5d81972b6f35492f5ec6ce15a65"
+    },
+    {
+      "path": "lua/en_spacer.lua",
+      "sha256": "29fdc5fc80de2c22b3e245c1dcf68ea3698598e000b9e702e3dacdb233c1d084"
     },
     {
       "path": "lua/force_gc.lua",
@@ -80,8 +148,16 @@
       "sha256": "48ec0d1cb5ec11c06ea821ae42c13ebc610832c5bf3d1281e9a95179b0fcb824"
     },
     {
+      "path": "lua/long_word_filter.lua",
+      "sha256": "f024cec6fe1a0e3396eac7450dc41f8e6df13c6735ba64615778e3416dcfcd81"
+    },
+    {
       "path": "lua/lunar.lua",
       "sha256": "c3240878a2d44b52dc19b53c012f5d5fbadcc86e23d8ec16e15a8cf980c25a77"
+    },
+    {
+      "path": "lua/moqi_stroke.lua",
+      "sha256": "f2c9bb34d6b7247cb2ba86af8f3e877898671b1427133958603cc3860ccb1665"
     },
     {
       "path": "lua/number_translator.lua",
@@ -96,8 +172,16 @@
       "sha256": "6f5d419715734760733cf4d183f8dca9ac2908df9630b4a4d7306922b6c27882"
     },
     {
+      "path": "lua/search.lua",
+      "sha256": "ba4c95c0c1f76aed4efe4653f8bae4fda0be9312a44433d80d2197136c653744"
+    },
+    {
       "path": "lua/select_character.lua",
       "sha256": "2266f82f58a044337e0777aa3e62c9e4f09f216e6c842e64c12b0b7435de4110"
+    },
+    {
+      "path": "lua/t9_preedit.lua",
+      "sha256": "5cc4b77f35f2aee89edb3c28ccd8249225f7938f88066b7f2e5f1b1db3f70849"
     },
     {
       "path": "lua/unicode.lua",
@@ -106,6 +190,70 @@
     {
       "path": "lua/v_filter.lua",
       "sha256": "6eaa3500db026aaa7f170467f38639ad4722d2a2a38eca8ffa59dc4af625f0a0"
+    },
+    {
+      "path": "opencc/HKVariants.ocd2",
+      "sha256": "62750cb79eef18a407030b05bd4abe0e102bec2254d04b2d2310792f44519321"
+    },
+    {
+      "path": "opencc/HKVariantsRev.ocd2",
+      "sha256": "87d4483565860dc96ea5af26f0716864966c4600cc03d5dde73b9487d826021a"
+    },
+    {
+      "path": "opencc/HKVariantsRevPhrases.ocd2",
+      "sha256": "0fd9bc1f9e9250224b0737e320a850fc630f37b7c475a1dcb1081416ade13efa"
+    },
+    {
+      "path": "opencc/JPShinjitaiCharacters.ocd2",
+      "sha256": "970d1ff54460ed4ef3c0e7dab7cd176c917ded0aaeef4299e77de32d94995914"
+    },
+    {
+      "path": "opencc/JPShinjitaiPhrases.ocd2",
+      "sha256": "e3d06b628271327797fa57528a7eef8830f4a1f153e1c5a588f89d77831f7259"
+    },
+    {
+      "path": "opencc/JPVariants.ocd2",
+      "sha256": "e7f9daaa4bee07cbc70a3e186bdb42f2f4fb300df895a1cfd472c4fde0d52831"
+    },
+    {
+      "path": "opencc/JPVariantsRev.ocd2",
+      "sha256": "9f4fcdd369741ae7421d7e6d906681e133389be88ee146e214ee24c27ab8bab2"
+    },
+    {
+      "path": "opencc/STCharacters.ocd2",
+      "sha256": "4c7398b4ceedf9b58b5ea77cdd911bc7807c50c7491111dc9b4073c68ad5a2bb"
+    },
+    {
+      "path": "opencc/STPhrases.ocd2",
+      "sha256": "5e8d8289beacc7d4ab7baa7193ebb589f3d5a956449ed9c81ccff431ae503f6e"
+    },
+    {
+      "path": "opencc/TSCharacters.ocd2",
+      "sha256": "85291e0173e972bbca58c848fb90b3bb41c79674cb61a75645e01bd884ad5927"
+    },
+    {
+      "path": "opencc/TSPhrases.ocd2",
+      "sha256": "edafc46f5c3eca61a754c78e47117e7c73995cacd6c99aadcb8a219d7ae3e53d"
+    },
+    {
+      "path": "opencc/TWPhrases.ocd2",
+      "sha256": "14ce3a5beded4e387f571ff6aa0473d631c02b6e9af019960c87e1cd278640c5"
+    },
+    {
+      "path": "opencc/TWPhrasesRev.ocd2",
+      "sha256": "5f8526ecc80a352a876fb8a6750111bd78465355b606b502fb018a57ba7e102c"
+    },
+    {
+      "path": "opencc/TWVariants.ocd2",
+      "sha256": "390f07a1867ad56aa60a7af23b6e4b3acc96ea48d893c06ede3dffb1c576c2bc"
+    },
+    {
+      "path": "opencc/TWVariantsRev.ocd2",
+      "sha256": "663471398c79400db4485df5e92b709ac174c5e393f4fe0e3d5b02034024d609"
+    },
+    {
+      "path": "opencc/TWVariantsRevPhrases.ocd2",
+      "sha256": "ea51dde3e45fdaf9349473ae19b3567fe5da59b01aeff2f4e9eae50c9baf2c24"
     },
     {
       "path": "opencc/chinese_english.json",
@@ -140,6 +288,18 @@
       "sha256": "483b8b176ccaa44e36281f7ebb230e68367a041dd718e7127de2c6afb3572ad9"
     },
     {
+      "path": "opencc/hk2s.json",
+      "sha256": "eb651448d8b536d6131e53e254e8ca2c158c9ced50fd55ee88a76e606dd32efa"
+    },
+    {
+      "path": "opencc/hk2t.json",
+      "sha256": "1e5df53815d42a9ff5a1c6333b3987c072e27a27376d33f1864dc7b302751bb1"
+    },
+    {
+      "path": "opencc/jp2t.json",
+      "sha256": "3f9b091520ba0d55ecfe6fca719a672bb2691b1eb9b0c0a43a4aa4326b15fd9e"
+    },
+    {
       "path": "opencc/martian.json",
       "sha256": "12da4e00952bcacdc6328509a2265512dccab3e6106668526feec19cd2ec27c6"
     },
@@ -150,6 +310,50 @@
     {
       "path": "opencc/others.txt",
       "sha256": "1b6970521ac7271a5af26de12583484b565dd0a0819b50a542139c0a959fe71f"
+    },
+    {
+      "path": "opencc/s2hk.json",
+      "sha256": "3708e756ea01783e9cf6b3cce527580810b3d539b8c7fcc3594dd1517aa05bff"
+    },
+    {
+      "path": "opencc/s2t.json",
+      "sha256": "710bb970e406d9c0a3dd33c609248686cf1c5578d064b7b7fc89e70fbb9ea75d"
+    },
+    {
+      "path": "opencc/s2tw.json",
+      "sha256": "67ce1f5aa3d6b21ebb523084b40e66f80bec27bb2dc6b540d44dac2e27f7194e"
+    },
+    {
+      "path": "opencc/s2twp.json",
+      "sha256": "72d187574510542be608c862d5359d29480ee61f137082df8a06d74f7bcfc79c"
+    },
+    {
+      "path": "opencc/t2hk.json",
+      "sha256": "a8531beb7430fe1afed0294a893af529c7b7fd2ad41567b5daccb8399c8ef2f0"
+    },
+    {
+      "path": "opencc/t2jp.json",
+      "sha256": "4fb22429d63173715fec30524111ec141c0577b66c9f090513ea8bac4741ad77"
+    },
+    {
+      "path": "opencc/t2s.json",
+      "sha256": "b818534194f27c2d95f01001edb0a5ec49b9050119892cb30a0504bb202cc07c"
+    },
+    {
+      "path": "opencc/t2tw.json",
+      "sha256": "11495bf144cd932a9568810822a5af0fbba2db9c2e06a2bb2871583423fac24a"
+    },
+    {
+      "path": "opencc/tw2s.json",
+      "sha256": "fd3e758691a87c9246d081612021c7f9186ce7abe845cd4eff3e7326c300434d"
+    },
+    {
+      "path": "opencc/tw2sp.json",
+      "sha256": "d107837817e7704cec83a9ff7b876c289eb0ae752722c790c9bf967509c9eaa6"
+    },
+    {
+      "path": "opencc/tw2t.json",
+      "sha256": "046fbdf089388d11d51e5ac415e82564ff71b6e9add008cce7488e845d798c57"
     },
     {
       "path": "rime_frost.dict.yaml",

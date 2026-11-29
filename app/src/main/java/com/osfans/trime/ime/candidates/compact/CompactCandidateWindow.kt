@@ -35,8 +35,7 @@ fun compactCandidateContentWidth(widths: List<Int>, separatorWidth: Int): Int {
 }
 
 /** How far the compact bar can scroll before the last candidate reaches the end. */
-fun compactCandidateMaxScroll(widths: List<Int>, barWidth: Int, separatorWidth: Int): Int =
-    (compactCandidateContentWidth(widths, separatorWidth) - barWidth.coerceAtLeast(0)).coerceAtLeast(0)
+fun compactCandidateMaxScroll(widths: List<Int>, barWidth: Int, separatorWidth: Int): Int = (compactCandidateContentWidth(widths, separatorWidth) - barWidth.coerceAtLeast(0)).coerceAtLeast(0)
 
 fun compactCandidateInitialWindow(
     widths: List<Int>,

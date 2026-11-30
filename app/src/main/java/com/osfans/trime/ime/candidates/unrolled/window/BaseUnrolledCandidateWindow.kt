@@ -22,6 +22,7 @@ import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.ime.bar.InputBarDelegate
 import com.osfans.trime.ime.bar.UnrollButtonStateMachine
+import com.osfans.trime.ime.bar.unrolledCandidatesEmpty
 import com.osfans.trime.ime.broadcast.InputBroadcastReceiver
 import com.osfans.trime.ime.candidates.CandidateViewHolder
 import com.osfans.trime.ime.candidates.compact.CompactCandidateDelegate
@@ -230,8 +231,12 @@ abstract class BaseUnrolledCandidateWindow(di: DI) :
         bar.unrollButtonStateMachine.push(
             UnrollButtonStateMachine.TransitionEvent.UnrolledCandidatesDetached,
             UnrollButtonStateMachine.BooleanKey.UnrolledCandidatesEmpty to
-                // adapter.offset is still the compact bar's visible count from refreshWith.
-                (compactCandidate.adapter.total == adapter.offset),
+                // "All candidates fit in the expanded panel" is not emptiness. The compact
+                // bar still has candidates, so restoring the expand button is correct.
+                unrolledCandidatesEmpty(
+                    compactItemCount = compactCandidate.adapter.itemCount,
+                    compactTotal = compactCandidate.adapter.total,
+                ),
         )
         offsetJob?.cancel()
         candidatesSubmitJob?.cancel()

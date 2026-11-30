@@ -56,5 +56,4 @@ object UnrollButtonStateMachine {
  * even when every candidate is already present in the expanded panel. Only a
  * genuinely empty composition should hide it.
  */
-fun unrolledCandidatesEmpty(compactItemCount: Int, compactTotal: Int): Boolean =
-    compactItemCount == 0 && compactTotal <= 0
+fun unrolledCandidatesEmpty(compactItemCount: Int, compactTotal: Int): Boolean = compactItemCount == 0 && compactTotal <= 0

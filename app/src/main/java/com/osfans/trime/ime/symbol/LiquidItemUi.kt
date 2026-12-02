@@ -16,6 +16,7 @@ import android.text.style.ImageSpan
 import android.util.TypedValue
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.text.PrecomputedTextCompat
+import androidx.core.widget.TextViewCompat
 import com.osfans.trime.data.theme.CornerRadiusOverrides
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
@@ -48,7 +49,8 @@ class LiquidItemUi(
         isFocusable = false
         background = null
         val maxTextSize = theme.style.keyTextSize.roundToInt().coerceAtLeast(6)
-        setAutoSizeTextTypeUniformWithConfiguration(
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            this,
             6,
             maxTextSize,
             1,

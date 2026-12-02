@@ -295,6 +295,42 @@ class BuiltinThemeTest :
                 emoji.option shouldBe "emoji"
                 theme.liquidKeyboard.keyboards.first { it.id == emoji.option }.keys.isNotEmpty() shouldBe true
                 if (id == "iflytek.trime") {
+                    val liquidKeyboards = theme.liquidKeyboard.keyboards.associateBy { it.id }
+                    fun liquidTexts(keyboardId: String) = liquidKeyboards.getValue(keyboardId).keys.map { it.text }
+                    listOf(
+                        "@qq.com",
+                        "@outlook.com",
+                        "@protonmail.com",
+                        "@tuta.com",
+                        "@tutamail.com",
+                        "@astermail.org",
+                        "@aster.cx",
+                    ).all { it in liquidTexts("email") } shouldBe true
+                    listOf(
+                        "@163.com",
+                        "@126.com",
+                        "@icloud.com",
+                        "@sina.com",
+                        "@hotmail.com",
+                        "@foxmail.com",
+                        "@139.com",
+                        "@189.cn",
+                        "@aliyun.com",
+                        "@live.com",
+                    ).all { it !in liquidTexts("email") } shouldBe true
+                    listOf(
+                        "https://",
+                        ".com.cn",
+                        ".io",
+                        ".gov",
+                        ".xyz",
+                    ).all { it in liquidTexts("web") } shouldBe true
+                    listOf("∛", "∂", "∩", "∅")
+                        .all { it in liquidTexts("math") } shouldBe true
+                    listOf("☂", "⚡", "✔", "❎")
+                        .all { it in liquidTexts("special") } shouldBe true
+                    listOf("|", "\\", "€", "=")
+                        .all { it in liquidTexts("en") } shouldBe true
                     theme.toolBar.buttons.any { it.action == "Ifly_symbols" } shouldBe true
                     theme.toolBar.buttons.any { it.action == "liquid_keyboard_emoji" } shouldBe false
                     theme.toolBar.buttons.map { it.action } shouldBe listOf(

@@ -13,9 +13,10 @@ import android.graphics.Typeface
 import android.graphics.drawable.StateListDrawable
 import android.text.Spanned
 import android.text.style.ImageSpan
-import android.widget.TextView
+import android.util.TypedValue
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.text.PrecomputedTextCompat
+import androidx.core.widget.TextViewCompat
 import com.osfans.trime.data.theme.CornerRadiusOverrides
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
@@ -33,6 +34,7 @@ import splitties.views.dsl.core.view
 import splitties.views.dsl.core.wrapContent
 import splitties.views.gravityCenter
 import splitties.views.setPaddingDp
+import kotlin.math.roundToInt
 
 class LiquidItemUi(
     override val ctx: Context,
@@ -40,12 +42,20 @@ class LiquidItemUi(
 ) : Ui {
     private val theme: Theme get() = scope.theme
 
-    val mainText: TextView = view(::LiquidLabelView) {
+    val mainText: AppCompatTextView = view(::LiquidLabelView) {
         gravity = gravityCenter
         isSingleLine = true
         isClickable = false
         isFocusable = false
         background = null
+        val maxTextSize = theme.style.keyTextSize.roundToInt().coerceAtLeast(6)
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            this,
+            6,
+            maxTextSize,
+            1,
+            TypedValue.COMPLEX_UNIT_SP,
+        )
         textSize = theme.style.keyTextSize
         typeface = theme.fonts.key
         setPaddingDp(10, 6, 10, 6)
@@ -80,6 +90,8 @@ class LiquidItemUi(
         if (label == value && this.fallback == fallback) return
         label = value
         this.fallback = fallback
+        val horizontalPadding = LiquidLabelSizing.horizontalPaddingDp(value)
+        mainText.setPaddingDp(horizontalPadding, 6, horizontalPadding, 6)
         if (prepared != null) {
             mainText.text = prepared
             mainText.contentDescription = value

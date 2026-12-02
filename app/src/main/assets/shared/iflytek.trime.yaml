@@ -544,11 +544,11 @@ liquid_keyboard:
   common:
     name: 常用
     type: SINGLE
-    keys: ，。？！、：；…—～·（）《》“”‘’
+    keys: ，。？！、：；…—～·（）《》“”‘’【】〔〕〖〗「」『』〈〉
   cn:
     name: 中文
     type: SINGLE
-    keys: ，。？！、：；“”‘’（）【】《》〈〉「」『』……——
+    keys: ，。？！、：；“”‘’（）【】《》〈〉「」『』〔〕〖〗……——·～％￥
   en:
     name: 英文
     type: SINGLE
@@ -575,6 +575,18 @@ liquid_keyboard:
     - '&'
     - '*'
     - +
+    - =
+    - '<'
+    - '>'
+    - '~'
+    - '`'
+    - '|'
+    - '\'
+    - '^'
+    - '$'
+    - '€'
+    - '£'
+    - '¥'
   web:
     name: 网址
     type: SINGLE
@@ -587,6 +599,16 @@ liquid_keyboard:
     - .net
     - .org
     - .com.cn
+    - .io
+    - .edu
+    - .gov
+    - .co
+    - .me
+    - .xyz
+    - .top
+    - .site
+    - .cc
+    - .tv
     - /
     - .
     - ':'
@@ -597,10 +619,11 @@ liquid_keyboard:
     - '#'
     - '-'
     - _
+    - '@'
   math:
     name: 数学
     type: SINGLE
-    keys: ＋－×÷＝≠≈±%‰<>≤≥∞√π()[]{}
+    keys: ＋－×÷＝≠≈≌≡±∓%‰‱<>≤≥≪≫∞∝∽√∛∜∑∏∫∬∂∇∠⊥∥⊕⊗∩∪∈∉⊂⊃⊆⊇∅πτφ°′″()[]{}
   email:
     name: 邮箱
     type: SINGLE
@@ -611,16 +634,20 @@ liquid_keyboard:
     - .net
     - .org
     - '@qq.com'
-    - '@163.com'
-    - '@126.com'
     - '@gmail.com'
     - '@outlook.com'
-    - '@hotmail.com'
-    - '@icloud.com'
+    - '@sohu.com'
+    - '@yahoo.com'
+    - '@proton.me'
+    - '@protonmail.com'
+    - '@tuta.com'
+    - '@tutamail.com'
+    - '@astermail.org'
+    - '@aster.cx'
     - '-'
     - _
     - .
   special:
     name: 特殊
     type: SINGLE
-    keys: ☆★○●□■◇◆♡♥→←↑↓℃￥$€£©®™§
+    keys: ☆★○●□■◇◆♡♥△▽▲▼◁▷◀▶※§¶†‡©®™℗℃℉￥$€£¢¤°′″←→↑↓↔↕↖↗↙↘⇒⇔♩♪♫♬☀☁☂☃☼☽☾⚡❄♻⚠✓✔✗✘✅❎☑☒

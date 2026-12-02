@@ -297,8 +297,28 @@ class BuiltinThemeTest :
                 if (id == "iflytek.trime") {
                     val liquidKeyboards = theme.liquidKeyboard.keyboards.associateBy { it.id }
                     fun liquidTexts(keyboardId: String) = liquidKeyboards.getValue(keyboardId).keys.map { it.text }
-                    listOf("@qq.com", "@outlook.com", "@protonmail.com", ".com.cn")
-                        .all { it in liquidTexts("email") } shouldBe true
+                    listOf(
+                        "@qq.com",
+                        "@outlook.com",
+                        "@protonmail.com",
+                        ".com.cn",
+                        "@tuta.com",
+                        "@tutamail.com",
+                        "@astermail.org",
+                        "@aster.cx",
+                    ).all { it in liquidTexts("email") } shouldBe true
+                    listOf(
+                        "@163.com",
+                        "@126.com",
+                        "@icloud.com",
+                        "@sina.com",
+                        "@hotmail.com",
+                        "@foxmail.com",
+                        "@139.com",
+                        "@189.cn",
+                        "@aliyun.com",
+                        "@live.com",
+                    ).all { it !in liquidTexts("email") } shouldBe true
                     listOf("https://", ".io", ".gov", ".xyz")
                         .all { it in liquidTexts("web") } shouldBe true
                     listOf("∛", "∂", "∩", "∅")

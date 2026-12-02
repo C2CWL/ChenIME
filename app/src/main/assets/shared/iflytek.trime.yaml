@@ -634,22 +634,16 @@ liquid_keyboard:
     - .net
     - .org
     - '@qq.com'
-    - '@163.com'
-    - '@126.com'
     - '@gmail.com'
     - '@outlook.com'
-    - '@hotmail.com'
-    - '@icloud.com'
-    - '@sina.com'
     - '@sohu.com'
-    - '@foxmail.com'
-    - '@139.com'
-    - '@189.cn'
-    - '@aliyun.com'
-    - '@live.com'
     - '@yahoo.com'
     - '@proton.me'
     - '@protonmail.com'
+    - '@tuta.com'
+    - '@tutamail.com'
+    - '@astermail.org'
+    - '@aster.cx'
     - '-'
     - _
     - .

@@ -301,7 +301,6 @@ class BuiltinThemeTest :
                         "@qq.com",
                         "@outlook.com",
                         "@protonmail.com",
-                        ".com.cn",
                         "@tuta.com",
                         "@tutamail.com",
                         "@astermail.org",
@@ -319,8 +318,13 @@ class BuiltinThemeTest :
                         "@aliyun.com",
                         "@live.com",
                     ).all { it !in liquidTexts("email") } shouldBe true
-                    listOf("https://", ".io", ".gov", ".xyz")
-                        .all { it in liquidTexts("web") } shouldBe true
+                    listOf(
+                        "https://",
+                        ".com.cn",
+                        ".io",
+                        ".gov",
+                        ".xyz",
+                    ).all { it in liquidTexts("web") } shouldBe true
                     listOf("∛", "∂", "∩", "∅")
                         .all { it in liquidTexts("math") } shouldBe true
                     listOf("☂", "⚡", "✔", "❎")

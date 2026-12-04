@@ -15,6 +15,7 @@ jobs:
     uses: ./.github/workflows/check-ci.yml
 
   build:
+    if: ${{ !(contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta')) }}
     needs: check
     runs-on: ubuntu-26.04
     permissions:
@@ -94,7 +95,6 @@ jobs:
       - name: Create Stable release
         uses: softprops/action-gh-release@v3
         with:
-          prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') }}
           body_path: ${{ github.workspace }}/release-body.md
           working_directory: "app/build/outputs/apk/release/"
           fail_on_unmatched_files: true

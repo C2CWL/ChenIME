@@ -29,7 +29,10 @@ object ColorPickerDialog {
                     setMessage(R.string.no_color_to_select)
                 } else {
                     setSingleChoiceItems(
-                        presetSchemes.map { it.value["name"] }.toTypedArray(),
+                        SettingsChoiceAdapter(
+                            this.context,
+                            presetSchemes.map { (id, scheme) -> scheme["name"]?.takeIf(String::isNotBlank) ?: id },
+                        ),
                         currentIndex,
                     ) { dialog, which ->
                         scope.launch {

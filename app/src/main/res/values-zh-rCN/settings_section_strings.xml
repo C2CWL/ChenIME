@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Rime community; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="settings_section_input_display">输入显示</string>
+    <string name="settings_section_voice_input">语音输入</string>
+    <string name="settings_section_theme_colors">主题与配色</string>
+    <string name="settings_section_corners">圆角</string>
+    <string name="settings_section_fonts">字体</string>
+    <string name="settings_section_diagnostics">诊断</string>
+</resources>

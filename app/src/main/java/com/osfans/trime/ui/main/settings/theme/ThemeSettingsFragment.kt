@@ -20,9 +20,10 @@ import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.prefs.PreferenceDelegateFragment
 import com.osfans.trime.data.theme.CustomFontPolicy
 import com.osfans.trime.data.theme.ThemeManager
+import com.osfans.trime.data.theme.ThemePrefs
+import com.osfans.trime.ui.common.addSettingsSection
 import com.osfans.trime.ui.main.settings.ColorPickerDialog
 import com.osfans.trime.ui.main.settings.ThemePickerDialog
-import com.osfans.trime.util.addPreference
 import com.osfans.trime.util.startActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -97,6 +98,21 @@ class ThemeSettingsFragment : PreferenceDelegateFragment(ThemeManager.prefs) {
     }
 
     override fun onPreferenceUiCreated(screen: PreferenceScreen) {
+        screen.addSettingsSection(
+            R.string.settings_section_theme_colors,
+            ThemePrefs.SELECTED_THEME,
+            ThemePrefs.NORMAL_MODE_COLOR,
+            ThemePrefs.FOLLOW_SYSTEM_DAY_NIGHT,
+            ThemePrefs.NAVBAR_BACKGROUND,
+        )
+        screen.addSettingsSection(
+            R.string.settings_section_corners,
+            ThemePrefs.KEY_CORNER_RADIUS,
+            ThemePrefs.PANEL_CORNER_RADIUS,
+            ThemePrefs.BAR_CORNER_RADIUS,
+            ThemePrefs.POPUP_CORNER_RADIUS,
+        )
+        val fonts = screen.addSettingsSection(R.string.settings_section_fonts)
         fontChoice = Preference(screen.context).apply {
             setTitle(R.string.choose_font)
             summary = fontPref.getValue().ifEmpty { getString(R.string.default_font) }
@@ -106,19 +122,33 @@ class ThemeSettingsFragment : PreferenceDelegateFragment(ThemeManager.prefs) {
                 true
             }
         }
-        screen.addPreference(requireNotNull(fontChoice))
-        screen.addPreference(R.string.restore_default_font) {
-            val previous = fontPref.getValue()
-            fontPref.setValue("")
-            if (previous in listOf("chen_custom.ttf", "chen_custom.otf")) File(File(DataManager.userDataDir, "fonts"), previous).delete()
-            fontChanged()
-        }
-        screen.addPreference(
-            R.string.theme_diagnostics,
-            R.string.theme_diagnostics_summary,
-        ) {
-            startActivity<ThemeDiagnosticsActivity>()
-        }
+        fonts.addPreference(requireNotNull(fontChoice))
+        fonts.addPreference(
+            Preference(screen.context).apply {
+                setTitle(R.string.restore_default_font)
+                isIconSpaceReserved = false
+                setOnPreferenceClickListener {
+                    val previous = fontPref.getValue()
+                    fontPref.setValue("")
+                    if (previous in listOf("chen_custom.ttf", "chen_custom.otf")) {
+                        File(File(DataManager.userDataDir, "fonts"), previous).delete()
+                    }
+                    fontChanged()
+                    true
+                }
+            },
+        )
+        screen.addSettingsSection(R.string.settings_section_diagnostics).addPreference(
+            Preference(screen.context).apply {
+                setTitle(R.string.theme_diagnostics)
+                setSummary(R.string.theme_diagnostics_summary)
+                isIconSpaceReserved = false
+                setOnPreferenceClickListener {
+                    startActivity<ThemeDiagnosticsActivity>()
+                    true
+                }
+            },
+        )
     }
 
     override fun onStop() {

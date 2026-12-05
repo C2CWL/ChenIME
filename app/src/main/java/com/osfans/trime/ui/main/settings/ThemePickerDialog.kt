@@ -36,7 +36,7 @@ object ThemePickerDialog {
                     setMessage(R.string.no_theme_to_select)
                 } else {
                     setSingleChoiceItems(
-                        allThemes.map { it.name }.toTypedArray(),
+                        SettingsChoiceAdapter(this.context, allThemes.map { it.name }),
                         selectedIndex,
                     ) { dialog, which ->
                         scope.launch {

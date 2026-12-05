@@ -74,6 +74,19 @@ object DictionaryEnhancement {
         return out.joinToString("\n").trimEnd('\n') + "\n"
     }
 
+    /** Never let a generated row overwrite the slot of the same personal text/code in stabledb. */
+    internal fun excludePersonalEntries(base: String, generated: List<String>): List<String> {
+        fun key(line: String): Pair<String, String>? {
+            if (line.startsWith("#")) return null
+            val fields = line.trimEnd('\r').split('\t')
+            if (fields.size !in 2..3) return null
+            return fields[0] to fields[1].trim(' ')
+        }
+
+        val personal = base.lineSequence().mapNotNull(::key).toSet()
+        return generated.filter { line -> key(line)?.let { it !in personal } == true }
+    }
+
     private fun readCustomPhrase(context: Context): String = if (file.exists()) {
         file.readText()
     } else {
@@ -136,13 +149,14 @@ object DictionaryEnhancement {
         rime.runOnReady {
             withUserDataClosed {
                 val base = removeManaged(readCustomPhrase(context))
+                val supplementary = excludePersonalEntries(base, presetLines)
                 val managed =
-                    if (presetLines.isEmpty()) {
+                    if (supplementary.isEmpty()) {
                         ""
                     } else {
                         buildString {
                             append('\n').append(BEGIN).append('\n')
-                            presetLines.forEach { append(it).append('\n') }
+                            supplementary.forEach { append(it).append('\n') }
                             append(END).append('\n')
                         }
                     }

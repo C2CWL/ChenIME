@@ -14,6 +14,13 @@ class DictionaryEnhancementTest :
                 DictionaryEnhancement.removeManaged(input) shouldBe "a\tb\t1\nc\td\t1\n"
             }
 
+            "keeps personal entries authoritative without dropping a different code" {
+                val base = "# Rime table\r\n自定义\tzdy\t6\r\n同词\tother\r\n"
+                val generated = listOf("自定义\tzdy\t1", "同词\tother\t3", "同词\tnew\t3", "补充\tb c\t3")
+                DictionaryEnhancement.excludePersonalEntries(base, generated) shouldBe
+                    listOf("同词\tnew\t3", "补充\tb c\t3")
+            }
+
             "parses imported entries and rejects bad lines" {
                 DictionaryEnhancement.parseImport("# comment\n阿莫西林\ta mo xi lin\n布洛芬\tbu luo fen\t2\n") shouldHaveSize
                     2

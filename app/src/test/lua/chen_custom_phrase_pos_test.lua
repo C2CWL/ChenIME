@@ -11,13 +11,14 @@ local function candidate(text, n, options)
     end
     return c
 end
-local function check(candidates, expected, raw, start)
+local function check(candidates, expected, raw, start, managed)
     local consumed, output = 0, {}
     local env = {engine = {schema = {config = {get_string = function() return 'custom_phrase' end}},
         context = {input = raw or 'zmy', composition = {back = function()
             return {start = start or 0, _end = #(raw or 'zmy')}
         end}}}}
     filter.init(env)
+    if managed then env.managed = managed end
     local stream = {iter = function(self)
         return function(state)
             assert(state == self, 'iterator state must be passed')
@@ -57,6 +58,36 @@ check({candidate('x', 2, {start = 3, finish = 6}), a, b}, '怎么样,x,在没有
 local many = {}
 for i = 1, 10000 do many[i] = candidate(tostring(i)) end
 check(many, 'stream')
+-- The imported position 1, the default position 3 and an old duplicate are
+-- recognized from the persisted marker without re-enabling enhancement.
+local file = assert(io.tmpfile())
+file:write([[
+my	zmy	4
+same	zmy	2
+# >>> chen dictionary enhancement
+imported	zmy	1
+preset	zmy	3
+same	zmy	1
+# <<< chen dictionary enhancement
+]])
+file:seek("set")
+local managed = filter.index_managed(file)
+file:close()
+assert(managed['zmy\0same'].enhanced == false and managed['zmy\0same'].n == 2)
+assert(managed['zmy\0imported'].enhanced and managed['zmy\0preset'].enhanced)
+local plain = candidate('first')
+check({candidate('my', 4), candidate('imported', 1), candidate('preset', 3), plain, b, c},
+    'first,在没有,normal3,my,imported,preset', nil, nil, managed)
+check({candidate('imported', 1), candidate('preset', 3), plain, b, c},
+    'first,在没有,imported,preset,normal3', nil, nil, managed)
+check({candidate('imported', 1), plain}, 'first,imported', nil, nil, managed)
+check({candidate('imported', 1)}, 'imported', nil, nil, managed)
+check({candidate('same', 1), candidate('imported', 1), plain, b},
+    'first,same,imported,在没有', nil, nil, managed)
+check({candidate('pinned', nil, {type = 'chen_pinned'}), candidate('my', 4), candidate('imported', 1), plain},
+    'pinned,first,my,imported', nil, nil, managed)
+check({candidate('imported', 1, {dictionary = 'cn_en'}), plain},
+    'imported,first', nil, nil, managed)
 -- Exercise the actual pin filter and its ShadowCandidate marker.
 local pin = dofile('app/src/main/assets/shared/lua/pin_cand_filter.lua')
 ShadowCandidate = function(c, kind, text, comment)

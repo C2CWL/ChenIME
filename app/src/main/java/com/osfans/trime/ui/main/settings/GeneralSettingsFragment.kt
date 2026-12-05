@@ -9,7 +9,6 @@ import androidx.preference.PreferenceScreen
 import com.c2cwl.chenime.R
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.prefs.PreferenceDelegateFragment
-
 import com.osfans.trime.ui.common.addSettingsSection
 
 class GeneralSettingsFragment : PreferenceDelegateFragment(AppPrefs.defaultInstance().general) {

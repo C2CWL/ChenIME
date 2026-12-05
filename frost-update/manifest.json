@@ -1,6 +1,6 @@
 {
-  "version": "4394491bcae9-20261205131034",
-  "zipSha256": "b2f7323b68789ebb80bf0e1b90ff883df7e62a3f9c03c34d87094c01b7acb7a2",
+  "version": "5e7ab21a098d-20261205171656",
+  "zipSha256": "1800d6eb8cf3245ce4803f28b058cc22921ce198d7cd189cd023212c6d0115dd",
   "fileCount": 95,
   "files": [
     {
@@ -65,7 +65,7 @@
     },
     {
       "path": "lua/chen_custom_phrase_pos.lua",
-      "sha256": "1978e1891fd90a37c79f6fbb13596e1c84f5590709c7c6ed8e27771cd26330e0"
+      "sha256": "9c06ca473d5d4a989109322248ae306f4a28d4e0f201f1a4c5fdf6c2ca565d6d"
     },
     {
       "path": "lua/chen_eng_case.lua",

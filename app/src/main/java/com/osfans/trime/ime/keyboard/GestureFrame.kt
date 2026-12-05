@@ -9,6 +9,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -28,6 +29,11 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
     private var startX = 0f
     private var startY = 0f
     private var lastX = 0f
+    private var popupTouchX = 0f
+    private var popupTouchY = 0f
+    private val popupDrag by lazy {
+        PopupDragGesture(ViewConfiguration.get(context).scaledTouchSlop.toFloat())
+    }
     private var startTime = 0L
 
     private var isLongPressed = false
@@ -61,7 +67,7 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
     var onPress: (() -> Unit)? = null
     var onRelease: ((behavior: KeyBehavior, longPress: Boolean) -> Unit)? = null
     var onCancel: (() -> Unit)? = null
-    var onMove: ((x: Float, y: Float, longPress: Boolean) -> Unit)? = null
+    var onPopupDrag: ((x: Float, y: Float) -> Unit)? = null
     var onSwipe: ((behavior: KeyBehavior) -> Unit)? = null
 
     var isRepeatable = false
@@ -155,7 +161,13 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
                     return true
                 }
                 if (hasClearSwipe && (abs(dx) > 8f || abs(dy) > 8f)) longPressJob?.cancel()
-                onMove?.invoke(x, y, isLongPressed)
+                if (hasPopup) {
+                    popupTouchX = x
+                    popupTouchY = y
+                    if (isLongPressed && popupDrag.move(x, y)) {
+                        onPopupDrag?.invoke(x, y)
+                    }
+                }
 
                 if ((isSlideCursor || isSlideDelete) && onSlide != null && !isLongPressed && swipeTravel > 0) {
                     if (!slideActivated) {
@@ -295,6 +307,7 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
             if (touchId != currentTouchId) return@launch
             if (swipeTriggered || slideActivated) return@launch
             isLongPressed = true
+            if (hasPopup) popupDrag.start(popupTouchX, popupTouchY)
 
             if (vibrateOnKeyPress) InputFeedbackManager.keyPressVibrate(this@GestureFrame, true)
 

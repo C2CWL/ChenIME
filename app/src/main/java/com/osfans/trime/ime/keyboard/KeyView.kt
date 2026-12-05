@@ -189,10 +189,9 @@ class KeyView(
             }
         }
 
-        onMove = { x, y, isLongPress ->
-            if (isLongPress && hasPopup) {
-                popup.listener.onPopupAction(PopupAction.ChangeFocusAction(id, x, y))
-            }
+        onPopupDrag = { x, y ->
+            // Popup coordinates are relative to the visible key, not its extended hit area.
+            popup.listener.onPopupAction(PopupAction.ChangeFocusAction(id, x - key.extraWidthLeft, y))
         }
 
         onCancel = {

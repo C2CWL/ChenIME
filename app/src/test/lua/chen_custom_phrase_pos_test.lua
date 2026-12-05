@@ -11,9 +11,9 @@ local function candidate(text, n, options)
     end
     return c
 end
-local function check(candidates, expected, raw, start, managed)
+local function check(candidates, expected, raw, start, managed, page_size)
     local consumed, output = 0, {}
-    local env = {engine = {schema = {config = {get_string = function() return 'custom_phrase' end}},
+    local env = {engine = {schema = {config = {get_string = function() return 'custom_phrase' end, get_int = function() return page_size end}},
         context = {input = raw or 'zmy', composition = {back = function()
             return {start = start or 0, _end = #(raw or 'zmy')}
         end}}}}
@@ -79,11 +79,15 @@ local plain = candidate('first')
 check({candidate('my', 4), candidate('imported', 1), candidate('preset', 3), plain, b, c},
     'first,在没有,normal3,my,imported,preset', nil, nil, managed)
 check({candidate('imported', 1), candidate('preset', 3), plain, b, c},
-    'first,在没有,imported,preset,normal3', nil, nil, managed)
+    'first,在没有,normal3,imported,preset', nil, nil, managed)
 check({candidate('imported', 1), plain}, 'first,imported', nil, nil, managed)
 check({candidate('imported', 1)}, 'imported', nil, nil, managed)
+check({candidate('imported', 1), plain, b, c, candidate('normal4'), candidate('normal5'), candidate('normal6')},
+    'first,在没有,normal3,normal4,normal5,imported,normal6', nil, nil, managed)
+check({candidate('imported', 1), plain, b, c}, 'first,在没有,imported,normal3', nil, nil, managed, 2)
+
 check({candidate('same', 1), candidate('imported', 1), plain, b},
-    'first,same,imported,在没有', nil, nil, managed)
+    'first,same,在没有,imported', nil, nil, managed)
 check({candidate('pinned', nil, {type = 'chen_pinned'}), candidate('my', 4), candidate('imported', 1), plain},
     'pinned,first,my,imported', nil, nil, managed)
 check({candidate('imported', 1, {dictionary = 'cn_en'}), plain},

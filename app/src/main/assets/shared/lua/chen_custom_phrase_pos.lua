@@ -3,6 +3,7 @@
 local M = {}
 local BEGIN = "# >>> chen dictionary enhancement"
 local END = "# <<< chen dictionary enhancement"
+local DEFAULT_PAGE_SIZE = 5
 
 local function phrase_key(code, text)
     return code:gsub("^ +", ""):gsub(" +$", "") .. "\0" .. text
@@ -50,7 +51,9 @@ function M.index_managed(file)
 end
 
 function M.init(env)
-    env.dictionary = env.engine.schema.config:get_string("custom_phrase/user_dict") or "custom_phrase"
+    local config = env.engine.schema.config
+    env.dictionary = config:get_string("custom_phrase/user_dict") or "custom_phrase"
+    env.first_supplementary_slot = math.max(1, config:get_int("menu/page_size") or DEFAULT_PAGE_SIZE) + 1
     env.managed = {}
     if env.dictionary ~= "custom_phrase" or not rime_api or not rime_api.get_user_data_dir then return end
     local dir = rime_api.get_user_data_dir()
@@ -71,7 +74,8 @@ end
 
 -- Retain only the high-quality table prefix. Preserve manual pins, use ordinary
 -- candidates to fill personal positions, then consider optional enhancements.
-function M.reorder(next_candidate, position, emit)
+function M.reorder(next_candidate, position, emit, first_supplementary_slot)
+    first_supplementary_slot = first_supplementary_slot or DEFAULT_PAGE_SIZE + 1
     local personal, enhanced, count = {}, {}, 0
     local cand = next_candidate()
     local function push(c)
@@ -86,7 +90,7 @@ function M.reorder(next_candidate, position, emit)
         local n, is_enhanced = position(cand)
         if not n then break end
         local list = is_enhanced and enhanced or personal
-        list[#list + 1] = {cand = cand, n = is_enhanced and math.max(3, n) or n, order = #list + 1}
+        list[#list + 1] = {cand = cand, n = is_enhanced and math.max(first_supplementary_slot, n) or n, order = #list + 1}
         cand = next_candidate()
     end
     sort_slots(personal)
@@ -135,12 +139,13 @@ function M.func(input, env)
         return math.max(1, phrase.entry.commit_count)
     end
     local next_candidate, state = input:iter()
-    M.reorder(function() return next_candidate(state) end, position, yield)
+    M.reorder(function() return next_candidate(state) end, position, yield, env.first_supplementary_slot)
 end
 
 function M.fini(env)
     env.dictionary = nil
     env.managed = nil
+    env.first_supplementary_slot = nil
 end
 
 return M

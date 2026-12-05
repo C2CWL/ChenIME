@@ -3,7 +3,6 @@
 local M = {}
 local BEGIN = "# >>> chen dictionary enhancement"
 local END = "# <<< chen dictionary enhancement"
-local DEFAULT_PAGE_SIZE = 5
 
 local function phrase_key(code, text)
     return code:gsub("^ +", ""):gsub(" +$", "") .. "\0" .. text
@@ -53,7 +52,6 @@ end
 function M.init(env)
     local config = env.engine.schema.config
     env.dictionary = config:get_string("custom_phrase/user_dict") or "custom_phrase"
-    env.first_supplementary_slot = math.max(1, config:get_int("menu/page_size") or DEFAULT_PAGE_SIZE) + 1
     env.managed = {}
     if env.dictionary ~= "custom_phrase" or not rime_api or not rime_api.get_user_data_dir then return end
     local dir = rime_api.get_user_data_dir()
@@ -72,52 +70,48 @@ local function sort_slots(list)
     end)
 end
 
--- Retain only the high-quality table prefix. Preserve manual pins, use ordinary
--- candidates to fill personal positions, then consider optional enhancements.
-function M.reorder(next_candidate, position, emit, first_supplementary_slot)
-    first_supplementary_slot = first_supplementary_slot or DEFAULT_PAGE_SIZE + 1
+-- The user table can emit managed entries anywhere in the merged stream.
+-- Keep normal candidates lazy; only buffer the managed entries until the end.
+function M.reorder(next_candidate, position, emit)
     local personal, enhanced, count = {}, {}, 0
-    local cand = next_candidate()
+    local function next_ordinary()
+        while true do
+            local cand = next_candidate()
+            if not cand then return nil end
+            local n, is_enhanced = position(cand)
+            if not is_enhanced then return cand, n end
+            enhanced[#enhanced + 1] = {cand = cand, n = n, order = #enhanced + 1}
+        end
+    end
+    local cand, n = next_ordinary()
     local function push(c)
         emit(c)
         count = count + 1
     end
     while cand and cand.type == "chen_pinned" do
         push(cand)
-        cand = next_candidate()
+        cand, n = next_ordinary()
     end
-    while cand do
-        local n, is_enhanced = position(cand)
-        if not n then break end
-        local list = is_enhanced and enhanced or personal
-        list[#list + 1] = {cand = cand, n = is_enhanced and math.max(first_supplementary_slot, n) or n, order = #list + 1}
-        cand = next_candidate()
+    while cand and n do
+        personal[#personal + 1] = {cand = cand, n = n, order = #personal + 1}
+        cand, n = next_ordinary()
     end
     sort_slots(personal)
-    sort_slots(enhanced)
-    local i, j = 1, 1
+    local i = 1
     while cand do
         while personal[i] and personal[i].n <= count + 1 do
             push(personal[i].cand)
             i = i + 1
         end
-        while not personal[i] and enhanced[j] and enhanced[j].n <= count + 1 do
-            push(enhanced[j].cand)
-            j = j + 1
-        end
         push(cand)
-        cand = next_candidate()
+        cand = next_ordinary()
     end
-    -- An explicit slot beyond the available normal candidates goes last, before
-    -- any remaining enhancements. If only enhancements match, they still appear.
     while personal[i] do
         push(personal[i].cand)
         i = i + 1
     end
-    while enhanced[j] do
-        push(enhanced[j].cand)
-        j = j + 1
-    end
+    sort_slots(enhanced)
+    for _, entry in ipairs(enhanced) do emit(entry.cand) end
 end
 
 function M.func(input, env)
@@ -126,26 +120,27 @@ function M.func(input, env)
     local raw = context.input
     local function position(cand)
         local genuine = cand:get_genuine()
-        if genuine.type ~= "user_table" then return nil end
+        local kind = genuine.type
+        if kind ~= "user_table" and kind ~= "completion" then return nil end
         local phrase = genuine:to_phrase()
         if not phrase or phrase.lang_name ~= env.dictionary then return nil end
-        -- custom_code includes stabledb's trailing key separator space.
-        if not segment or cand.start ~= segment.start or cand._end ~= segment._end
-            or cand._end ~= #raw then return nil end
+        -- Native stabledb treats a code ending in a syllable boundary as an
+        -- exact DB hit, but emits a completion with the full code in the entry.
         local code = phrase.entry.custom_code:gsub(" +$", "")
-        if code ~= raw:sub(segment.start + 1, segment._end) then return nil end
         local indexed = env.managed[phrase_key(code, genuine.text)]
-        if indexed then return indexed.n, indexed.enhanced end
-        return math.max(1, phrase.entry.commit_count)
+        if indexed and indexed.enhanced then return indexed.n, true end
+        if kind ~= "user_table" or not segment or cand.start ~= segment.start
+            or cand._end ~= segment._end or cand._end ~= #raw then return nil end
+        if code ~= raw:sub(segment.start + 1, segment._end) then return nil end
+        return indexed and indexed.n or math.max(1, phrase.entry.commit_count)
     end
     local next_candidate, state = input:iter()
-    M.reorder(function() return next_candidate(state) end, position, yield, env.first_supplementary_slot)
+    M.reorder(function() return next_candidate(state) end, position, yield)
 end
 
 function M.fini(env)
     env.dictionary = nil
     env.managed = nil
-    env.first_supplementary_slot = nil
 end
 
 return M

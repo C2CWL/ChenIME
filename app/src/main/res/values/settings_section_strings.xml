@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 Rime community; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="settings_section_input_display">Input display</string>
+    <string name="settings_section_voice_input">Voice input</string>
+    <string name="settings_section_theme_colors">Theme and colors</string>
+    <string name="settings_section_corners">Corner radius</string>
+    <string name="settings_section_fonts">Fonts</string>
+    <string name="settings_section_diagnostics">Diagnostics</string>
+</resources>

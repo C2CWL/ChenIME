@@ -26,7 +26,6 @@ class SymbolHistory(private val capacity: Int) {
     companion object {
         const val FILE_NAME = "symbol_history"
         private const val ENCRYPTED_FILE_NAME = "symbol-history-v1"
-        private const val SCOPE = "symbol-history/v1"
         val shared by lazy { SymbolHistory(180) }
     }
 
@@ -90,36 +89,48 @@ class SymbolHistory(private val capacity: Int) {
                 add(context.createDeviceProtectedStorageContext().filesDir.resolve(FILE_NAME))
             }
         }
-        fun readProtected(): List<String>? {
-            val encoded = try {
-                protected.readFully().toString(Charsets.UTF_8)
-            } catch (e: FileNotFoundException) {
-                if (protected.baseFile.exists() || File(protected.baseFile.path + ".bak").exists()) throw e
-                return null
-            }
-            val decoded = requireNotNull(PrivateInputCrypto.forDevice(context).open(SCOPE, encoded))
-            val array = JSONArray(decoded)
-            return List(array.length()) { array.getString(it) }
-        }
-        return SymbolHistoryPersistence(
-            legacy,
-            capacity,
-            ::readProtected,
-            writeAndVerifyProtected = { entries ->
-                val array = JSONArray()
-                entries.forEach { array.put(it) }
-                val encoded = requireNotNull(PrivateInputCrypto.forDevice(context).seal(SCOPE, array.toString()))
-                val output = protected.startWrite()
-                try {
-                    output.write(encoded.toByteArray(Charsets.UTF_8))
-                    protected.finishWrite(output)
-                } catch (e: Exception) {
-                    protected.failWrite(output)
-                    throw e
-                }
-                check(readProtected() == entries)
-            },
-            legacyRemovalFailed = { Timber.w("Cannot remove legacy symbol history") },
-        )
+        return createSymbolHistoryStorage(context, protected, legacy, capacity)
     }
+}
+
+private const val SEAL_SCOPE = "symbol-history/v1"
+
+/** The same AtomicFile and Keystore path used by the picker, with injectable file locations for tests. */
+internal fun createSymbolHistoryStorage(
+    context: Context,
+    protected: AtomicFile,
+    legacy: List<File>,
+    capacity: Int,
+): SymbolHistoryPersistence {
+    fun readProtected(): List<String>? {
+        val encoded = try {
+            protected.readFully().toString(Charsets.UTF_8)
+        } catch (e: FileNotFoundException) {
+            if (protected.baseFile.exists() || File(protected.baseFile.path + ".bak").exists()) throw e
+            return null
+        }
+        val decoded = requireNotNull(PrivateInputCrypto.forDevice(context).open(SEAL_SCOPE, encoded))
+        val array = JSONArray(decoded)
+        return List(array.length()) { array.getString(it) }
+    }
+    return SymbolHistoryPersistence(
+        legacy,
+        capacity,
+        ::readProtected,
+        writeAndVerifyProtected = { entries ->
+            val array = JSONArray()
+            entries.forEach { array.put(it) }
+            val encoded = requireNotNull(PrivateInputCrypto.forDevice(context).seal(SEAL_SCOPE, array.toString()))
+            val output = protected.startWrite()
+            try {
+                output.write(encoded.toByteArray(Charsets.UTF_8))
+                protected.finishWrite(output)
+            } catch (e: Exception) {
+                protected.failWrite(output)
+                throw e
+            }
+            check(readProtected() == entries)
+        },
+        legacyRemovalFailed = { Timber.w("Cannot remove legacy symbol history") },
+    )
 }

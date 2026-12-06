@@ -22,27 +22,33 @@ object UserDataBackup {
     private val context get() = TrimeApplication.getInstance().directBootAwareContext
     private val preferences get() = PreferenceManager.getDefaultSharedPreferences(context)
 
-    suspend fun export(rime: RimeApi, output: OutputStream) {
+    suspend fun export(rime: RimeApi, output: OutputStream, password: CharArray) {
         rime.withUserDataClosed {
             val snapshot = preferences.all.mapNotNull { (key, value) ->
                 value?.let { key to BackupArchive.PreferenceValue.encode(it) }
             }.toMap()
-            BackupArchive.write(
-                UserDataManager.userDataDir,
-                BackupArchive.Metadata(versionName = BuildConfig.VERSION_NAME, preferences = snapshot),
-                output,
-            )
+            BackupProtection.write(output, password) { encryptedOutput ->
+                BackupArchive.write(
+                    UserDataManager.userDataDir,
+                    BackupArchive.Metadata(versionName = BuildConfig.VERSION_NAME, preferences = snapshot),
+                    encryptedOutput,
+                )
+            }
         }
     }
 
-    suspend fun restore(rime: RimeApi, input: InputStream) {
+    suspend fun restore(rime: RimeApi, input: InputStream, password: CharArray?) {
         val staging = withContext(Dispatchers.IO) {
             File.createTempFile("chenime-import-", "", context.cacheDir).apply {
                 check(delete() && mkdir()) { "Cannot create backup staging directory" }
             }
         }
         try {
-            val metadata = withContext(Dispatchers.IO) { BackupArchive.read(input, staging) }
+            val metadata = withContext(Dispatchers.IO) {
+                BackupProtection.read(input, password) { cleartext ->
+                    BackupArchive.read(cleartext, staging)
+                }
+            }
             // Complete or roll back once mutation starts, even if the activity goes away.
             withContext(NonCancellable) {
                 rime.withUserDataClosed {

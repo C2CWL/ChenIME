@@ -7,4 +7,9 @@
     <string name="settings_section_corners">Corner radius</string>
     <string name="settings_section_fonts">Fonts</string>
     <string name="settings_section_diagnostics">Diagnostics</string>
+    <string name="settings_section_rime">Rime</string>
+    <string name="settings_section_keyboard_app">Keyboard and app</string>
+    <string name="settings_rime_profile">Rime settings</string>
+    <string name="settings_section_rime_typing">Typing and phrases</string>
+    <string name="settings_section_rime_dictionary">Enhanced dictionary</string>
 </resources>

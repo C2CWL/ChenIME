@@ -3,7 +3,11 @@
 
 package com.osfans.trime.data
 
+import android.content.Context
+import android.os.Build
+import android.util.AtomicFile
 import com.osfans.trime.TrimeApplication
+import com.osfans.trime.data.db.PrivateInputCrypto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -12,25 +16,34 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import timber.log.Timber
+import java.io.File
+import java.io.FileNotFoundException
 
 /** Main-thread snapshots; file work is serialized on IO, including the initial load. */
 class SymbolHistory(private val capacity: Int) {
     companion object {
         const val FILE_NAME = "symbol_history"
+        private const val ENCRYPTED_FILE_NAME = "symbol-history-v1"
+        private const val SCOPE = "symbol-history/v1"
         val shared by lazy { SymbolHistory(180) }
     }
 
-    private val scope = TrimeApplication.getInstance().coroutineScope
-    private val file = TrimeApplication.getInstance().directBootAwareContext.filesDir.resolve(FILE_NAME)
+    private val app = TrimeApplication.getInstance()
+    private val scope = app.coroutineScope
+
+    // While in Direct Boot, keep the ordinary symbol picker working without touching disk.
+    private val storage = if (app.isDirectBootMode) null else protectedStorage(app.applicationContext)
     private val entries = linkedSetOf<String>()
     private val fileMutex = Mutex()
     private var loaded = false
+    private var storageCanSave = false
     private var saveJob: Job? = null
     private val initial = scope.async(Dispatchers.IO) {
         fileMutex.withLock {
-            runCatching { if (file.exists()) file.readLines().filter { it.isNotBlank() } else emptyList() }
-                .onFailure { Timber.w(it, "Cannot read symbol history") }.getOrDefault(emptyList())
+            runCatching { storage?.load().orEmpty() }
+                .onFailure { Timber.w("Cannot read symbol history (%s)", it.javaClass.simpleName) }
         }
     }
 
@@ -38,9 +51,10 @@ class SymbolHistory(private val capacity: Int) {
         if (loaded) return
         val saved = initial.await()
         if (loaded) return
+        storageCanSave = storage != null && saved.isSuccess
         val recent = entries.toList()
         entries.clear()
-        (saved + recent).forEach { insert(it) }
+        (saved.getOrDefault(emptyList()) + recent).forEach { insert(it) }
         loaded = true
     }
 
@@ -55,15 +69,57 @@ class SymbolHistory(private val capacity: Int) {
         saveJob = scope.launch {
             load()
             delay(300) // Debounce disk writes, never frames or input events.
-            val snapshot = entries.joinToString("\n")
+            if (!storageCanSave) return@launch
+            val snapshot = entries.toList()
             withContext(Dispatchers.IO) {
                 fileMutex.withLock {
-                    runCatching { file.writeText(snapshot) }
-                        .onFailure { Timber.w(it, "Cannot save symbol history") }
+                    runCatching { storage?.save(snapshot) }
+                        .onFailure { Timber.w("Cannot save symbol history (%s)", it.javaClass.simpleName) }
                 }
             }
         }
     }
 
     fun toOrderedList() = entries.toList().asReversed()
+
+    private fun protectedStorage(context: Context): SymbolHistoryPersistence {
+        val protected = AtomicFile(File(context.noBackupFilesDir, ENCRYPTED_FILE_NAME))
+        val legacy = buildList {
+            add(context.filesDir.resolve(FILE_NAME))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                add(context.createDeviceProtectedStorageContext().filesDir.resolve(FILE_NAME))
+            }
+        }
+        fun readProtected(): List<String>? {
+            val encoded = try {
+                protected.readFully().toString(Charsets.UTF_8)
+            } catch (e: FileNotFoundException) {
+                if (protected.baseFile.exists() || File(protected.baseFile.path + ".bak").exists()) throw e
+                return null
+            }
+            val decoded = requireNotNull(PrivateInputCrypto.forDevice(context).open(SCOPE, encoded))
+            val array = JSONArray(decoded)
+            return List(array.length()) { array.getString(it) }
+        }
+        return SymbolHistoryPersistence(
+            legacy,
+            capacity,
+            ::readProtected,
+            writeAndVerifyProtected = { entries ->
+                val array = JSONArray()
+                entries.forEach { array.put(it) }
+                val encoded = requireNotNull(PrivateInputCrypto.forDevice(context).seal(SCOPE, array.toString()))
+                val output = protected.startWrite()
+                try {
+                    output.write(encoded.toByteArray(Charsets.UTF_8))
+                    protected.finishWrite(output)
+                } catch (e: Exception) {
+                    protected.failWrite(output)
+                    throw e
+                }
+                check(readProtected() == entries)
+            },
+            legacyRemovalFailed = { Timber.w("Cannot remove legacy symbol history") },
+        )
+    }
 }

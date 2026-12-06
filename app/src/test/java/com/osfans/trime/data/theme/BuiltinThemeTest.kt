@@ -216,7 +216,7 @@ class BuiltinThemeTest :
                     theme.presetKeys.getValue("Ifly_number_math_minus").commit shouldBe "−"
                     val operatorPopups = mapOf(
                         "plus" to listOf("±", "×", "="),
-                        "Ifly_number_math_minus" to listOf("_", "-", "–", "—"),
+                        "minus" to listOf("_", "−", "–", "—"),
                         "slash" to listOf("÷", "\\", "|"),
                     )
                     operatorPopups.forEach { (operator, symbols) ->

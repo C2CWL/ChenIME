@@ -273,6 +273,8 @@
     <string name="restore">Restore</string>
     <string name="clipboard_listening">Clipboard listening</string>
     <string name="clipboard_return_after_paste">Return after pasting</string>
+    <string name="clipboard_code_per_digit">Enter verification codes one digit at a time</string>
+    <string name="clipboard_code_per_digit_summary">When pasting 4–8 digits from the keyboard clipboard, send each digit separately. Other text and typing are unchanged.</string>
     <string name="source_code">Source code</string>
     <string name="git_repo">Git repository</string>
     <string name="light">Light</string>

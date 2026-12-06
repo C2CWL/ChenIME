@@ -272,6 +272,8 @@
     <string name="restore">还原</string>
     <string name="clipboard_listening">记录剪贴板历史</string>
     <string name="clipboard_return_after_paste">粘贴后返回</string>
+    <string name="clipboard_code_per_digit">验证码逐位上屏</string>
+    <string name="clipboard_code_per_digit_summary">从键盘剪贴板粘贴 4–8 位纯数字时，每次提交一位。其他内容和手动打字不变。</string>
     <string name="source_code">源代码</string>
     <string name="git_repo">Git 仓库</string>
     <string name="light">亮色</string>

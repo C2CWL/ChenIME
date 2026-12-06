@@ -113,6 +113,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
     val listener by lazy {
         object : KeyboardActionListener {
             override fun onPress(keyEventCode: Int) {
+                service.cancelClipboardCodeCommit()
                 InputFeedbackManager.run {
                     keyPressSound(keyEventCode)
                     keyPressSpeak(keyEventCode)
@@ -312,7 +313,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                 clipboardManager.primaryClip
                     ?.getItemAt(0)
                     ?.coerceToText(service)
-                    ?.let { service.commitText(it.toString()) }
+                    ?.let { service.commitClipboardText(it.toString()) }
             }
 
             private fun handleRunCommand(arg: String) {

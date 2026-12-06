@@ -422,6 +422,7 @@ class AppPrefs(
             const val CLIPBOARD_SUGGESTION = "clipboard_suggestion"
             const val CLIPBOARD_SUGGESTION_TIMEOUT = "clipboard_suggestion_timeout"
             const val CLIPBOARD_RETURN_AFTER_PASTE = "clipboard_return_after_paste"
+            const val CLIPBOARD_CODE_PER_DIGIT = "clipboard_code_per_digit"
         }
         val clipboardListening = switch(R.string.clipboard_listening, CLIPBOARD_LISTENING, true)
         val clipboardLimit = int(
@@ -454,6 +455,12 @@ class AppPrefs(
             100,
             "s",
         ) { clipboardListening.getValue() && clipboardSuggestion.getValue() }
+        val pasteCodeDigitByDigit = switch(
+            R.string.clipboard_code_per_digit,
+            CLIPBOARD_CODE_PER_DIGIT,
+            false,
+            R.string.clipboard_code_per_digit_summary,
+        )
         val clipboardReturnAfterPaste = switch(
             R.string.clipboard_return_after_paste,
             CLIPBOARD_RETURN_AFTER_PASTE,

@@ -212,9 +212,11 @@ class BuiltinThemeTest :
                     space.longClick shouldBe KeyActionToken.Plain("Mode_switch")
                     space.swipeLeft shouldBe KeyActionToken.Plain("Left")
                     space.swipeRight shouldBe KeyActionToken.Plain("Right")
+                    theme.presetKeys.getValue("Ifly_number_math_minus").label shouldBe "−"
+                    theme.presetKeys.getValue("Ifly_number_math_minus").commit shouldBe "−"
                     val operatorPopups = mapOf(
                         "plus" to listOf("±", "×", "="),
-                        "minus" to listOf("−", "–", "—"),
+                        "Ifly_number_math_minus" to listOf("_", "-", "–", "—"),
                         "slash" to listOf("÷", "\\", "|"),
                     )
                     operatorPopups.forEach { (operator, symbols) ->

@@ -214,7 +214,7 @@ class KeyView(
     }
 
     private fun processKeyAction(action: KeyAction, behavior: KeyBehavior) {
-        Timber.d("processKeyAction: label=${key.getLabel()}, code=${action.code}, type=$behavior")
+        Timber.d("processKeyAction: type=$behavior")
 
         if (action.isModifierKey) {
             keyboard.clickModifierKey(

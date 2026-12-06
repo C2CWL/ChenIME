@@ -6,24 +6,28 @@ on:
   push:
     branches:
       - draft/encrypt-clipboard-and-phrases
+      - draft/protected-symbol-history
 
 permissions:
   contents: read
 
 concurrency:
-  group: native-private-input-draft
+  group: native-private-input-draft-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   android-14-private-history:
-    if: github.repository == 'C2CWL/ChenIME' && github.ref == 'refs/heads/draft/encrypt-clipboard-and-phrases'
+    if: >-
+      github.repository == 'C2CWL/ChenIME' &&
+      (github.ref == 'refs/heads/draft/encrypt-clipboard-and-phrases' ||
+      github.ref == 'refs/heads/draft/protected-symbol-history')
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     env:
       ANDROID_SERIAL: emulator-5554
       BUILD_ABI: x86_64
       DEVICE_API: '34'
-      DEVICE_TEST_CLASS: com.osfans.trime.data.db.PrivateHistoryTest
+      DEVICE_TEST_CLASS: ${{ github.ref_name == 'draft/protected-symbol-history' && 'com.osfans.trime.data.ProtectedSymbolHistoryTest' || 'com.osfans.trime.data.db.PrivateHistoryTest' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -59,7 +63,7 @@ jobs:
           printf 'no\n' | "$avdmanager" create avd --name chenime-private-input \
             --package "$image" --path "$ANDROID_AVD_HOME/chenime-private-input.avd" --force
           ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
-      - name: Verify Android private history migration, rollback, and Keystore
+      - name: Verify the branch-specific Android migration, rollback, and Keystore tests
         shell: bash
         run: |
           set -euo pipefail
@@ -116,11 +120,19 @@ jobs:
           from xml.etree import ElementTree as ET
 
           test_class = os.environ["DEVICE_TEST_CLASS"]
-          expected = {
-              "testExistingHistoryMigratesAndCanBeEdited",
-              "testCipherFailureRollsBackSchemaAndKeepsLegacyData",
-              "testCiphertextIsRandomizedAndAuthenticatedByScope",
+          required_by_class = {
+              "com.osfans.trime.data.db.PrivateHistoryTest": {
+                  "testExistingHistoryMigratesAndCanBeEdited",
+                  "testCipherFailureRollsBackSchemaAndKeepsLegacyData",
+                  "testCiphertextIsRandomizedAndAuthenticatedByScope",
+              },
+              "com.osfans.trime.data.ProtectedSymbolHistoryTest": {
+                  "testProtectedSnapshotReopensWithoutLegacy",
+                  "testCorruptSnapshotLeavesLegacyUntouched",
+                  "testFailedWriteLeavesLegacyUntouched",
+              },
           }
+          expected = required_by_class[test_class]
           reports = Path("app/build/outputs/androidTest-results/connected")
           observed = []
           for path in reports.rglob("TEST-*.xml"):
@@ -132,5 +144,5 @@ jobs:
                   observed.append(case.get("name"))
           if len(observed) != len(expected) or set(observed) != expected:
               raise SystemExit("Did not execute all three native private history tests exactly once")
-          print("All three native Android 14 private history tests passed")
+          print(f"All three native Android 14 {test_class} tests passed")
           PY

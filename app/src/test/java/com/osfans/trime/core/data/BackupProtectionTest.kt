@@ -17,10 +17,9 @@ class BackupProtectionTest :
         val wrong = "incorrect password"
         val payload = ByteArray(BackupProtection.chunkSize + 150) { (it % 251).toByte() }
 
-        fun protectedBytes(content: ByteArray = payload): ByteArray =
-            ByteArrayOutputStream().also { output ->
-                BackupProtection.write(output, password.toCharArray()) { it.write(content) }
-            }.toByteArray()
+        fun protectedBytes(content: ByteArray = payload): ByteArray = ByteArrayOutputStream().also { output ->
+            BackupProtection.write(output, password.toCharArray()) { it.write(content) }
+        }.toByteArray()
 
         "protected backups authenticate each of several records and use fresh salts" {
             val first = protectedBytes()

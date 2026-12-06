@@ -191,7 +191,10 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
 
             val hasPreset = try {
                 withContext(Dispatchers.IO) {
-                    BackupPasswordStore.read(ctx)?.let { secret -> secret.fill('\u0000'); true } ?: false
+                    BackupPasswordStore.read(ctx)?.let { secret ->
+                        secret.fill('\u0000')
+                        true
+                    } ?: false
                 }
             } catch (e: CancellationException) {
                 throw e

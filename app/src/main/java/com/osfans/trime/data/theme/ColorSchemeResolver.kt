@@ -18,9 +18,9 @@ internal object ColorSchemeResolver {
 
     /**
      * An explicit selection is kept until the user picks another one, also
-     * across mode switches and restarts: only a scheme declaring day/night
-     * links follows the mode, and a link pointing nowhere falls back to the
-     * scheme itself.
+     * across mode switches and restarts. Theme-authored day/night links take
+     * precedence. A scheme may opt into a matching dark variant with
+     * night_accent; other unlinked schemes are deliberately fixed.
      *
      * @param schemes color schemes of a theme that is known to be usable;
      *   [ThemeLoader] refuses a theme declaring none, so this map is never empty.
@@ -60,9 +60,8 @@ internal object ColorSchemeResolver {
                 // Dark scheme only: this is a light scheme.
                 if (isNightMode) scheme(darkSchemeId) ?: selected else selected
 
-            // No links: the scheme is its own light and dark variant, so an
-            // explicit choice is kept instead of following the default scheme.
-            else -> selected
+            // Unlinked palettes only get an automatic variant when opted in.
+            else -> if (isNightMode) NightColorPalette.adapt(selected) else selected
         }
     }
 }

@@ -164,6 +164,7 @@ colors:
   
 #配色方案
 preset_color_schemes:
+  # night_accent enables a matching dark variant without adding a second picker entry.
   default:
     name: "标准配色！"  #方案名称
     author: 风花絮 #作者信息
@@ -214,6 +215,7 @@ preset_color_schemes:
 
 #--------配色开始----------------#
   yushe:
+    night_accent: '0xff23948e'
     name: 预设／default #方案名稱
     author: osfans #作者資訊
     back_color: 0xffe4e7e9 #候選區背景
@@ -255,6 +257,7 @@ preset_color_schemes:
     text_back_color: 0xcce4e7e9 #編碼區背景
 
   aqua:
+    night_accent: '0xff0a3afa'
     name: 碧水／Aqua
     author: 佛振 <chen.sst@gmail.com>
     text_color: 0xff000000
@@ -266,6 +269,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff0a3afa
 
   azure:
+    night_accent: '0xff1478c4'
     name: 青天／Azure
     author: 佛振 <chen.sst@gmail.com>
     text_color: 0xffcae8ff
@@ -279,6 +283,7 @@ preset_color_schemes:
     comment_text_color: 0xff6496c6
 
   luna:
+    night_accent: '0xff8593aa'
     name: 明月／Luna
     author: 佛振 <chen.sst@gmail.com>
     text_color: 0xff000000
@@ -290,6 +295,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff000000
 
   ink:
+    night_accent: '0xff878a98'
     name: 墨池／Ink
     author: 佛振 <chen.sst@gmail.com>
     text_color: 0xff000000
@@ -337,6 +343,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff000000
 
   google:
+    night_accent: '0xff3975ce'
     name: 谷歌／Google
     author: skoj <skoj@qq.com>
     text_color: 0xff666666
@@ -360,6 +367,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xffd33682
 
   tintin:
+    night_accent: '0xff0095d9'
     name: "丁丁／ Tintin"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xffffffff
@@ -390,6 +398,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xffdd4118
 
   brasil:
+    night_accent: '0xff119355'
     name: "笆悉／Brasil"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xffffffff
@@ -405,6 +414,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xfff7c716
 
   doraemon:
+    night_accent: '0xff009fe8'
     name: "銅鑼衛門／Doraemon"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xffe50012
@@ -420,6 +430,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff009fe8
 
   espagna:
+    night_accent: '0xffdd3143'
     name: "埃斯巴尼亞／España"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xffffffff
@@ -435,6 +446,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xfff7b52c
 
   gholabok:
+    night_accent: '0xffed6d3d'
     name: "胡蘿菔／Gholabok"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xffffffff
@@ -450,6 +462,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xffed6d3d
 
   kuma_shuzboz:
+    night_accent: '0xfff8b62d'
     name: "熊出沒／Kuma Shuzboz"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xff000000
@@ -465,6 +478,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff000000
 
   kuon:
+    night_accent: '0xff3eb370'
     name: "琨／Kuon"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xffffffff
@@ -480,6 +494,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xffffffff
 
   macau:
+    night_accent: '0xff00a381'
     name: "澳門／Macau"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xffffd900
@@ -495,6 +510,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xffffffff
 
   nba:
+    night_accent: '0xff376ab7'
     name: "NBA"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xffffffff
@@ -525,6 +541,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff009fe8
 
   skype:
+    night_accent: '0xff00adef'
     name: "斯蓋普／Skype"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xffffffff
@@ -540,6 +557,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xffffffff
 
   xbox_silver:
+    night_accent: '0xff288c44'
     name: "銀色叉盒／Xbox Silver"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xff8dc21f
@@ -555,6 +573,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff288c44
 
   youtube:
+    night_accent: '0xffc30d23'
     name: "YouTube"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xff000000
@@ -570,6 +589,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xffc30d23
 
   so_young:
+    night_accent: '0xff2aa198'
     name: "致青春／So Young"
     author: "五磅兔 <zcunlin@foxmail.com>"
     text_color: 0xffd33682
@@ -585,6 +605,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff2aa198
 
   smurfs:
+    night_accent: '0xff349ece'
     name: "藍精靈／Smurfs"
     author: "skoj <skoj@qq.com>"
     text_color: 0xffffffff
@@ -600,6 +621,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff6dbcdb
 
   wii:
+    night_accent: '0xff33ccff'
     name: "Wii"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xff595757
@@ -615,6 +637,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff33ccff
 
   android:
+    night_accent: '0xffa8c450'
     name: "安卓／Android"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xffffffff
@@ -630,6 +653,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xffa8c450
 
   cool_breeze:
+    night_accent: '0xffacd6ff'
     name: "清風／Cool Breeze"
     author: "skoj <skoj@qq.com>"
     text_color: 0xffFF0000
@@ -642,6 +666,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xffACD6FF
 
   google_plus:
+    night_accent: '0xffdd4b39'
     name: "Google+"
     author: "Patricivs <ipatrickmac@me.com>"
     text_color: 0xffc8c9ca
@@ -670,6 +695,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff636f67
 
   brisk:
+    night_accent: '0xffdc3822'
     name: "輕盈／Brisk"
     author: "skoj <skoj@qq.com>"
     text_color: 0xffdc3822
@@ -713,6 +739,7 @@ preset_color_schemes:
     hilited_candidate_back_color: 0xff314259
 
   flypy:
+    night_accent: '0xffb00000'
     # description: |
     #   小鶴飛揚：白底藍字，紅色標明。
     #   根據小鶴雙拼官網圖片製作
@@ -731,6 +758,7 @@ preset_color_schemes:
     hilited_comment_text_color: 0xffb00000
     hilited_candidate_back_color: 0xffffffff
   tantsing:
+    night_accent: '0xff730b6f'
     name: 丹青
     author: Mijiag
     back_color: 0xffe3e3e3
@@ -743,6 +771,7 @@ preset_color_schemes:
     candidate_text_color: 0xff000000
     comment_text_color: 0xff474747
   yygc:
+    night_accent: '0xff7f7f7f'
     author: "小辛"
     back_color: 0xffffffff
     border_color: 0xffffffff
@@ -764,6 +793,7 @@ preset_color_schemes:
     off_key_text_color: 0xff7f7f7f
     text_color: 0xff7f7f7f
   feng01:
+    night_accent: '0xffba6d65'
     author: "风花絮"
     back_color: 0xffF8EDD1
     border_color: 0xffF8EDD1
@@ -777,6 +807,7 @@ preset_color_schemes:
     off_key_text_color: 0xffBA6D65
     text_color: 0xffA48464
   feng02:
+    night_accent: '0xff6e9db0'
     author: "风花絮"
     back_color: 0xFF537F92
     border_color: 0xFF537F92
@@ -789,6 +820,7 @@ preset_color_schemes:
     name: "独立日"
     text_color: 0xffFFFAFA
   feng03:
+    night_accent: '0xff599852'
     author: "风花絮"
     back_color: 0xff599852
     border_color: 0xff599852
@@ -804,6 +836,7 @@ preset_color_schemes:
     text_color: 0xff6aa052
     key_text_color: 0xff599852 #按键文本
   feng04:
+    night_accent: '0xff5289a7'
     author: "风花絮"
     back_color: 0xff7896AA
     border_color: 0xff7896AA
@@ -817,6 +850,7 @@ preset_color_schemes:
     name: "往事回忆"
     text_color: 0xffFFFFFF
   feng05:
+    night_accent: '0xfffef94d'
     author: "风花絮"
     back_color: 0xff000000
     border_color: 0xff000000
@@ -832,6 +866,7 @@ preset_color_schemes:
     key_text_color: 0xff000000 #按键文本
     key_symbol_color: 0xff000000 #按键符号
   feng06:
+    night_accent: '0xff789c80'
     author: "风花絮"
     back_color: 0xff789c80
     border_color: 0xff789c80
@@ -845,6 +880,7 @@ preset_color_schemes:
     name: "花香流转"
     text_color: 0xffFFFFFF
   feng07:
+    night_accent: '0xffdaa14a'
     author: "风花絮"
     back_color: 0xffdaa14a
     border_color: 0xffdaa14a

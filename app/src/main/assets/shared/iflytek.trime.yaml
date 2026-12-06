@@ -24,6 +24,7 @@ style:
 fallback_colors:
   __include: tongwenfeng.trime:/fallback_colors
 preset_color_schemes:
+  # night_accent enables a matching dark variant without adding a second picker entry.
   default:
     name: New布局深色
     dark_scheme: default
@@ -93,6 +94,7 @@ preset_color_schemes:
     border_color: '0xffe8e9ed'
     candidate_separator_color: '0xffe8e9ed'
   light_blue:
+    night_accent: '0xff4594fd'
     name: New布局浅蓝
     back_color: '0xffe3e5ef'
     keyboard_back_color: '0xffe3e5ef'
@@ -125,6 +127,7 @@ preset_color_schemes:
     border_color: '0xffe3e5ef'
     candidate_separator_color: '0xffe3e5ef'
   light_green:
+    night_accent: '0xff34ac5c'
     name: New布局浅绿
     back_color: '0xffeaeaea'
     keyboard_back_color: '0xffeaeaea'

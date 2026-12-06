@@ -45,7 +45,7 @@ jobs:
           ( set +o pipefail; yes | "$sdkmanager" --licenses ) > /dev/null
           # ChenIME compiles against API 37 and supports API 21+. This job tests
           # only Android 14 (API 34), not the Android 21–22 legacy key path.
-          "$sdkmanager" --install 'platforms;android-37' 'build-tools;37.0.0' \
+          "$sdkmanager" --install 'platforms;android-37.0' 'build-tools;37.0.0' \
             'ndk;30.0.16248370' 'cmake;3.31.6' 'platform-tools' 'emulator' "$image"
           printf 'no\n' | "$avdmanager" create avd --name chenime-private-input --package "$image" --force
           ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest

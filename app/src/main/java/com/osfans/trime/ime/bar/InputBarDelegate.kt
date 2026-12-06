@@ -188,7 +188,7 @@ class InputBarDelegate(override val di: DI) :
             clipboardUi.suggestionView.apply {
                 setOnClickListener {
                     val content = ClipboardHelper.lastBean?.text
-                    content?.let { service.commitText(it) }
+                    content?.let { service.commitClipboardText(it) }
                     dismissClipboardSuggestion()
                 }
                 setOnLongClickListener {

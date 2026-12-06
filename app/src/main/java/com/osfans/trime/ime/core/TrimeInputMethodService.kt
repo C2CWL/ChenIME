@@ -69,6 +69,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consumeEach
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import splitties.systemservices.clipboardManager
 import splitties.systemservices.inputMethodManager
@@ -100,6 +101,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     private val rimeIntentReceiver = RimeIntentReceiver()
 
     private var lastCommittedText: String = ""
+    private var clipboardCodeJob: Job? = null
 
     private var composingText: String = ""
 
@@ -602,6 +604,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         attribute: EditorInfo,
         restarting: Boolean,
     ) {
+        cancelClipboardCodeCommit()
         cancelScheduledComposing()
         composingText = ""
         // A new field, or the same field restarted (often after the app replaced its text).
@@ -639,6 +642,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onWindowHidden() {
+        cancelClipboardCodeCommit()
         LagDiagnostics.onWindowHidden()
         inputView?.animate()?.cancel()
         candidatesView?.animate()?.cancel()
@@ -711,6 +715,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        cancelClipboardCodeCommit()
         Timber.d("onFinishInputView: finishingInput=$finishingInput")
         decorLocationUpdated = false
         inputView?.dismissCandidateActionMenu()
@@ -726,6 +731,42 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
             clearComposition()
         }
         InputFeedbackManager.finishInput()
+    }
+
+    override fun onFinishInput() {
+        cancelClipboardCodeCommit()
+        super.onFinishInput()
+    }
+
+    internal fun cancelClipboardCodeCommit() {
+        clipboardCodeJob?.cancel()
+        clipboardCodeJob = null
+    }
+
+    internal fun commitClipboardText(text: String) {
+        cancelClipboardCodeCommit()
+        if (!ClipboardCodeCommit.shouldSplit(prefs.clipboard.pasteCodeDigitByDigit.getValue(), text)) {
+            commitText(text)
+            return
+        }
+        val connection = currentInputConnection ?: return
+        val editor = currentInputEditorInfo ?: return
+        clipboardCodeJob = lifecycleScope.launch {
+            // Let the first digit replace any preedit, and keep the code out of IME-side
+            // undo history, speech feedback and last-committed-text shortcuts.
+            cancelScheduledComposing()
+            composingText = ""
+            editHistory.clear()
+            lastCommittedText = ""
+            ClipboardCodeCommit.submit(
+                code = text,
+                sameEditor = {
+                    currentInputConnection === connection && currentInputEditorInfo === editor
+                },
+                commitDigit = { connection.commitText(it, 1) },
+                betweenDigits = { delay(35) },
+            )
+        }
     }
 
     fun commitText(text: String) {

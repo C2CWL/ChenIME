@@ -6,7 +6,6 @@
 package com.osfans.trime.data.db
 
 import android.content.Context
-import androidx.room.Room
 import androidx.room.withTransaction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,10 +13,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 object CollectionHelper : CoroutineScope by CoroutineScope(SupervisorJob() + Dispatchers.Default) {
     private lateinit var cltDb: Database
+    private lateinit var storage: PrivateHistory
     private lateinit var cltDao: DatabaseDao
 
     private val mutex = Mutex()
@@ -25,21 +26,24 @@ object CollectionHelper : CoroutineScope by CoroutineScope(SupervisorJob() + Dis
     private var lastBean: DatabaseBean? = null
 
     fun init(context: Context) {
-        cltDb =
-            Room
-                .databaseBuilder(context, Database::class.java, "collection.db")
-                .addMigrations(Database.MIGRATION_3_4)
-                .build()
+        storage = PrivateHistory(context, "collection.db")
+        cltDb = storage.database()
         cltDao = cltDb.databaseDao()
     }
 
-    suspend fun insert(bean: DatabaseBean) = cltDao.insert(bean)
+    suspend fun insert(bean: DatabaseBean) = cltDao.insert(storage.encode(bean))
 
-    suspend fun get(id: Int) = cltDao.get(id)
+    suspend fun get(id: Int) = withContext(Dispatchers.IO) {
+        cltDao.get(id)?.let(storage::decode)
+    }
 
     suspend fun haveUnpinned() = cltDao.haveUnpinned()
 
     fun allBeans() = cltDao.allBeans()
+
+    suspend fun decodeStored(bean: DatabaseBean) = withContext(Dispatchers.IO) {
+        storage.decode(bean)
+    }
 
     suspend fun pin(id: Int) = cltDao.updatePinned(id, true)
 
@@ -59,10 +63,13 @@ object CollectionHelper : CoroutineScope by CoroutineScope(SupervisorJob() + Dis
         id: Int,
         text: String,
     ) {
+        withContext(Dispatchers.IO) {
+            val secured = storage.encode(DatabaseBean(text = text))
+            cltDao.updateText(id, requireNotNull(secured.text), requireNotNull(secured.textDigest))
+        }
         lastBean?.let {
             if (id == it.id) lastBean = it.copy(text = text)
         }
-        cltDao.updateText(id, text)
     }
 
     fun addNewBean(text: String) {
@@ -71,18 +78,18 @@ object CollectionHelper : CoroutineScope by CoroutineScope(SupervisorJob() + Dis
                 val bean = DatabaseBean(text = text)
                 if (bean.text.isNullOrBlank()) return@withLock
                 try {
-                    cltDao.find(text)?.let {
+                    cltDao.find(requireNotNull(storage.digest(text)))?.let(storage::decode)?.let {
                         lastBean = it.copy(time = bean.time)
                         cltDao.updateTime(it.id, bean.time)
                         return@withLock
                     }
                     val insertedBean = cltDb.withTransaction {
-                        val rowId = cltDao.insert(bean)
-                        cltDao.get(rowId) ?: bean
+                        val rowId = cltDao.insert(storage.encode(bean))
+                        cltDao.get(rowId)?.let(storage::decode) ?: bean
                     }
                     lastBean = insertedBean
                 } catch (e: Exception) {
-                    Timber.w("Failed to update collection database: $e")
+                    Timber.w("Saved phrase update failed (%s)", e.javaClass.simpleName)
                     lastBean = bean
                 }
             }

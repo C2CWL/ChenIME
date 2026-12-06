@@ -8,10 +8,11 @@ import android.content.ClipData
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
 
-@Entity(tableName = DatabaseBean.TABLE_NAME)
+@Entity(tableName = DatabaseBean.TABLE_NAME, indices = [Index(value = ["textDigest"])])
 data class DatabaseBean(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
@@ -20,6 +21,7 @@ data class DatabaseBean(
     val type: BeanType = BeanType.TEXT,
     val time: Long = System.currentTimeMillis(),
     val pinned: Boolean = false,
+    val textDigest: String? = null,
 ) {
     companion object {
         const val TABLE_NAME = "t_data"

@@ -24,6 +24,7 @@ android {
     defaultConfig {
         applicationId = "com.c2cwl.chenime"
         minSdk = 21
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 37
         versionCode = 20261170
         versionName = "5.9-chen"
@@ -172,6 +173,7 @@ dependencies {
     testImplementation(libs.kotest.runner.junit5)
     testImplementation(libs.kotest.assertions.core)
     androidTestImplementation(libs.junit)
+    androidTestImplementation("androidx.test:runner:1.7.0")
 }
 
 configurations {

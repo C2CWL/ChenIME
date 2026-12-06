@@ -270,7 +270,9 @@
     <string name="restored_from_x">已从 %1$s 中还原</string>
     <string name="backup">备份</string>
     <string name="restore">还原</string>
-    <string name="clipboard_listening">记录剪贴板历史</string>
+    <string name="clipboard_listening">记录系统剪贴板</string>
+    <string name="clipboard_listening_private_summary">加密保留符合条件的复制记录；关闭后仍可正常复制和粘贴。</string>
+    <string name="private_input_storage_unavailable">无法读取或保存私有数据，已有内容未被清空。</string>
     <string name="clipboard_return_after_paste">粘贴后返回</string>
     <string name="clipboard_code_per_digit">验证码逐位上屏</string>
     <string name="clipboard_code_per_digit_summary">从键盘剪贴板粘贴 4–8 位纯数字时，每次提交一位。其他内容和手动打字不变。</string>

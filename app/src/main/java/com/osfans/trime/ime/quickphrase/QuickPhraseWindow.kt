@@ -94,7 +94,7 @@ class QuickPhraseWindow(di: DI) :
         gravity = Gravity.CENTER
         setTextColor(textColor)
         setPadding(dp(12), dp(6), dp(12), dp(6))
-        setOnClickListener { launchEdit(-1, "") }
+        setOnClickListener { launchEdit(-1) }
     }
 
     override fun onAttached() {
@@ -112,8 +112,16 @@ class QuickPhraseWindow(di: DI) :
 
     private fun refreshList() {
         if (!::listContainer.isInitialized) return
-        val items = QuickPhraseHelper.list()
+        val items = try {
+            QuickPhraseHelper.list()
+        } catch (_: Exception) {
+            listContainer.removeAllViews()
+            emptyView.setText(R.string.private_input_storage_unavailable)
+            emptyView.visibility = View.VISIBLE
+            return
+        }
         listContainer.removeAllViews()
+        emptyView.setText(R.string.quick_phrase_empty)
         emptyView.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         emptyView.setTextColor(textColor)
         items.forEachIndexed { index, phrase ->
@@ -151,7 +159,7 @@ class QuickPhraseWindow(di: DI) :
         )
         row.addView(
             actionButton(ctx.getString(R.string.quick_phrase_edit)) {
-                launchEdit(index, phrase)
+                launchEdit(index)
             },
         )
         row.addView(
@@ -184,13 +192,11 @@ class QuickPhraseWindow(di: DI) :
 
     private fun launchEdit(
         index: Int,
-        initial: String,
     ) {
         val intent =
             Intent(service, QuickPhraseEditActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_HISTORY)
                 putExtra(QuickPhraseEditActivity.EXTRA_INDEX, index)
-                putExtra(QuickPhraseEditActivity.EXTRA_TEXT, initial)
             }
         service.startActivity(intent)
     }
@@ -201,8 +207,12 @@ class QuickPhraseWindow(di: DI) :
                 .setTitle(R.string.quick_phrase_delete)
                 .setMessage(R.string.quick_phrase_delete_confirm)
                 .setPositiveButton(R.string.quick_phrase_delete) { _, _ ->
-                    QuickPhraseHelper.remove(index)
-                    refreshList()
+                    try {
+                        QuickPhraseHelper.remove(index)
+                        refreshList()
+                    } catch (_: Exception) {
+                        android.widget.Toast.makeText(context, R.string.private_input_storage_unavailable, android.widget.Toast.LENGTH_SHORT).show()
+                    }
                 }
                 .setNegativeButton(R.string.quick_phrase_cancel, null)
                 .create()

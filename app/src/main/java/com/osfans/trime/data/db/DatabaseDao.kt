@@ -20,10 +20,11 @@ interface DatabaseDao {
     @Update
     suspend fun update(bean: DatabaseBean)
 
-    @Query("UPDATE ${DatabaseBean.TABLE_NAME} SET text=:newText WHERE id=:id")
+    @Query("UPDATE ${DatabaseBean.TABLE_NAME} SET text=:newText, textDigest=:digest WHERE id=:id")
     suspend fun updateText(
         id: Int,
         newText: String,
+        digest: String,
     )
 
     @Query("UPDATE ${DatabaseBean.TABLE_NAME} SET pinned=:pinned WHERE id=:id")
@@ -41,8 +42,8 @@ interface DatabaseDao {
     @Delete
     suspend fun delete(bean: DatabaseBean)
 
-    @Query("DELETE FROM ${DatabaseBean.TABLE_NAME} WHERE text=:text")
-    suspend fun delete(text: String)
+    @Query("DELETE FROM ${DatabaseBean.TABLE_NAME} WHERE textDigest=:digest")
+    suspend fun delete(digest: String)
 
     @Query("DELETE FROM ${DatabaseBean.TABLE_NAME} WHERE id=:id")
     suspend fun delete(id: Int)
@@ -74,8 +75,8 @@ interface DatabaseDao {
     @Query("SELECT * FROM ${DatabaseBean.TABLE_NAME} WHERE pinned=0")
     suspend fun getAllUnpinned(): List<DatabaseBean>
 
-    @Query("SELECT * FROM ${DatabaseBean.TABLE_NAME} WHERE text=:text LIMIT 1")
-    suspend fun find(text: String): DatabaseBean?
+    @Query("SELECT * FROM ${DatabaseBean.TABLE_NAME} WHERE textDigest=:digest LIMIT 1")
+    suspend fun find(digest: String): DatabaseBean?
 
     @Query("SELECT COUNT(*) FROM ${DatabaseBean.TABLE_NAME}")
     suspend fun itemCount(): Int

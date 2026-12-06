@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import com.c2cwl.chenime.R
 import com.c2cwl.chenime.databinding.ActivityClipEditBinding
 import com.osfans.trime.data.db.ClipboardHelper
 import com.osfans.trime.data.db.CollectionHelper
@@ -33,7 +34,7 @@ class ClipEditActivity : Activity() {
         window.attributes.gravity = Gravity.TOP
         val binding =
             ActivityClipEditBinding.inflate(layoutInflater).apply {
-                editText = clipEditText
+                editText = clipEditText.apply { isSaveEnabled = false }
                 clipEditCancel.setOnClickListener { finish() }
                 clipEditOk.setOnClickListener { finishEditing() }
             }
@@ -45,13 +46,18 @@ class ClipEditActivity : Activity() {
     private fun finishEditing() {
         val str = editText.editableText.toString()
         scope.launch {
-            when (clipType) {
-                FROM_CLIPBOARD -> ClipboardHelper.updateText(beanId, str)
-                FROM_COLLECTION -> CollectionHelper.updateText(beanId, str)
-                else -> {}
+            try {
+                when (clipType) {
+                    FROM_CLIPBOARD -> ClipboardHelper.updateText(beanId, str)
+                    FROM_COLLECTION -> CollectionHelper.updateText(beanId, str)
+                }
+                finish()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                editText.error = getString(R.string.private_input_storage_unavailable)
             }
         }
-        finish()
     }
 
     private fun setBean(bean: DatabaseBean) {

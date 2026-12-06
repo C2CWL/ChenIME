@@ -246,7 +246,6 @@ preset_keys:
   Ifly_number_plus_minus: {label: "±", commit: "±"}
   Ifly_number_underscore: {label: "_", commit: "_"}
   Ifly_number_math_minus: {label: "−", commit: "−"}
-  Ifly_number_en_dash: {label: "–", commit: "–"}
   Ifly_number_em_dash: {label: "—", commit: "—"}
   Ifly_number_backslash: {label: '\', commit: '\'}
   Ifly_number_pipe: {label: "|", commit: "|"}
@@ -503,7 +502,7 @@ preset_keyboards:
       key_back_color: off_key_back_color
       label: ic@backspace_outline
     - click: minus
-      popup: [Ifly_number_underscore, Ifly_number_math_minus, Ifly_number_en_dash, Ifly_number_em_dash]
+      popup: [Ifly_number_underscore, Ifly_number_math_minus, Ifly_number_em_dash]
       width: 20
       key_back_color: off_key_back_color
     - click: '4'

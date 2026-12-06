@@ -9,7 +9,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
 import androidx.annotation.Keep
-import androidx.room.Room
 import androidx.room.withTransaction
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.prefs.PreferenceDelegate
@@ -22,6 +21,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import splitties.systemservices.clipboardManager
 import timber.log.Timber
 
@@ -29,6 +29,7 @@ object ClipboardHelper :
     ClipboardManager.OnPrimaryClipChangedListener,
     CoroutineScope by CoroutineScope(SupervisorJob() + Dispatchers.Default) {
     private lateinit var clbDb: Database
+    private lateinit var storage: PrivateHistory
     private lateinit var clbDao: DatabaseDao
 
     fun interface OnClipboardUpdateListener {
@@ -60,10 +61,11 @@ object ClipboardHelper :
 
     @Keep
     private val enabledListener = PreferenceDelegate.OnChangeListener<Boolean> { _, value ->
-        if (value) {
+        if (value && !storage.deviceLocked) {
             clipboardManager.addPrimaryClipChangedListener(this)
         } else {
             clipboardManager.removePrimaryClipChangedListener(this)
+            lastBean = null
         }
     }
 
@@ -98,12 +100,8 @@ object ClipboardHelper :
     }
 
     fun init(context: Context) {
-        clipboardManager.addPrimaryClipChangedListener(this)
-        clbDb =
-            Room
-                .databaseBuilder(context, Database::class.java, "clipboard.db")
-                .addMigrations(Database.MIGRATION_3_4)
-                .build()
+        storage = PrivateHistory(context, "clipboard.db")
+        clbDb = storage.database()
         clbDao = clbDb.databaseDao()
         enabledListener.onChange(enabledPref.key, enabledPref.getValue())
         enabledPref.registerOnChangeListener(enabledListener)
@@ -112,11 +110,17 @@ object ClipboardHelper :
         launch { updateItemCount() }
     }
 
-    suspend fun get(id: Int) = clbDao.get(id)
+    suspend fun get(id: Int) = withContext(Dispatchers.IO) {
+        clbDao.get(id)?.let(storage::decode)
+    }
 
     suspend fun haveUnpinned() = clbDao.haveUnpinned()
 
     fun allBeans() = clbDao.allBeans()
+
+    suspend fun decodeStored(bean: DatabaseBean) = withContext(Dispatchers.IO) {
+        storage.decode(bean)
+    }
 
     suspend fun pin(id: Int) = clbDao.updatePinned(id, true)
 
@@ -126,14 +130,18 @@ object ClipboardHelper :
         id: Int,
         text: String,
     ) {
+        withContext(Dispatchers.IO) {
+            val secured = storage.encode(DatabaseBean(text = text))
+            clbDao.updateText(id, requireNotNull(secured.text), requireNotNull(secured.textDigest))
+        }
         lastBean?.let {
             if (id == it.id) updateLastBean(it.copy(text = text))
         }
-        clbDao.updateText(id, text)
     }
 
     suspend fun delete(id: Int) {
         clbDao.delete(id)
+        if (lastBean?.id == id) lastBean = null
         updateItemCount()
     }
 
@@ -143,6 +151,7 @@ object ClipboardHelper :
         } else {
             clbDao.deleteAll()
         }
+        if (!skipUnpinned || lastBean?.pinned != true) lastBean = null
         updateItemCount()
     }
 
@@ -158,7 +167,10 @@ object ClipboardHelper :
      * - [outputRules] 输出规则。如果剪贴板内容与规则匹配，则不通知剪贴板管理器。
      */
     override fun onPrimaryClipChanged() {
+        if (!enabledPref.getValue() || storage.deviceLocked) return
         val clip = clipboardManager.primaryClip ?: return
+        // Android's sensitive flag is also used by password managers and OTP sources.
+        if (clip.description.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val timestamp = clip.description.timestamp
             if (timestamp == lastClipTimestamp) return
@@ -172,6 +184,7 @@ object ClipboardHelper :
         }
         launch {
             mutex.withLock {
+                if (!enabledPref.getValue()) return@withLock
                 val bean = DatabaseBean.fromClipData(clip) ?: return@withLock
                 if (bean.text.isNullOrBlank()) return@withLock
                 if (bean.text.matchesAny(outputRules) ||
@@ -180,23 +193,22 @@ object ClipboardHelper :
                     return@withLock
                 }
                 try {
-                    clbDao.find(bean.text)?.let {
-                        updateLastBean(it.copy(time = bean.time))
+                    clbDao.find(requireNotNull(storage.digest(bean.text)))?.let(storage::decode)?.let {
                         clbDao.updateTime(it.id, bean.time)
+                        if (enabledPref.getValue()) updateLastBean(it.copy(time = bean.time))
                         return@withLock
                     }
                     val insertedBean =
                         clbDb.withTransaction {
-                            val rowId = clbDao.insert(bean)
+                            val rowId = clbDao.insert(storage.encode(bean))
                             removeOutdated()
                             updateItemCount()
-                            clbDao.get(rowId) ?: bean
+                            clbDao.get(rowId)?.let(storage::decode) ?: bean
                         }
-                    updateLastBean(insertedBean)
+                    if (enabledPref.getValue()) updateLastBean(insertedBean)
                     updateItemCount()
                 } catch (exception: Exception) {
-                    Timber.w("Failed to update clipboard database: $exception")
-                    updateLastBean(bean)
+                    Timber.w("Clipboard history save failed (%s)", exception.javaClass.simpleName)
                 }
             }
         }

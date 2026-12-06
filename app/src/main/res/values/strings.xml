@@ -271,7 +271,9 @@
     <string name="restored_from_x">Restored from %1$s</string>
     <string name="backup">Backup</string>
     <string name="restore">Restore</string>
-    <string name="clipboard_listening">Clipboard listening</string>
+    <string name="clipboard_listening">Save Android clipboard history</string>
+    <string name="clipboard_listening_private_summary">Store eligible copied text in encrypted local history. Turning this off does not disable normal copy or paste.</string>
+    <string name="private_input_storage_unavailable">Private storage could not be opened or saved. Existing items were not cleared.</string>
     <string name="clipboard_return_after_paste">Return after pasting</string>
     <string name="clipboard_code_per_digit">Enter verification codes one digit at a time</string>
     <string name="clipboard_code_per_digit_summary">When pasting 4–8 digits from the keyboard clipboard, send each digit separately. Other text and typing are unchanged.</string>

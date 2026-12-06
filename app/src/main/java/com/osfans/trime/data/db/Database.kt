@@ -10,7 +10,7 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [DatabaseBean::class], version = 4)
+@Database(entities = [DatabaseBean::class], version = 5)
 @TypeConverters(DatabaseBean.Converters::class)
 abstract class Database : RoomDatabase() {
     abstract fun databaseDao(): DatabaseDao
@@ -20,6 +20,7 @@ abstract class Database : RoomDatabase() {
             object : Migration(3, 4) {
                 override fun migrate(db: SupportSQLiteDatabase) {
                     if (db.needUpgrade(4)) {
+                        db.query("PRAGMA secure_delete=ON").use { check(it.moveToFirst() && it.getInt(0) == 1) }
                         db.execSQL("ALTER TABLE ${DatabaseBean.TABLE_NAME} RENAME TO _t_data")
                         db.execSQL("ALTER TABLE _t_data ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
                         db.execSQL(

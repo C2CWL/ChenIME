@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
+import androidx.paging.map
 import com.c2cwl.chenime.R
 import com.osfans.trime.data.db.ClipboardHelper
 import com.osfans.trime.data.db.CollectionHelper
@@ -34,6 +35,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.kodein.di.DI
 import org.kodein.di.instance
@@ -68,10 +70,14 @@ class ClipboardWindow(di: DI) :
     )
 
     private val clipboardBeansPager by lazy {
-        Pager(PagingConfig(pageSize = 16)) { ClipboardHelper.allBeans() }.flow.cachedIn(dataScope)
+        Pager(PagingConfig(pageSize = 16)) { ClipboardHelper.allBeans() }.flow
+            .map { page -> page.map(ClipboardHelper::decodeStored) }
+            .cachedIn(dataScope)
     }
     private val collectionBeansPager by lazy {
-        Pager(PagingConfig(pageSize = 16)) { CollectionHelper.allBeans() }.flow.cachedIn(dataScope)
+        Pager(PagingConfig(pageSize = 16)) { CollectionHelper.allBeans() }.flow
+            .map { page -> page.map(CollectionHelper::decodeStored) }
+            .cachedIn(dataScope)
     }
     override fun onDestroyed() {
         onDetached()

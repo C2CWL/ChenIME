@@ -6,7 +6,6 @@
 package com.osfans.trime.ui.main
 
 import android.app.Activity
-import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.inputmethod.InputMethodManager
@@ -31,7 +30,16 @@ class QuickPhraseEditActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.attributes.gravity = Gravity.TOP
         index = intent.getIntExtra(EXTRA_INDEX, -1)
-        val initial = intent.getStringExtra(EXTRA_TEXT).orEmpty()
+        val initial = try {
+            if (index < 0) "" else QuickPhraseHelper.list().getOrNull(index) ?: run {
+                finish()
+                return
+            }
+        } catch (_: Exception) {
+            android.widget.Toast.makeText(this, R.string.private_input_storage_unavailable, android.widget.Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
         title = getString(if (index < 0) R.string.quick_phrase_add else R.string.quick_phrase_edit)
 
         val padding = (20 * resources.displayMetrics.density).toInt()
@@ -48,6 +56,7 @@ class QuickPhraseEditActivity : Activity() {
         )
         input =
             EditText(this).apply {
+                isSaveEnabled = false
                 setText(initial)
                 setSelection(initial.length)
                 hint = getString(R.string.quick_phrase_hint)
@@ -98,12 +107,12 @@ class QuickPhraseEditActivity : Activity() {
             input.error = getString(R.string.quick_phrase_hint)
             return
         }
-        if (index < 0) {
-            QuickPhraseHelper.add(value)
-        } else {
-            QuickPhraseHelper.update(index, value)
+        try {
+            if (index < 0) QuickPhraseHelper.add(value) else QuickPhraseHelper.update(index, value)
+            finish()
+        } catch (_: Exception) {
+            input.error = getString(R.string.private_input_storage_unavailable)
         }
-        finish()
     }
 
     override fun onStop() {
@@ -113,6 +122,5 @@ class QuickPhraseEditActivity : Activity() {
 
     companion object {
         const val EXTRA_INDEX = "index"
-        const val EXTRA_TEXT = "text"
     }
 }

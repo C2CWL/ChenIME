@@ -255,7 +255,9 @@
     <string name="restored_from_x">已從 %1$s 還原</string>
     <string name="backup">備份</string>
     <string name="restore">還原</string>
-    <string name="clipboard_listening">監聽剪貼簿</string>
+    <string name="clipboard_listening">記錄系統剪貼簿</string>
+    <string name="clipboard_listening_private_summary">加密保留符合條件的複製記錄；關閉後仍可正常複製和貼上。</string>
+    <string name="private_input_storage_unavailable">無法讀取或儲存私有資料，既有內容未被清除。</string>
     <string name="clipboard_return_after_paste">貼上後返回</string>
     <string name="clipboard_code_per_digit">驗證碼逐位上屏</string>
     <string name="clipboard_code_per_digit_summary">從鍵盤剪貼簿貼上 4–8 位純數字時，每次提交一位。其他內容和手動打字不變。</string>

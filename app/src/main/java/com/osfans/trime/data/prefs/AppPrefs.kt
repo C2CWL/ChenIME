@@ -424,7 +424,12 @@ class AppPrefs(
             const val CLIPBOARD_RETURN_AFTER_PASTE = "clipboard_return_after_paste"
             const val CLIPBOARD_CODE_PER_DIGIT = "clipboard_code_per_digit"
         }
-        val clipboardListening = switch(R.string.clipboard_listening, CLIPBOARD_LISTENING, true)
+        val clipboardListening = switch(
+            R.string.clipboard_listening,
+            CLIPBOARD_LISTENING,
+            true,
+            summary = R.string.clipboard_listening_private_summary,
+        )
         val clipboardLimit = int(
             R.string.clipboard_limit,
             CLIPBOARD_LIMIT,

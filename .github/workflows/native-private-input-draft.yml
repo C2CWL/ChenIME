@@ -1,0 +1,106 @@
+# SPDX-FileCopyrightText: 2026 Chen IME contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Native private input migration (draft)
+
+on:
+  push:
+    branches:
+      - draft/encrypt-clipboard-and-phrases
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-private-input-draft
+  cancel-in-progress: true
+
+jobs:
+  android-14-private-history:
+    if: github.repository == 'C2CWL/ChenIME' && github.ref == 'refs/heads/draft/encrypt-clipboard-and-phrases'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      ANDROID_SERIAL: emulator-5554
+      BUILD_ABI: x86_64
+      DEVICE_API: '34'
+      DEVICE_TEST_CLASS: com.osfans.trime.data.db.PrivateHistoryTest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - name: Install the project SDK, native tools, and Android 14 test device
+        shell: bash
+        run: |
+          set -euo pipefail
+          java_home="${JAVA_HOME_25_X64:?Java 25 is required}"
+          sdk="${ANDROID_HOME:?Android SDK is required}"
+          printf 'JAVA_HOME=%s\n' "$java_home" >> "$GITHUB_ENV"
+          printf '%s\n' "$java_home/bin" "$sdk/platform-tools" "$sdk/emulator" >> "$GITHUB_PATH"
+          export JAVA_HOME="$java_home"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          avdmanager="$sdk/cmdline-tools/latest/bin/avdmanager"
+          image="system-images;android-${DEVICE_API};google_apis;x86_64"
+          ( set +o pipefail; yes | "$sdkmanager" --licenses ) > /dev/null
+          # ChenIME compiles against API 37 and supports API 21+. This job tests
+          # only Android 14 (API 34), not the Android 21–22 legacy key path.
+          "$sdkmanager" --install 'platforms;android-37' 'build-tools;37.0.0' \
+            'ndk;30.0.16248370' 'cmake;3.31.6' 'platform-tools' 'emulator' "$image"
+          printf 'no\n' | "$avdmanager" create avd --name chenime-private-input --package "$image" --force
+          ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Verify Android private history migration, rollback, and Keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm || { echo 'Missing KVM on the hosted runner'; exit 1; }
+          # Only the ephemeral runner VM's unprivileged job user needs KVM access.
+          sudo chmod a+rw /dev/kvm
+          emulator -accel-check
+          emulator -avd chenime-private-input -port 5554 -accel on -no-window -no-audio \
+            -no-snapshot -no-boot-anim -gpu swiftshader > "$RUNNER_TEMP/chenime-private-emulator.log" 2>&1 &
+          emulator_pid=$!
+          stop_emulator() {
+            kill "$emulator_pid" 2>/dev/null || true
+            wait "$emulator_pid" 2>/dev/null || true
+          }
+          trap stop_emulator EXIT
+          timeout 90 adb wait-for-device
+          for attempt in $(seq 1 60); do
+            kill -0 "$emulator_pid"
+            if [ "$(timeout 5 adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then
+              break
+            fi
+            sleep 4
+          done
+          test "$(timeout 5 adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          test "$(timeout 5 adb shell getprop ro.build.version.sdk | tr -d '\r')" = "$DEVICE_API"
+          adb shell input keyevent 82
+          # The debug app is com.c2cwl.chenime.debug and uses
+          # androidx.test.runner.AndroidJUnitRunner (androidx.test:runner:1.7.0).
+          ./gradlew --no-daemon :app:connectedDebugAndroidTest \
+            "-Pandroid.testInstrumentationRunnerArguments.class=$DEVICE_TEST_CLASS"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+
+          test_class = os.environ["DEVICE_TEST_CLASS"]
+          expected = {
+              "testExistingHistoryMigratesAndCanBeEdited",
+              "testCipherFailureRollsBackSchemaAndKeepsLegacyData",
+              "testCiphertextIsRandomizedAndAuthenticatedByScope",
+          }
+          reports = Path("app/build/outputs/androidTest-results/connected")
+          observed = []
+          for path in reports.rglob("TEST-*.xml"):
+              for case in ET.parse(path).iter("testcase"):
+                  if case.get("classname") != test_class:
+                      raise SystemExit("Unexpected instrumentation test class")
+                  if any(case.find(marker) is not None for marker in ("failure", "error", "skipped")):
+                      raise SystemExit("Required private history test failed or was skipped")
+                  observed.append(case.get("name"))
+          if len(observed) != len(expected) or set(observed) != expected:
+              raise SystemExit("Did not execute all three native private history tests exactly once")
+          print("All three native Android 14 private history tests passed")
+          PY

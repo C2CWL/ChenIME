@@ -15,7 +15,7 @@ class BackupProtectionTest :
     StringSpec({
         val password = "独立的备份密码 – not reused"
         val wrong = "incorrect password"
-        val payload = ByteArray(BackupProtection.chunkSize + 150) { (it % 251).toByte() }
+        val payload = ByteArray(BackupProtection.CHUNK_SIZE + 150) { (it % 251).toByte() }
 
         fun protectedBytes(content: ByteArray = payload): ByteArray = ByteArrayOutputStream().also { output ->
             BackupProtection.write(output, password.toCharArray()) { it.write(content) }

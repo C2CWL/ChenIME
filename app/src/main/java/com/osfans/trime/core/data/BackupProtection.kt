@@ -20,8 +20,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
-internal class BackupAuthenticationException(cause: AEADBadTagException) :
-    IOException("Backup authentication failed", cause)
+internal class BackupAuthenticationException(cause: AEADBadTagException) : IOException("Backup authentication failed", cause)
 
 /**
  * ChenIME protected backup v1. The inner backup is the existing ZIP format. A versioned
@@ -31,23 +30,23 @@ internal class BackupAuthenticationException(cause: AEADBadTagException) :
  */
 internal object BackupProtection {
     private val MAGIC = "CHENBKUP".encodeToByteArray()
-    private const val version = 1
-    internal const val iterations = 600_000
-    private const val derivation = "PBKDF2WithHmacSHA256"
-    private const val algorithm = "AES/GCM/NoPadding"
-    private const val saltSize = 16
-    private const val noncePrefixSize = 8
-    private const val tagSize = 16
-    internal const val chunkSize = 256 * 1024
-    private const val maxRecords = 8192
+    private const val VERSION = 1
+    internal const val ITERATIONS = 600_000
+    private const val KEY_DERIVATION = "PBKDF2WithHmacSHA256"
+    private const val CIPHER_TRANSFORMATION = "AES/GCM/NoPadding"
+    private const val SALT_SIZE = 16
+    private const val NONCE_PREFIX_SIZE = 8
+    private const val TAG_SIZE = 16
+    internal const val CHUNK_SIZE = 256 * 1024
+    private const val MAX_RECORDS = 8192
     private val random = SecureRandom()
 
     fun available(): Boolean = runCatching {
-        SecretKeyFactory.getInstance(derivation)
-        Cipher.getInstance(algorithm).init(
+        SecretKeyFactory.getInstance(KEY_DERIVATION)
+        Cipher.getInstance(CIPHER_TRANSFORMATION).init(
             Cipher.ENCRYPT_MODE,
             SecretKeySpec(ByteArray(32), "AES"),
-            GCMParameterSpec(tagSize * 8, ByteArray(12)),
+            GCMParameterSpec(TAG_SIZE * 8, ByteArray(12)),
         )
         true
     }.getOrDefault(false)
@@ -63,9 +62,9 @@ internal object BackupProtection {
 
     fun write(output: OutputStream, password: CharArray, payload: (OutputStream) -> Unit) {
         require(password.isNotEmpty()) { "A backup password is required" }
-        val salt = ByteArray(saltSize).also(random::nextBytes)
-        val prefix = ByteArray(noncePrefixSize).also(random::nextBytes)
-        val header = MAGIC + byteArrayOf(version.toByte()) + salt + prefix
+        val salt = ByteArray(SALT_SIZE).also(random::nextBytes)
+        val prefix = ByteArray(NONCE_PREFIX_SIZE).also(random::nextBytes)
+        val header = MAGIC + byteArrayOf(VERSION.toByte()) + salt + prefix
         val key = key(password, salt)
         val stream = RecordWriter(DataOutputStream(output), key, header, prefix)
         try {
@@ -86,11 +85,11 @@ internal object BackupProtection {
         require(password != null && password.isNotEmpty()) { "This backup requires its original password" }
         val records = DataInputStream(buffered)
         try {
-            val header = ByteArray(MAGIC.size + 1 + saltSize + noncePrefixSize)
+            val header = ByteArray(MAGIC.size + 1 + SALT_SIZE + NONCE_PREFIX_SIZE)
             records.readFully(header)
-            require(header[MAGIC.size].toInt() == version) { "Unsupported encrypted backup version" }
-            val salt = header.copyOfRange(MAGIC.size + 1, MAGIC.size + 1 + saltSize)
-            val prefix = header.copyOfRange(header.size - noncePrefixSize, header.size)
+            require(header[MAGIC.size].toInt() == VERSION) { "Unsupported encrypted backup version" }
+            val salt = header.copyOfRange(MAGIC.size + 1, MAGIC.size + 1 + SALT_SIZE)
+            val prefix = header.copyOfRange(header.size - NONCE_PREFIX_SIZE, header.size)
             val stream = RecordReader(records, key(password, salt), header, prefix)
             try {
                 val result = payload(stream)
@@ -109,9 +108,9 @@ internal object BackupProtection {
     }
 
     private fun key(password: CharArray, salt: ByteArray): SecretKey {
-        val spec = PBEKeySpec(password, salt, iterations, 256)
+        val spec = PBEKeySpec(password, salt, ITERATIONS, 256)
         try {
-            val bytes = SecretKeyFactory.getInstance(derivation).generateSecret(spec).encoded
+            val bytes = SecretKeyFactory.getInstance(KEY_DERIVATION).generateSecret(spec).encoded
             return try {
                 SecretKeySpec(bytes, "AES")
             } finally {
@@ -130,9 +129,9 @@ internal object BackupProtection {
         index: Int,
         length: Int,
     ) {
-        check(index in 0..maxRecords && (length == 0 || index < maxRecords)) { "Backup is too large" }
+        check(index in 0..MAX_RECORDS && (length == 0 || index < MAX_RECORDS)) { "Backup is too large" }
         val nonce = ByteBuffer.allocate(12).put(prefix).putInt(index).array()
-        init(mode, key, GCMParameterSpec(tagSize * 8, nonce))
+        init(mode, key, GCMParameterSpec(TAG_SIZE * 8, nonce))
         updateAAD(header)
         updateAAD(ByteBuffer.allocate(8).putInt(index).putInt(length).array())
     }
@@ -143,8 +142,8 @@ internal object BackupProtection {
         private val header: ByteArray,
         private val prefix: ByteArray,
     ) : OutputStream() {
-        private val cleartext = ByteArray(chunkSize)
-        private val cipher = Cipher.getInstance(algorithm)
+        private val cleartext = ByteArray(CHUNK_SIZE)
+        private val cipher = Cipher.getInstance(CIPHER_TRANSFORMATION)
         private var length = 0
         private var index = 0
 
@@ -152,7 +151,7 @@ internal object BackupProtection {
 
         override fun write(value: Int) {
             cleartext[length++] = value.toByte()
-            if (length == chunkSize) writeRecord()
+            if (length == CHUNK_SIZE) writeRecord()
         }
 
         override fun write(bytes: ByteArray, offset: Int, size: Int) {
@@ -164,7 +163,7 @@ internal object BackupProtection {
                 length += count
                 start += count
                 remaining -= count
-                if (length == chunkSize) writeRecord()
+                if (length == CHUNK_SIZE) writeRecord()
             }
         }
 
@@ -191,7 +190,7 @@ internal object BackupProtection {
         private val header: ByteArray,
         private val prefix: ByteArray,
     ) : InputStream() {
-        private val cipher = Cipher.getInstance(algorithm)
+        private val cipher = Cipher.getInstance(CIPHER_TRANSFORMATION)
         private var index = 0
         private var position = 0
         private var cleartext = ByteArray(0)
@@ -215,8 +214,8 @@ internal object BackupProtection {
             cleartext.fill(0)
             if (ended) return false
             val size = input.readInt()
-            require(size in 0..chunkSize) { "Invalid encrypted backup record length" }
-            val record = ByteArray(size + tagSize)
+            require(size in 0..CHUNK_SIZE) { "Invalid encrypted backup record length" }
+            val record = ByteArray(size + TAG_SIZE)
             input.readFully(record)
             cipher.initRecord(Cipher.DECRYPT_MODE, key, header, prefix, index++, size)
             cleartext = cipher.doFinal(record)

@@ -19,10 +19,10 @@ import javax.crypto.spec.GCMParameterSpec
 
 /** The preset is never part of default/direct-boot preferences, the Rime tree, or an archive. */
 internal object BackupPasswordStore {
-    private const val alias = "chenime_backup_preset_v1"
-    private const val store = "AndroidKeyStore"
-    private const val algorithm = "AES/GCM/NoPadding"
-    private const val ivSize = 12
+    private const val KEY_ALIAS = "chenime_backup_preset_v1"
+    private const val KEYSTORE_PROVIDER = "AndroidKeyStore"
+    private const val CIPHER_TRANSFORMATION = "AES/GCM/NoPadding"
+    private const val IV_SIZE = 12
     private val PURPOSE = "chenime backup password v1".encodeToByteArray()
 
     val available get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
@@ -43,16 +43,16 @@ internal object BackupPasswordStore {
         val file = file(context)
         val encrypted = try {
             file.openRead().use { input ->
-                check(input.available() in (ivSize + 16)..8192)
+                check(input.available() in (IV_SIZE + 16)..8192)
                 input.readBytes()
             }
         } catch (_: java.io.FileNotFoundException) {
             return null
         }
-        val cipher = Cipher.getInstance(algorithm)
-        cipher.init(Cipher.DECRYPT_MODE, key(create = false), GCMParameterSpec(128, encrypted, 0, ivSize))
+        val cipher = Cipher.getInstance(CIPHER_TRANSFORMATION)
+        cipher.init(Cipher.DECRYPT_MODE, key(create = false), GCMParameterSpec(128, encrypted, 0, IV_SIZE))
         cipher.updateAAD(PURPOSE)
-        val clear = cipher.doFinal(encrypted, ivSize, encrypted.size - ivSize)
+        val clear = cipher.doFinal(encrypted, IV_SIZE, encrypted.size - IV_SIZE)
         val decoded = Charsets.UTF_8.decode(ByteBuffer.wrap(clear))
         return try {
             CharArray(decoded.remaining()).also(decoded::get)
@@ -66,13 +66,13 @@ internal object BackupPasswordStore {
     fun save(context: Context, password: CharArray) {
         require(available)
         require(password.isNotEmpty() && password.size <= 1024)
-        val cipher = Cipher.getInstance(algorithm)
+        val cipher = Cipher.getInstance(CIPHER_TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, key(create = true))
         cipher.updateAAD(PURPOSE)
         val encoded = Charsets.UTF_8.encode(CharBuffer.wrap(password))
         val clear = ByteArray(encoded.remaining()).also(encoded::get)
         val encrypted = try {
-            check(cipher.iv.size == ivSize)
+            check(cipher.iv.size == IV_SIZE)
             cipher.iv + cipher.doFinal(clear)
         } finally {
             clear.fill(0)
@@ -97,12 +97,12 @@ internal object BackupPasswordStore {
 
     @android.annotation.TargetApi(23)
     private fun key(create: Boolean): SecretKey {
-        val keyStore = KeyStore.getInstance(store).apply { load(null) }
-        (keyStore.getKey(alias, null) as? SecretKey)?.let { return it }
+        val keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER).apply { load(null) }
+        (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
         check(create) { "Saved backup password key is unavailable" }
-        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, store).run {
+        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE_PROVIDER).run {
             init(
-                KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                     .setKeySize(256)
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                     .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)

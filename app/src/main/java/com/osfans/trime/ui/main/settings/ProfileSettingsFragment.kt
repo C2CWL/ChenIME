@@ -18,6 +18,9 @@ import androidx.preference.SwitchPreferenceCompat
 import com.c2cwl.chenime.R
 import com.osfans.trime.core.FrostUpdateFetchResult
 import com.osfans.trime.core.RimeResourceUpdater
+import com.osfans.trime.core.data.BackupAuthenticationException
+import com.osfans.trime.core.data.BackupPasswordStore
+import com.osfans.trime.core.data.BackupProtection
 import com.osfans.trime.core.data.DataManager
 import com.osfans.trime.core.data.DataStorageMode
 import com.osfans.trime.core.data.UserDataBackup
@@ -83,13 +86,23 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
     private val storageAccess = StorageAccess(this)
 
     private var backupInProgress = false
+    private var pendingExportPassword: CharArray? = null
 
-    private val exportBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        uri?.let { runBackup(it, importing = false) }
+    private val exportBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val password = pendingExportPassword.also { pendingExportPassword = null }
+        if (uri == null) {
+            password?.fill('\u0000')
+        } else if (password != null) {
+            runBackup(uri, importing = false, password)
+        } else {
+            // If the process was recreated while the document picker was open, ask again
+            // rather than retaining the selected password in a saved instance state.
+            chooseBackupPassword(importing = false) { runBackup(uri, importing = false, it) }
+        }
     }
 
     private val importBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let { runBackup(it, importing = true) }
+        uri?.let(::prepareBackupImport)
     }
 
     private val importDictionary = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -138,8 +151,132 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
         }
     }
 
-    private fun runBackup(uri: Uri, importing: Boolean) {
+    private fun prepareBackupImport(uri: Uri) {
         if (backupInProgress) return
+        val ctx = requireContext()
+        lifecycleScope.launch {
+            val protected = try {
+                withContext(Dispatchers.IO) {
+                    requireNotNull(ctx.contentResolver.openInputStream(uri)).buffered().use(BackupProtection::isProtected)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                ctx.toast(R.string.import_user_data_failure)
+                return@launch
+            }
+            if (protected) {
+                chooseBackupPassword(importing = true) { runBackup(uri, importing = true, it) }
+            } else {
+                runBackup(uri, importing = true, password = null)
+            }
+        }
+    }
+
+    private fun chooseBackupPassword(importing: Boolean, onPassword: (CharArray) -> Unit) {
+        val ctx = requireContext()
+        lifecycleScope.launch {
+            val supported = withContext(Dispatchers.IO) { BackupProtection.available() }
+            if (!supported) {
+                ctx.toast(R.string.backup_crypto_unavailable)
+                return@launch
+            }
+
+            fun manualPassword() = ctx.promptForBackupPassword(
+                title = if (importing) R.string.backup_restore_password else R.string.backup_new_password,
+                message = if (importing) R.string.backup_restore_password_hint else R.string.backup_new_password_hint,
+                newPassword = !importing,
+                onPassword = onPassword,
+            )
+
+            val hasPreset = try {
+                withContext(Dispatchers.IO) {
+                    BackupPasswordStore.read(ctx)?.let { secret -> secret.fill('\u0000'); true } ?: false
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                ctx.toast(R.string.backup_preset_unavailable)
+                false
+            }
+            if (!hasPreset) {
+                manualPassword()
+                return@launch
+            }
+            AlertDialog.Builder(ctx)
+                .setTitle(if (importing) R.string.backup_restore_password else R.string.backup_new_password)
+                .setItems(arrayOf(getString(R.string.backup_use_preset), getString(R.string.backup_use_manual))) { _, option ->
+                    if (option == 0) {
+                        lifecycleScope.launch {
+                            try {
+                                val secret = withContext(Dispatchers.IO) { BackupPasswordStore.read(ctx) }
+                                if (secret == null) manualPassword() else onPassword(secret)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                ctx.toast(R.string.backup_preset_unavailable)
+                                manualPassword()
+                            }
+                        }
+                    } else {
+                        manualPassword()
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun manageBackupPassword() {
+        val ctx = requireContext()
+        if (!BackupPasswordStore.available) {
+            ctx.toast(R.string.backup_preset_unavailable)
+            return
+        }
+        AlertDialog.Builder(ctx)
+            .setTitle(R.string.backup_preset)
+            .setMessage(R.string.backup_preset_hint)
+            .setPositiveButton(R.string.backup_preset_set) { _, _ ->
+                ctx.promptForBackupPassword(
+                    R.string.backup_preset_set,
+                    R.string.backup_new_password_hint,
+                    newPassword = true,
+                ) { password ->
+                    lifecycleScope.launch {
+                        try {
+                            withContext(Dispatchers.IO) { BackupPasswordStore.save(ctx, password) }
+                            ctx.toast(R.string.backup_preset_saved)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            ctx.toast(R.string.backup_preset_unavailable)
+                        } finally {
+                            password.fill('\u0000')
+                        }
+                    }
+                }
+            }
+            .setNeutralButton(R.string.backup_preset_clear) { _, _ ->
+                lifecycleScope.launch {
+                    try {
+                        withContext(Dispatchers.IO) { BackupPasswordStore.clear(ctx) }
+                        ctx.toast(R.string.backup_preset_cleared)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        ctx.toast(R.string.backup_preset_unavailable)
+                    }
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun runBackup(uri: Uri, importing: Boolean, password: CharArray?) {
+        if (backupInProgress) {
+            password?.fill('\u0000')
+            return
+        }
         backupInProgress = true
         val ctx = requireContext()
         lifecycleScope.launch {
@@ -149,11 +286,13 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                         viewModel.rime.runOnReady {
                             if (importing) {
                                 requireNotNull(ctx.contentResolver.openInputStream(uri)).use {
-                                    UserDataBackup.restore(this, it)
+                                    UserDataBackup.restore(this, it, password)
                                 }
                             } else {
+                                val secret = requireNotNull(password)
+                                require(secret.isNotEmpty() && BackupProtection.available())
                                 requireNotNull(ctx.contentResolver.openOutputStream(uri, "wt")).use {
-                                    UserDataBackup.export(this, it)
+                                    UserDataBackup.export(this, it, secret)
                                 }
                             }
                         }
@@ -166,9 +305,17 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (_: BackupAuthenticationException) {
+                ctx.toast(R.string.backup_auth_failed)
+                ctx.promptForBackupPassword(
+                    R.string.backup_restore_password,
+                    R.string.backup_restore_password_hint,
+                    newPassword = false,
+                ) { runBackup(uri, importing = true, it) }
             } catch (_: Exception) {
                 ctx.toast(if (importing) R.string.import_user_data_failure else R.string.export_user_data_failure)
             } finally {
+                password?.fill('\u0000')
                 backupInProgress = false
             }
         }
@@ -455,10 +602,17 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
             }
             addCategory(R.string.synchronization) {
                 isIconSpaceReserved = false
-                addPreference(R.string.export_user_data, R.string.export_user_data_summary) {
+                addPreference(R.string.backup_preset, R.string.backup_preset_summary) {
+                    if (!backupInProgress) manageBackupPassword()
+                }
+                addPreference(R.string.export_user_data, R.string.backup_encrypted_export_summary) {
                     if (!backupInProgress) {
-                        val date = SimpleDateFormat("yyyyMMdd", Locale.ROOT).format(Date())
-                        exportBackup.launch("chenime-backup_$date.zip")
+                        chooseBackupPassword(importing = false) { password ->
+                            pendingExportPassword?.fill('\u0000')
+                            pendingExportPassword = password
+                            val date = SimpleDateFormat("yyyyMMdd", Locale.ROOT).format(Date())
+                            exportBackup.launch("chenime-backup_$date.chenbackup")
+                        }
                     }
                 }
                 addPreference(R.string.import_user_data) {
@@ -639,6 +793,8 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
     }
 
     override fun onDestroy() {
+        pendingExportPassword?.fill('\u0000')
+        pendingExportPassword = null
         super.onDestroy()
         prefs.periodicBackgroundSync.unregisterOnChangeListener(onBackgroundSyncEnable)
         prefs.periodicBackgroundSyncInterval.unregisterOnChangeListener(onSyncIntervalChange)

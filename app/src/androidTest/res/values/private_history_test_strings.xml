@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Chen IME contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <!-- AGP copies the debug label alias into the test APK's resource namespace. -->
+    <string name="app_name_debug" translatable="false">Chen IME instrumentation tests</string>
+</resources>

@@ -36,7 +36,8 @@ class PrivateHistoryTest {
                 old.version = 4
             }
             val store = PrivateHistory(context, name)
-            store.database().use { database ->
+            val database = store.database()
+            try {
                 val dao = database.databaseDao()
                 val raw = requireNotNull(dao.get(17))
                 assertFalse(raw.text!!.contains(text))
@@ -54,6 +55,8 @@ class PrivateHistoryTest {
                 assertEquals("changed value", store.decode(requireNotNull(dao.get(17))).text)
                 dao.delete(17)
                 assertNull(dao.get(17))
+            } finally {
+                database.close()
             }
             listOf(file, File(file.path + "-wal"), File(file.path + "-journal")).filter(File::exists).forEach {
                 assertFalse(it.readBytes().toString(Charsets.ISO_8859_1).contains("migration sentinel"))
@@ -82,12 +85,15 @@ class PrivateHistoryTest {
                 SecretKeySpec(ByteArray(32), "HmacSHA256"),
             )
             val store = PrivateHistory(context, name)
-            Room.databaseBuilder(context, Database::class.java, name)
-                .addMigrations(store.migration { invalidKey })
-                .build()
-                .use { broken ->
-                    assertTrue(runCatching { broken.databaseDao().itemCount() }.isFailure)
-                }
+            val broken =
+                Room.databaseBuilder(context, Database::class.java, name)
+                    .addMigrations(store.migration { invalidKey })
+                    .build()
+            try {
+                assertTrue(runCatching { broken.databaseDao().itemCount() }.isFailure)
+            } finally {
+                broken.close()
+            }
             SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { restored ->
                 assertEquals(4, restored.version)
                 restored.rawQuery("SELECT text FROM t_data WHERE id=1", null).use {

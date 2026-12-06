@@ -23,7 +23,7 @@ internal object BackupPasswordStore {
     private const val store = "AndroidKeyStore"
     private const val algorithm = "AES/GCM/NoPadding"
     private const val ivSize = 12
-    private val purpose = "chenime backup password v1".encodeToByteArray()
+    private val PURPOSE = "chenime backup password v1".encodeToByteArray()
 
     val available get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
 
@@ -51,7 +51,7 @@ internal object BackupPasswordStore {
         }
         val cipher = Cipher.getInstance(algorithm)
         cipher.init(Cipher.DECRYPT_MODE, key(create = false), GCMParameterSpec(128, encrypted, 0, ivSize))
-        cipher.updateAAD(purpose)
+        cipher.updateAAD(PURPOSE)
         val clear = cipher.doFinal(encrypted, ivSize, encrypted.size - ivSize)
         val decoded = Charsets.UTF_8.decode(ByteBuffer.wrap(clear))
         return try {
@@ -68,7 +68,7 @@ internal object BackupPasswordStore {
         require(password.isNotEmpty() && password.size <= 1024)
         val cipher = Cipher.getInstance(algorithm)
         cipher.init(Cipher.ENCRYPT_MODE, key(create = true))
-        cipher.updateAAD(purpose)
+        cipher.updateAAD(PURPOSE)
         val encoded = Charsets.UTF_8.encode(CharBuffer.wrap(password))
         val clear = ByteArray(encoded.remaining()).also(encoded::get)
         val encrypted = try {

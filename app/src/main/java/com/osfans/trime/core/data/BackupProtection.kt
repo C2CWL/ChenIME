@@ -30,7 +30,7 @@ internal class BackupAuthenticationException(cause: AEADBadTagException) :
  * records nor a valid prefix of a truncated backup can be accepted.
  */
 internal object BackupProtection {
-    private val magic = "CHENBKUP".encodeToByteArray()
+    private val MAGIC = "CHENBKUP".encodeToByteArray()
     private const val version = 1
     internal const val iterations = 600_000
     private const val derivation = "PBKDF2WithHmacSHA256"
@@ -53,9 +53,9 @@ internal object BackupProtection {
     }.getOrDefault(false)
 
     fun isProtected(input: BufferedInputStream): Boolean {
-        input.mark(magic.size)
+        input.mark(MAGIC.size)
         return try {
-            magic.all { input.read() == (it.toInt() and 0xff) }
+            MAGIC.all { input.read() == (it.toInt() and 0xff) }
         } finally {
             input.reset()
         }
@@ -65,7 +65,7 @@ internal object BackupProtection {
         require(password.isNotEmpty()) { "A backup password is required" }
         val salt = ByteArray(saltSize).also(random::nextBytes)
         val prefix = ByteArray(noncePrefixSize).also(random::nextBytes)
-        val header = magic + byteArrayOf(version.toByte()) + salt + prefix
+        val header = MAGIC + byteArrayOf(version.toByte()) + salt + prefix
         val key = key(password, salt)
         val stream = RecordWriter(DataOutputStream(output), key, header, prefix)
         try {
@@ -86,10 +86,10 @@ internal object BackupProtection {
         require(password != null && password.isNotEmpty()) { "This backup requires its original password" }
         val records = DataInputStream(buffered)
         try {
-            val header = ByteArray(magic.size + 1 + saltSize + noncePrefixSize)
+            val header = ByteArray(MAGIC.size + 1 + saltSize + noncePrefixSize)
             records.readFully(header)
-            require(header[magic.size].toInt() == version) { "Unsupported encrypted backup version" }
-            val salt = header.copyOfRange(magic.size + 1, magic.size + 1 + saltSize)
+            require(header[MAGIC.size].toInt() == version) { "Unsupported encrypted backup version" }
+            val salt = header.copyOfRange(MAGIC.size + 1, MAGIC.size + 1 + saltSize)
             val prefix = header.copyOfRange(header.size - noncePrefixSize, header.size)
             val stream = RecordReader(records, key(password, salt), header, prefix)
             try {

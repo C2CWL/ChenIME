@@ -7,14 +7,14 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
-import java.io.File
-import java.util.UUID
-import javax.crypto.spec.SecretKeySpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import java.util.UUID
+import javax.crypto.spec.SecretKeySpec
 
 class PrivateHistoryTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext

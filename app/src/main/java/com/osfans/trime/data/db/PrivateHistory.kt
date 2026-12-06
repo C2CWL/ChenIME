@@ -40,49 +40,52 @@ internal class PrivateHistory(private val context: Context, private val name: St
         )
     }
 
-    fun decode(bean: DatabaseBean) = if (deviceLocked) bean.copy(textDigest = null) else bean.copy(
-        text = crypto.open("$name/text", bean.text),
-        html = crypto.open("$name/html", bean.html),
-        textDigest = null,
-    )
+    fun decode(bean: DatabaseBean) = if (deviceLocked) {
+        bean.copy(textDigest = null)
+    } else {
+        bean.copy(
+            text = crypto.open("$name/text", bean.text),
+            html = crypto.open("$name/html", bean.html),
+            textDigest = null,
+        )
+    }
 
     fun digest(text: String?) = if (deviceLocked) text else crypto.digest("$name/index", text)
 
-    internal fun migration(cipher: () -> PrivateInputCrypto) =
-        object : Migration(4, 5) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                // Room executes migration transactionally. Any encryption failure rolls back all rows.
-                val crypt = cipher()
-                val table = DatabaseBean.TABLE_NAME
-                db.query("PRAGMA secure_delete=ON").use { check(it.moveToFirst() && it.getInt(0) == 1) }
-                db.execSQL("ALTER TABLE $table ADD COLUMN textDigest TEXT")
-                var last = Long.MIN_VALUE
-                while (true) {
-                    val rows = db.query(
-                        "SELECT id, text, html FROM $table WHERE id > ? ORDER BY id LIMIT 64",
-                        arrayOf(last),
-                    ).use { cursor ->
-                        buildList {
-                            while (cursor.moveToNext()) {
-                                add(Triple(cursor.getLong(0), cursor.getString(1), cursor.getString(2)))
-                            }
+    internal fun migration(cipher: () -> PrivateInputCrypto) = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // Room executes migration transactionally. Any encryption failure rolls back all rows.
+            val crypt = cipher()
+            val table = DatabaseBean.TABLE_NAME
+            db.query("PRAGMA secure_delete=ON").use { check(it.moveToFirst() && it.getInt(0) == 1) }
+            db.execSQL("ALTER TABLE $table ADD COLUMN textDigest TEXT")
+            var last = Long.MIN_VALUE
+            while (true) {
+                val rows = db.query(
+                    "SELECT id, text, html FROM $table WHERE id > ? ORDER BY id LIMIT 64",
+                    arrayOf(last),
+                ).use { cursor ->
+                    buildList {
+                        while (cursor.moveToNext()) {
+                            add(Triple(cursor.getLong(0), cursor.getString(1), cursor.getString(2)))
                         }
                     }
-                    if (rows.isEmpty()) break
-                    for ((id, text, html) in rows) {
-                        db.execSQL(
-                            "UPDATE $table SET text=?, html=?, textDigest=? WHERE id=?",
-                            arrayOf<Any?>(
-                                crypt.seal("$name/text", text),
-                                crypt.seal("$name/html", html),
-                                crypt.digest("$name/index", text),
-                                id,
-                            ),
-                        )
-                    }
-                    last = rows.last().first
                 }
-                db.execSQL("CREATE INDEX IF NOT EXISTS index_${table}_textDigest ON $table (textDigest)")
+                if (rows.isEmpty()) break
+                for ((id, text, html) in rows) {
+                    db.execSQL(
+                        "UPDATE $table SET text=?, html=?, textDigest=? WHERE id=?",
+                        arrayOf<Any?>(
+                            crypt.seal("$name/text", text),
+                            crypt.seal("$name/html", html),
+                            crypt.digest("$name/index", text),
+                            id,
+                        ),
+                    )
+                }
+                last = rows.last().first
             }
+            db.execSQL("CREATE INDEX IF NOT EXISTS index_${table}_textDigest ON $table (textDigest)")
         }
+    }
 }

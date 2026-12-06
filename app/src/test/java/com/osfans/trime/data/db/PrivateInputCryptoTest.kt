@@ -3,11 +3,11 @@
 
 package com.osfans.trime.data.db
 
-import javax.crypto.spec.SecretKeySpec
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import javax.crypto.spec.SecretKeySpec
 
 class PrivateInputCryptoTest {
     private val crypto = PrivateInputCrypto(

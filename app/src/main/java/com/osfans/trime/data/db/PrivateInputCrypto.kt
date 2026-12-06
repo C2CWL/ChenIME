@@ -28,14 +28,11 @@ internal class PrivateInputCrypto(
     private val encryption: SecretKey,
     private val index: SecretKey,
 ) {
-    fun seal(scope: String, text: String?): String? =
-        text?.let { Base64.encodeToString(sealBytes(scope, it.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP) }
+    fun seal(scope: String, text: String?): String? = text?.let { Base64.encodeToString(sealBytes(scope, it.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP) }
 
-    fun open(scope: String, encoded: String?): String? =
-        encoded?.let { openBytes(scope, Base64.decode(it, Base64.NO_WRAP)).toString(Charsets.UTF_8) }
+    fun open(scope: String, encoded: String?): String? = encoded?.let { openBytes(scope, Base64.decode(it, Base64.NO_WRAP)).toString(Charsets.UTF_8) }
 
-    fun digest(scope: String, text: String?): String? =
-        text?.let { Base64.encodeToString(digestBytes(scope, it.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP) }
+    fun digest(scope: String, text: String?): String? = text?.let { Base64.encodeToString(digestBytes(scope, it.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP) }
 
     internal fun sealBytes(scope: String, bytes: ByteArray): ByteArray {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
@@ -73,33 +70,32 @@ internal class PrivateInputCrypto(
         private var instance: PrivateInputCrypto? = null
 
         @Synchronized
-        fun forDevice(context: Context): PrivateInputCrypto =
-            instance ?: run {
-                val store = KeyStore.getInstance(KEYSTORE).apply { load(null) }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !hasLegacyWrapped(context)) {
-                    val aes = store.getKey(AES_ALIAS, null) as? SecretKey
-                        ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE).run {
-                            init(
-                                KeyGenParameterSpec.Builder(
-                                    AES_ALIAS,
-                                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
-                                ).setKeySize(256)
-                                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                                    .build(),
-                            )
-                            generateKey()
-                        }
-                    val hmac = store.getKey(HMAC_ALIAS, null) as? SecretKey
-                        ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256, KEYSTORE).run {
-                            init(KeyGenParameterSpec.Builder(HMAC_ALIAS, KeyProperties.PURPOSE_SIGN).setKeySize(256).build())
-                            generateKey()
-                        }
-                    PrivateInputCrypto(aes, hmac)
-                } else {
-                    legacyKeys(context, store)
-                }.also { instance = it }
-            }
+        fun forDevice(context: Context): PrivateInputCrypto = instance ?: run {
+            val store = KeyStore.getInstance(KEYSTORE).apply { load(null) }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !hasLegacyWrapped(context)) {
+                val aes = store.getKey(AES_ALIAS, null) as? SecretKey
+                    ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE).run {
+                        init(
+                            KeyGenParameterSpec.Builder(
+                                AES_ALIAS,
+                                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+                            ).setKeySize(256)
+                                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                                .build(),
+                        )
+                        generateKey()
+                    }
+                val hmac = store.getKey(HMAC_ALIAS, null) as? SecretKey
+                    ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256, KEYSTORE).run {
+                        init(KeyGenParameterSpec.Builder(HMAC_ALIAS, KeyProperties.PURPOSE_SIGN).setKeySize(256).build())
+                        generateKey()
+                    }
+                PrivateInputCrypto(aes, hmac)
+            } else {
+                legacyKeys(context, store)
+            }.also { instance = it }
+        }
 
         private fun hasLegacyWrapped(context: Context): Boolean {
             val file = File(context.noBackupFilesDir, "private-input-wrapped-v1")

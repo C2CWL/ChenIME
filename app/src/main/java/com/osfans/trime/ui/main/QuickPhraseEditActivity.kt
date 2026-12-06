@@ -31,9 +31,13 @@ class QuickPhraseEditActivity : Activity() {
         window.attributes.gravity = Gravity.TOP
         index = intent.getIntExtra(EXTRA_INDEX, -1)
         val initial = try {
-            if (index < 0) "" else QuickPhraseHelper.list().getOrNull(index) ?: run {
-                finish()
-                return
+            if (index < 0) {
+                ""
+            } else {
+                QuickPhraseHelper.list().getOrNull(index) ?: run {
+                    finish()
+                    return
+                }
             }
         } catch (_: Exception) {
             android.widget.Toast.makeText(this, R.string.private_input_storage_unavailable, android.widget.Toast.LENGTH_SHORT).show()

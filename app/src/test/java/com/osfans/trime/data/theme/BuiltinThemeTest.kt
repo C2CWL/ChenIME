@@ -205,7 +205,23 @@ class BuiltinThemeTest :
                     numberKeys.all { it.width == 20f } shouldBe true
                     numberKeys[10].click shouldBe KeyActionToken.Plain("Ifly_back")
                     numberKeys[10].rowSpan shouldBe 2
-                    numberKeys[15].click shouldBe KeyActionToken.Plain("slash")
+                    val slash = numberKeys[9]
+                    slash.click shouldBe KeyActionToken.Plain("slash")
+                    val space = numberKeys[15]
+                    space.click shouldBe KeyActionToken.Plain("Ifly_space")
+                    space.longClick shouldBe KeyActionToken.Plain("Mode_switch")
+                    space.swipeLeft shouldBe KeyActionToken.Plain("Left")
+                    space.swipeRight shouldBe KeyActionToken.Plain("Right")
+                    val operatorPopups = mapOf(
+                        "plus" to listOf("±", "×", "="),
+                        "minus" to listOf("−", "–", "—"),
+                        "slash" to listOf("÷", "\\", "|"),
+                    )
+                    operatorPopups.forEach { (operator, symbols) ->
+                        val key = numberKeys.single { it.click == KeyActionToken.Plain(operator) }
+                        key.popup.map { theme.presetKeys.getValue(it).label } shouldBe symbols
+                        key.popup.map { theme.presetKeys.getValue(it).commit } shouldBe symbols
+                    }
                     numberKeys.none { it.click == symbolAction } shouldBe true
                     numberKeys.any { it.click == KeyActionToken.Plain("comma") } shouldBe false
                 } else {

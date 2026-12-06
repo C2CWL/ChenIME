@@ -83,7 +83,7 @@ sealed class NavigationRoute : Parcelable {
                 label = ctx.getString(R.string.user_dictionary)
             }
             fragment<ProfileSettingsFragment, Profile> {
-                label = ctx.getString(R.string.profile)
+                label = ctx.getString(R.string.settings_rime_profile)
             }
 
             fragment<GeneralSettingsFragment, General> {

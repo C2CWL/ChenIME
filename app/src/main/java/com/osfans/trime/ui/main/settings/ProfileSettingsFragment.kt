@@ -33,6 +33,7 @@ import com.osfans.trime.util.addCategory
 import com.osfans.trime.util.addPreference
 import com.osfans.trime.util.buildDocumentsProviderIntent
 import com.osfans.trime.util.customFormatTimeInDefault
+import com.osfans.trime.util.setup
 import com.osfans.trime.util.toast
 import io.github.whiredplanck.storageaccess.StorageAccess
 import kotlinx.coroutines.CancellationException
@@ -77,6 +78,7 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
 
     private lateinit var dataStorageModePreference: ListPreference
     private lateinit var dataPathPreference: Preference
+    private lateinit var clearDictionaryImportPreference: Preference
 
     private lateinit var editSyncIntervalPreference: EditTextIntPreference
 
@@ -114,8 +116,17 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                     ctx.toast(R.string.dict_import_success)
                 } catch (_: Exception) {
                     ctx.toast(R.string.dict_import_failed)
+                } finally {
+                    updateDictionaryImportVisibility()
                 }
             }
+        }
+    }
+
+    private fun updateDictionaryImportVisibility() {
+        if (::clearDictionaryImportPreference.isInitialized) {
+            clearDictionaryImportPreference.isVisible =
+                UserDataManager.userDataDir.resolve(DictionaryEnhancement.IMPORT_FILE).isFile
         }
     }
 
@@ -277,6 +288,7 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
     private fun cancelExternalSyncSetup() {
         prefs.dataStorageMode.setValue(DataStorageMode.APP_STORAGE)
         updateStorageModeUi()
+        updateDictionaryImportVisibility()
     }
 
     private fun fallbackToAppStorage() {
@@ -296,112 +308,127 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
     ) {
         val ctx = requireContext()
         preferenceScreen = preferenceManager.createPreferenceScreen(ctx).apply {
-            addPreference(
-                SwitchPreferenceCompat(ctx).apply {
-                    key = AppPrefs.Profile.PINYIN_CORRECTION
-                    isIconSpaceReserved = false
-                    setTitle(R.string.pinyin_correction)
-                    setSummary(R.string.pinyin_correction_summary)
-                    setDefaultValue(false)
-                    setOnPreferenceChangeListener { _, value ->
-                        val oldValue = prefs.pinyinCorrection.getValue()
-                        isEnabled = false
-                        lifecycleScope.launch {
-                            try {
-                                withLoadingDialog(ctx) {
-                                    prefs.pinyinCorrection.setValue(value as Boolean)
-                                    viewModel.rime.runOnReady { deploy() }
+            addCategory(R.string.settings_section_rime_typing) {
+                isIconSpaceReserved = false
+                addPreference(
+                    SwitchPreferenceCompat(ctx).apply {
+                        key = AppPrefs.Profile.PINYIN_CORRECTION
+                        isIconSpaceReserved = false
+                        setTitle(R.string.pinyin_correction)
+                        setSummary(R.string.pinyin_correction_summary)
+                        setDefaultValue(false)
+                        setOnPreferenceChangeListener { _, value ->
+                            val oldValue = prefs.pinyinCorrection.getValue()
+                            isEnabled = false
+                            lifecycleScope.launch {
+                                try {
+                                    withLoadingDialog(ctx) {
+                                        prefs.pinyinCorrection.setValue(value as Boolean)
+                                        viewModel.rime.runOnReady { deploy() }
+                                    }
+                                    isChecked = value as Boolean
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: Exception) {
+                                    prefs.pinyinCorrection.setValue(oldValue)
+                                    isChecked = oldValue
+                                    ctx.toast(R.string.pinyin_correction_failed)
+                                } finally {
+                                    isEnabled = true
                                 }
-                                isChecked = value as Boolean
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (_: Exception) {
-                                prefs.pinyinCorrection.setValue(oldValue)
-                                isChecked = oldValue
-                                ctx.toast(R.string.pinyin_correction_failed)
-                            } finally {
-                                isEnabled = true
                             }
+                            false
                         }
-                        false
-                    }
-                },
-            )
-            addPreference(R.string.custom_phrases) {
-                com.osfans.trime.data.phrase.CustomPhraseDialogs.list(ctx, lifecycleScope, viewModel.rime)
-            }
-            addPreference(
-                SwitchPreferenceCompat(ctx).apply {
-                    key = AppPrefs.Profile.DICTIONARY_ENHANCEMENT
-                    isIconSpaceReserved = false
-                    setTitle(R.string.dict_enhancement)
-                    setSummary(R.string.dict_enhancement_summary)
-                    setDefaultValue(false)
-                    setOnPreferenceChangeListener { _, value ->
-                        val enabled = value as Boolean
-                        isEnabled = false
-                        lifecycleScope.launch {
-                            try {
-                                withLoadingDialog(ctx) {
-                                    prefs.dictionaryEnhancement.setValue(enabled)
-                                    DictionaryEnhancement.apply(
-                                        ctx,
-                                        viewModel.rime,
-                                        enabled,
-                                        DictionaryEnhancement.decode(prefs.dictionaryCategories.getValue()),
-                                    )
-                                }
-                                isChecked = enabled
-                            } catch (_: Exception) {
-                                ctx.toast(R.string.dict_apply_failed)
-                            } finally {
-                                isEnabled = true
-                            }
-                        }
-                        false
-                    }
-                },
-            )
-            addPreference(R.string.dict_categories, R.string.dict_categories_summary) {
-                val selected =
-                    DictionaryEnhancement.decode(prefs.dictionaryCategories.getValue()).toMutableSet()
-                val categories = DictionaryEnhancement.categories
-                val checked =
-                    BooleanArray(categories.size) { categories[it].id in selected }
-                AlertDialog
-                    .Builder(ctx)
-                    .setTitle(R.string.dict_categories)
-                    .setMultiChoiceItems(
-                        categories.map { ctx.getString(it.labelRes) }.toTypedArray(),
-                        checked,
-                    ) { _, which, isChecked ->
-                        val id = categories[which].id
-                        if (isChecked) selected.add(id) else selected.remove(id)
-                    }.setPositiveButton(android.R.string.ok) { _, _ ->
-                        prefs.dictionaryCategories.setValue(DictionaryEnhancement.encode(selected))
-                        applyDictionary()
-                    }.setNegativeButton(android.R.string.cancel, null)
-                    .show()
-            }
-            addPreference(R.string.dict_import, R.string.dict_import_summary) {
-                importDictionary.launch(arrayOf("text/plain", "text/*", "application/octet-stream"))
-            }
-            addPreference(R.string.dict_clear_import, R.string.dict_clear_import_summary) {
-                lifecycleScope.launch {
-                    try {
-                        withLoadingDialog(ctx) {
-                            DictionaryEnhancement.clearImport()
-                            DictionaryEnhancement.apply(
-                                ctx,
-                                viewModel.rime,
-                                prefs.dictionaryEnhancement.getValue(),
-                                DictionaryEnhancement.decode(prefs.dictionaryCategories.getValue()),
-                            )
-                        }
-                    } catch (_: Exception) {
-                        ctx.toast(R.string.dict_apply_failed)
-                    }
+                    },
+                )
+                addPreference(R.string.custom_phrases) {
+                    com.osfans.trime.data.phrase.CustomPhraseDialogs.list(ctx, lifecycleScope, viewModel.rime)
                 }
+            }
+            addCategory(R.string.settings_section_rime_dictionary) {
+                isIconSpaceReserved = false
+                addPreference(
+                    SwitchPreferenceCompat(ctx).apply {
+                        key = AppPrefs.Profile.DICTIONARY_ENHANCEMENT
+                        isIconSpaceReserved = false
+                        setTitle(R.string.dict_enhancement)
+                        setSummary(R.string.dict_enhancement_summary)
+                        setDefaultValue(false)
+                        setOnPreferenceChangeListener { _, value ->
+                            val enabled = value as Boolean
+                            isEnabled = false
+                            lifecycleScope.launch {
+                                try {
+                                    withLoadingDialog(ctx) {
+                                        prefs.dictionaryEnhancement.setValue(enabled)
+                                        DictionaryEnhancement.apply(
+                                            ctx,
+                                            viewModel.rime,
+                                            enabled,
+                                            DictionaryEnhancement.decode(prefs.dictionaryCategories.getValue()),
+                                        )
+                                    }
+                                    isChecked = enabled
+                                } catch (_: Exception) {
+                                    ctx.toast(R.string.dict_apply_failed)
+                                } finally {
+                                    isEnabled = true
+                                }
+                            }
+                            false
+                        }
+                    },
+                )
+                addPreference(R.string.dict_categories, R.string.dict_categories_summary) {
+                    val selected =
+                        DictionaryEnhancement.decode(prefs.dictionaryCategories.getValue()).toMutableSet()
+                    val categories = DictionaryEnhancement.categories
+                    val checked =
+                        BooleanArray(categories.size) { categories[it].id in selected }
+                    AlertDialog
+                        .Builder(ctx)
+                        .setTitle(R.string.dict_categories)
+                        .setMultiChoiceItems(
+                            categories.map { ctx.getString(it.labelRes) }.toTypedArray(),
+                            checked,
+                        ) { _, which, isChecked ->
+                            val id = categories[which].id
+                            if (isChecked) selected.add(id) else selected.remove(id)
+                        }.setPositiveButton(android.R.string.ok) { _, _ ->
+                            prefs.dictionaryCategories.setValue(DictionaryEnhancement.encode(selected))
+                            applyDictionary()
+                        }.setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
+                addPreference(R.string.dict_import, R.string.dict_import_summary) {
+                    importDictionary.launch(arrayOf("text/plain", "text/*", "application/octet-stream"))
+                }
+                addPreference(
+                    Preference(ctx).apply {
+                        clearDictionaryImportPreference = this
+                        setup(getString(R.string.dict_clear_import), getString(R.string.dict_clear_import_summary)) {
+                            lifecycleScope.launch {
+                                try {
+                                    withLoadingDialog(ctx) {
+                                        DictionaryEnhancement.clearImport()
+                                        DictionaryEnhancement.apply(
+                                            ctx,
+                                            viewModel.rime,
+                                            prefs.dictionaryEnhancement.getValue(),
+                                            DictionaryEnhancement.decode(prefs.dictionaryCategories.getValue()),
+                                        )
+                                    }
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: Exception) {
+                                    ctx.toast(R.string.dict_apply_failed)
+                                } finally {
+                                    updateDictionaryImportVisibility()
+                                }
+                            }
+                        }
+                    },
+                )
             }
             addCategory(R.string.storage) {
                 isIconSpaceReserved = false
@@ -592,7 +619,10 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                 addPreference(statusPreference)
             }
             addCategory(R.string.maintenance) {
+                key = "rime_maintenance_section"
                 isIconSpaceReserved = false
+                // Keep raw file access and reset available without presenting them as daily settings.
+                initialExpandedChildrenCount = 0
                 addPreference(
                     title = getString(R.string.browse_app_data_dir),
                     summary = DataManager.userDataDir.absolutePath,
@@ -649,6 +679,7 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
     override fun onResume() {
         super.onResume()
         updateStorageModeUi()
+        updateDictionaryImportVisibility()
         val ctx = requireContext()
         if (UserDataManager.useExternalSync() && !UserDataManager.hasExternalAccess()) {
             ctx.toast(R.string.data_path_permission_revoked)

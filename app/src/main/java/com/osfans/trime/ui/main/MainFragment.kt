@@ -45,22 +45,25 @@ class MainFragment : PaddingPreferenceFragment() {
         rootKey: String?,
     ) {
         preferenceScreen = preferenceManager.createPreferenceScreen(requireContext()).apply {
-            addDestinationPreference(
-                R.string.schemata,
-                R.drawable.ic_round_view_list_24,
-                NavigationRoute.SchemaList,
-            )
-            addDestinationPreference(
-                R.string.user_dictionary,
-                R.drawable.ic_baseline_book_24,
-                NavigationRoute.UserDict,
-            )
-            addDestinationPreference(
-                R.string.profile,
-                R.drawable.ic_baseline_snippet_folder_24,
-                NavigationRoute.Profile,
-            )
-            addCategory("") {
+            addCategory(R.string.settings_section_rime) {
+                isIconSpaceReserved = false
+                addDestinationPreference(
+                    R.string.schemata,
+                    R.drawable.ic_round_view_list_24,
+                    NavigationRoute.SchemaList,
+                )
+                addDestinationPreference(
+                    R.string.user_dictionary,
+                    R.drawable.ic_baseline_book_24,
+                    NavigationRoute.UserDict,
+                )
+                addDestinationPreference(
+                    R.string.settings_rime_profile,
+                    R.drawable.ic_baseline_snippet_folder_24,
+                    NavigationRoute.Profile,
+                )
+            }
+            addCategory(R.string.settings_section_keyboard_app) {
                 isIconSpaceReserved = false
                 addDestinationPreference(
                     R.string.general,

@@ -7,4 +7,9 @@
     <string name="settings_section_corners">圆角</string>
     <string name="settings_section_fonts">字体</string>
     <string name="settings_section_diagnostics">诊断</string>
+    <string name="settings_section_rime">Rime 输入引擎</string>
+    <string name="settings_section_keyboard_app">键盘与应用</string>
+    <string name="settings_rime_profile">Rime 设置</string>
+    <string name="settings_section_rime_typing">输入与自定义词组</string>
+    <string name="settings_section_rime_dictionary">增强词库</string>
 </resources>

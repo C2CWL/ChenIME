@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_palette_default">Default</string>
+    <string name="keyboard_palette_blue">Blue</string>
+    <string name="keyboard_palette_green">Green</string>
+</resources>

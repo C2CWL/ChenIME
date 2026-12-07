@@ -17,14 +17,18 @@ internal object NightColorPalette {
         val accent = scheme["night_accent"]?.let(::parseAccent) ?: return scheme
         if (scheme.values.any(ColorTable::isImageValue)) return scheme
 
-        val panel = blend(0x101218, accent, 0.10)
-        val key = blend(0x272A33, accent, 0.19)
-        val keyOff = blend(0x1D2028, accent, 0.20)
-        val selected = blend(0x252A38, accent, 0.32)
-        val border = blend(0x101218, accent, 0.16)
-        val ink = blend(0xFAFAFD, accent, 0.055)
-        val secondary = blend(0xE3E6ED, accent, 0.21)
-        val accentInk = blend(0xF4F4FF, accent, 0.26)
+        // Background and ordinary keys should read as charcoal, not as a
+        // full keyboard tinted by the preset. Reserve color for actual accents.
+        val panel = 0x17181C
+        val key = 0x2E3036
+        val keyOff = 0x24262C
+        val selected = blend(0x32353D, accent, 0.16)
+        val primaryKey = blend(0x33363D, accent, 0.25)
+        val border = 0x24262C
+        val keyBorder = 0x393B42
+        val ink = 0xF0F1F4
+        val secondary = 0xBEC2CB
+        val accentInk = blend(0xF4F4F7, accent, 0.10)
 
         return scheme.toMutableMap().apply {
             fun applyColor(value: Int, vararg keys: String) {
@@ -37,7 +41,8 @@ internal object NightColorPalette {
                 "back_color", "root_background", "keyboard_back_color", "keyboard_background", "candidate_background",
                 "liquid_keyboard_background", "text_back_color", "bkg",
             )
-            applyColor(border, "border_color", "candidate_border_color", "candidate_separator_color", "key_border_color")
+            applyColor(border, "border_color", "candidate_border_color", "candidate_separator_color")
+            applyColor(keyBorder, "key_border_color")
             applyColor(
                 key,
                 "key_back_color", "preview_back_color", "popup_back_color", "long_text_back_color",
@@ -48,8 +53,9 @@ internal object NightColorPalette {
                 selected,
                 "hilited_back_color", "hilited_candidate_back_color", "hilited_candidate_button_color",
                 "hilited_key_back_color", "hilited_key_border_color", "hilited_off_key_back_color", "hilited_off_key_border_color",
-                "hilited_on_key_back_color", "hilited_popup_back_color", "on_key_back_color", "on_key_border_color", "accent", "benter",
+                "hilited_on_key_back_color", "hilited_popup_back_color", "on_key_back_color", "on_key_border_color",
             )
+            applyColor(primaryKey, "accent", "benter")
             applyColor(
                 ink,
                 "candidate_text_color", "text_color", "key_text_color", "off_key_text_color", "preview_text_color",

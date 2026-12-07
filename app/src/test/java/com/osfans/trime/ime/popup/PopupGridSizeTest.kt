@@ -46,6 +46,7 @@ class PopupGridSizeTest :
                 "Literal_multiply",
                 "Literal_divide",
                 "Literal_equal",
+                "Literal_middle_dot",
             )
             When("laying out the comma and period popups") {
                 val commaRows = bottomPunctuationRows(commaKeys).orEmpty().map { row -> row.map { it?.let(commaKeys::get) } }
@@ -54,7 +55,7 @@ class PopupGridSizeTest :
                     commaRows.map { it.size } shouldBe listOf(4, 4, 4)
                     periodRows.map { it.size } shouldBe listOf(4, 4, 4)
                     commaRows.first()[1] shouldBe "comma"
-                    periodRows.first()[2] shouldBe "Literal_chinese_period"
+                    periodRows.first() shouldBe listOf("Literal_middle_dot", "Literal_period", "Literal_chinese_period", "Literal_ellipsis")
                 }
                 Then("punctuation and operator pairs are adjacent without losing any key") {
                     commaRows[1] shouldBe listOf(
@@ -72,7 +73,8 @@ class PopupGridSizeTest :
                 }
                 Then("customized menus keep the existing generic layout") {
                     bottomPunctuationRows(commaKeys.dropLast(1) + "custom_key") shouldBe null
-                    bottomPunctuationRows(periodKeys.dropLast(1)) shouldBe null
+                    bottomPunctuationRows(periodKeys.dropLast(1))?.first()?.first() shouldBe null
+                    bottomPunctuationRows(periodKeys.dropLast(2)) shouldBe null
                 }
             }
         }

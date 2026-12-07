@@ -378,7 +378,7 @@ class BuiltinThemeTest :
                     period.popup shouldBe listOf(
                         "Literal_chinese_period", "Literal_period", "exclam", "question", "Literal_ellipsis",
                         "Literal_percent", "Literal_plus", "Literal_minus", "Literal_multiply", "Literal_divide",
-                        "Literal_equal",
+                        "Literal_equal", "Literal_middle_dot",
                     )
                     for ((name, symbol) in mapOf(
                         "Literal_left_book" to "《",
@@ -392,6 +392,7 @@ class BuiltinThemeTest :
                         "Literal_chinese_period" to "。",
                         "Literal_period" to ".",
                         "Literal_ellipsis" to "…",
+                        "Literal_middle_dot" to "·",
                         "Literal_percent" to "%",
                         "Literal_plus" to "+",
                         "Literal_minus" to "-",

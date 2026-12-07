@@ -46,7 +46,17 @@ class NightColorPaletteTest :
                 }
             val newLayout = adapted.getValue("iflytek.trime")
             newLayout.keys shouldBe setOf("light_blue", "light_green")
-            (newLayout.getValue("light_blue")["accent"] != newLayout.getValue("light_green")["accent"]) shouldBe true
+            val blue = newLayout.getValue("light_blue")
+            val green = newLayout.getValue("light_green")
+            (blue["accent"] != green["accent"]) shouldBe true
+            listOf("root_background", "keyboard_back_color", "key_back_color", "off_key_back_color").forEach { role ->
+                blue[role] shouldBe green[role]
+                val rgb = green.getValue(role).takeLast(6).chunked(2).map { it.toInt(16) }
+                (rgb.max() - rgb.min() <= 10) shouldBe true
+            }
+            val panelY = luminance(green.getValue("root_background"))
+            val keysY = luminance(green.getValue("key_back_color"))
+            (keysY >= panelY * 2) shouldBe true
             ("aqua" in adapted.getValue("tongwenfeng.trime")) shouldBe true
         }
 

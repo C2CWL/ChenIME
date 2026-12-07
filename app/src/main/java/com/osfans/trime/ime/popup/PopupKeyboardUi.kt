@@ -9,9 +9,11 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.view.View
 import android.view.ViewOutlineProvider
 import androidx.appcompat.widget.AppCompatImageView
+import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.view.isVisible
 import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.utils.sizeDp
@@ -49,6 +51,13 @@ internal fun popupGridSize(keyCount: Int): Pair<Int, Int> {
     if (keyCount >= 7 && columnCount >= 4 && columnCount % 2 == 0) columnCount--
     val adjustedRowCount = ceil(keyCount / columnCount.toFloat()).toInt()
     return adjustedRowCount to columnCount
+}
+
+// Width hints are display-only; the original key action is still triggered.
+internal fun punctuationWidthHint(label: String): String? = when (label) {
+    "，", "。", "！", "？", "：", "；", "（", "）", "＋", "－", "％", "＝" -> "全"
+    ",", ".", "!", "?", ":", ";", "(", ")", "+", "-", "%", "=" -> "半"
+    else -> null
 }
 
 // Explicit physical columns for the two bundled bottom punctuation menus.
@@ -109,7 +118,7 @@ class PopupKeyboardUi(
 
     val theme: Theme get() = scope.theme
 
-    inner class PopupKeyUi(val text: String) : Ui {
+    inner class PopupKeyUi(val text: String, widthHint: String?) : Ui {
         override val ctx: Context = this@PopupKeyboardUi.ctx
 
         val textView = view(::AutoScaleTextView) {
@@ -121,6 +130,15 @@ class PopupKeyboardUi(
         }
 
         val imageView = view(::AppCompatImageView) {}
+
+        val hintView = widthHint?.let { hint ->
+            view(::AppCompatTextView) {
+                this.text = hint
+                textSize = 9f
+                setTextColor(scope.colors.popupTextColor)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+        }
 
         override val root = frameLayout {
             add(
@@ -135,6 +153,16 @@ class PopupKeyboardUi(
                     gravity = gravityCenter
                 },
             )
+            hintView?.let { hint ->
+                add(
+                    hint,
+                    lParams {
+                        gravity = Gravity.TOP or Gravity.END
+                        rightMargin = ctx.dp(4)
+                        topMargin = ctx.dp(2)
+                    },
+                )
+            }
         }
 
         init {
@@ -268,7 +296,7 @@ class PopupKeyboardUi(
                 }
             }
 
-        PopupKeyUi(displayLabel)
+        PopupKeyUi(displayLabel, if (punctuationRows != null) punctuationWidthHint(displayLabel) else null)
     }
 
     init {
@@ -308,6 +336,7 @@ class PopupKeyboardUi(
             root.background = focusBackground
             val color = scope.colors.hilitedPopupTextColor
             textView.setTextColor(color)
+            hintView?.setTextColor(color)
             imageView.drawable?.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
         }
     }
@@ -317,6 +346,7 @@ class PopupKeyboardUi(
             root.background = null
             val color = scope.colors.popupTextColor
             textView.setTextColor(color)
+            hintView?.setTextColor(color)
             imageView.drawable?.colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
         }
     }

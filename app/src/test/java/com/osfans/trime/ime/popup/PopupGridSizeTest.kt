@@ -79,6 +79,16 @@ class PopupGridSizeTest :
             }
         }
 
+        Given("punctuation with look-alike width variants") {
+            Then("the hint distinguishes width without labeling an unrelated middle dot") {
+                punctuationWidthHint("，") shouldBe "全"
+                punctuationWidthHint(",") shouldBe "半"
+                punctuationWidthHint("。") shouldBe "全"
+                punctuationWidthHint(".") shouldBe "半"
+                punctuationWidthHint("·") shouldBe null
+            }
+        }
+
         Given("an eight-key popup") {
             When("sizing the grid") {
                 val (rows, columns) = popupGridSize(8)

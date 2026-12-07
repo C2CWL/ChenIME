@@ -59,12 +59,16 @@ class PopupGridSizeTest :
                 }
                 Then("punctuation and operator pairs are adjacent without losing any key") {
                     commaRows[1] shouldBe listOf(
-                        "Literal_left_parenthesis", "Literal_right_parenthesis",
-                        "Literal_left_double_quote", "Literal_right_double_quote",
+                        "Literal_left_parenthesis",
+                        "Literal_right_parenthesis",
+                        "Literal_left_double_quote",
+                        "Literal_right_double_quote",
                     )
                     commaRows[2] shouldBe listOf(
-                        "Literal_left_book", "Literal_right_book",
-                        "Literal_left_single_quote", "Literal_right_single_quote",
+                        "Literal_left_book",
+                        "Literal_right_book",
+                        "Literal_left_single_quote",
+                        "Literal_right_single_quote",
                     )
                     periodRows[1].let { it[0] to it[1] } shouldBe ("exclam" to "question")
                     periodRows[2] shouldBe listOf("Literal_plus", "Literal_minus", "Literal_multiply", "Literal_divide")

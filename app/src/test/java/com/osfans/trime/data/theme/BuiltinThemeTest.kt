@@ -313,6 +313,12 @@ class BuiltinThemeTest :
                 emoji.option shouldBe "emoji"
                 theme.liquidKeyboard.keyboards.first { it.id == emoji.option }.keys.isNotEmpty() shouldBe true
                 if (id == "iflytek.trime") {
+                    val editor = theme.presetKeyboards.getValue("editor")
+                    editor.leftKeyWidth shouldBe 20f
+                    editor.width shouldBe editor.leftKeyWidth
+                    editor.columns shouldBe 4
+                    editor.leftKeys.size shouldBe 4
+                    editor.keys.size shouldBe 12
                     val liquidKeyboards = theme.liquidKeyboard.keyboards.associateBy { it.id }
                     fun liquidTexts(keyboardId: String) = liquidKeyboards.getValue(keyboardId).keys.map { it.text }
                     listOf(

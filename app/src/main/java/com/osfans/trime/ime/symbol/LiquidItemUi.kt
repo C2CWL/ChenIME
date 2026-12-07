@@ -96,7 +96,7 @@ class LiquidItemUi(
             mainText.text = prepared
             mainText.contentDescription = value
         } else {
-            mainText.setThemeLabel(value, fallback)
+            mainText.setThemeLabel(value, fallback, centerIcon = fixedKeyStyle != null)
         }
     }
 
@@ -104,6 +104,7 @@ class LiquidItemUi(
     fun refreshColors() {
         val style = fixedKeyStyle
         if (style != null) {
+            mainText.includeFontPadding = false
             mainText.setTypeface(theme.fonts.key, if (style.bold) Typeface.BOLD else Typeface.NORMAL)
             mainText.isDuplicateParentStateEnabled = true
             content.isDuplicateParentStateEnabled = true
@@ -133,7 +134,7 @@ class LiquidItemUi(
                     ),
                 )
             }
-            mainText.setThemeLabel(label, fallback)
+            mainText.setThemeLabel(label, fallback, centerIcon = true)
             return
         }
         mainText.setTextColor(scope.colors.keyTextColor)

@@ -1184,7 +1184,7 @@ preset_keyboards:
       - {click: Keyboard_number, long_click: Menu, width: 18, key_back_color: bgn, key_text_color: tgn}
       - {click: ',', label: '，', long_click: comma, popup: [comma, semicolon, colon, Literal_left_book, Literal_right_book, Literal_left_parenthesis, Literal_right_parenthesis, Literal_left_double_quote, Literal_right_double_quote, Literal_left_single_quote, Literal_right_single_quote], width: 13, key_back_color: bh4, key_text_color: th4}
       - {click: space, long_click: Mode_switch, swipe_left: "Left", swipe_right: "Right", swipe_up: Schema_switchcn, width: 34, key_back_color: bkg, key_text_color: tkg}
-      - {click: '.', label: '。', long_click: period, popup: [Literal_chinese_period, Literal_period, exclam, question, Literal_ellipsis, Literal_percent, Literal_plus, Literal_minus, Literal_multiply, Literal_divide, Literal_equal], key_back_color: bh4, key_text_color: th4}
+      - {click: '.', label: '。', long_click: period, popup: [Literal_chinese_period, Literal_period, exclam, question, Literal_ellipsis, Literal_percent, Literal_plus, Literal_minus, Literal_multiply, Literal_divide, Literal_equal, Literal_middle_dot], key_back_color: bh4, key_text_color: th4}
       - {click: '/', long_click: liquid_keyboard_switch , key_text_size: "18", key_back_color: bh4, key_text_color: th4}
       - {click: Return, label_symbol: "wiki", popup: ["TrimeWiki", "Settings"], composing: Return1, swipe_up: Escape, width: 15, key_back_color: benter, key_text_color: tenter}
 
@@ -1233,7 +1233,7 @@ preset_keyboards:
       - {click: Keyboard_number, long_click: Menu, width: 18, key_back_color: bgn, key_text_color: tgn}
       - {click: ',', label: '，', long_click: comma, popup: [comma, semicolon, colon, Literal_left_book, Literal_right_book, Literal_left_parenthesis, Literal_right_parenthesis, Literal_left_double_quote, Literal_right_double_quote, Literal_left_single_quote, Literal_right_single_quote], width: 13, key_back_color: bh4, key_text_color: th4}
       - {label: '______', click: space, long_click: space_R2, swipe_left: "Left", swipe_right: "Right", swipe_up: Keyboard_fbj, width: 34, key_back_color: bkg, key_text_color: tkg}
-      - {click: '.', label: '。', long_click: period, popup: [Literal_chinese_period, Literal_period, exclam, question, Literal_ellipsis, Literal_percent, Literal_plus, Literal_minus, Literal_multiply, Literal_divide, Literal_equal], key_back_color: bh4, key_text_color: th4}
+      - {click: '.', label: '。', long_click: period, popup: [Literal_chinese_period, Literal_period, exclam, question, Literal_ellipsis, Literal_percent, Literal_plus, Literal_minus, Literal_multiply, Literal_divide, Literal_equal, Literal_middle_dot], key_back_color: bh4, key_text_color: th4}
       - {click: space_R2, long_click: liquid_keyboard_switch, key_text_size: "18", key_back_color: bh4, key_text_color: th4}
       - {click: Return, composing: Return1, swipe_up: Escape, width: 15, key_back_color: benter, key_text_color: tenter}
 
@@ -4041,6 +4041,7 @@ preset_keys:
   Literal_period: {label: ".", commit: "."}
   Literal_chinese_period: {label: "。", commit: "。"}
   Literal_ellipsis: {label: "…", commit: "…"}
+  Literal_middle_dot: {label: "·", commit: "·"}
   Literal_percent: {label: "%", commit: "%"}
   Literal_plus: {label: "+", commit: "+"}
   Literal_minus: {label: "-", commit: "-"}

@@ -476,7 +476,7 @@ preset_keyboards:
     - click: .
       label: 。
       long_click: period
-      popup: [Literal_chinese_period, Literal_period, exclam, question, Literal_ellipsis, Literal_percent, Literal_plus, Literal_minus, Literal_multiply, Literal_divide, Literal_equal]
+      popup: [Literal_chinese_period, Literal_period, exclam, question, Literal_ellipsis, Literal_percent, Literal_plus, Literal_minus, Literal_multiply, Literal_divide, Literal_equal, Literal_middle_dot]
       width: 10
     - click: Return
       label: ic@keyboard_return

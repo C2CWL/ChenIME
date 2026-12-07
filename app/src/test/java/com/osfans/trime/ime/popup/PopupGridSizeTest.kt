@@ -20,6 +20,79 @@ class PopupGridSizeTest :
             }
         }
 
+        Given("the bundled bottom punctuation menus") {
+            val commaKeys = listOf(
+                "comma",
+                "semicolon",
+                "colon",
+                "Literal_left_book",
+                "Literal_right_book",
+                "Literal_left_parenthesis",
+                "Literal_right_parenthesis",
+                "Literal_left_double_quote",
+                "Literal_right_double_quote",
+                "Literal_left_single_quote",
+                "Literal_right_single_quote",
+            )
+            val periodKeys = listOf(
+                "Literal_chinese_period",
+                "Literal_period",
+                "exclam",
+                "question",
+                "Literal_ellipsis",
+                "Literal_percent",
+                "Literal_plus",
+                "Literal_minus",
+                "Literal_multiply",
+                "Literal_divide",
+                "Literal_equal",
+                "Literal_middle_dot",
+            )
+            When("laying out the comma and period popups") {
+                val commaRows = bottomPunctuationRows(commaKeys).orEmpty().map { row -> row.map { it?.let(commaKeys::get) } }
+                val periodRows = bottomPunctuationRows(periodKeys).orEmpty().map { row -> row.map { it?.let(periodKeys::get) } }
+                Then("both use three four-column rows with the default keys on the inner columns") {
+                    commaRows.map { it.size } shouldBe listOf(4, 4, 4)
+                    periodRows.map { it.size } shouldBe listOf(4, 4, 4)
+                    commaRows.first()[1] shouldBe "comma"
+                    periodRows.first() shouldBe listOf("Literal_middle_dot", "Literal_period", "Literal_chinese_period", "Literal_ellipsis")
+                }
+                Then("punctuation and operator pairs are adjacent without losing any key") {
+                    commaRows[1] shouldBe listOf(
+                        "Literal_left_parenthesis",
+                        "Literal_right_parenthesis",
+                        "Literal_left_double_quote",
+                        "Literal_right_double_quote",
+                    )
+                    commaRows[2] shouldBe listOf(
+                        "Literal_left_book",
+                        "Literal_right_book",
+                        "Literal_left_single_quote",
+                        "Literal_right_single_quote",
+                    )
+                    periodRows[1].let { it[0] to it[1] } shouldBe ("exclam" to "question")
+                    periodRows[2] shouldBe listOf("Literal_plus", "Literal_minus", "Literal_multiply", "Literal_divide")
+                    commaRows.flatten().filterNotNull().sorted() shouldBe commaKeys.sorted()
+                    periodRows.flatten().filterNotNull().sorted() shouldBe periodKeys.sorted()
+                }
+                Then("customized menus keep the existing generic layout") {
+                    bottomPunctuationRows(commaKeys.dropLast(1) + "custom_key") shouldBe null
+                    bottomPunctuationRows(periodKeys.dropLast(1))?.first()?.first() shouldBe null
+                    bottomPunctuationRows(periodKeys.dropLast(2)) shouldBe null
+                }
+            }
+        }
+
+        Given("punctuation with look-alike width variants") {
+            Then("the hint distinguishes width without labeling an unrelated middle dot") {
+                punctuationWidthHint("，") shouldBe "全"
+                punctuationWidthHint(",") shouldBe "半"
+                punctuationWidthHint("。") shouldBe "全"
+                punctuationWidthHint(".") shouldBe "半"
+                punctuationWidthHint("·") shouldBe null
+            }
+        }
+
         Given("an eight-key popup") {
             When("sizing the grid") {
                 val (rows, columns) = popupGridSize(8)

@@ -551,8 +551,9 @@ preset_keyboards:
     height: 39.5
     name: 编辑
     ascii_mode: 1
-    width: 21.5
-    left_key_width: 14
+    width: 20
+    columns: 4
+    left_key_width: 20
     left_keys:
     - click: Ifly_space
       long_click: Mode_switch

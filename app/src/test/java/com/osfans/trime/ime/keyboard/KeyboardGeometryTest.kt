@@ -159,18 +159,18 @@ class KeyboardGeometryTest :
             }
         }
 
-        Given("the approved editor grid with a reserved left column") {
-            val specs = (0 until 12).map { spec(it, 21.5f) }
+        Given("the editor grid with five equal-width columns") {
+            val specs = (0 until 12).map { spec(it, 20f) }
             val placement =
                 KeyboardGeometry.layout(
                     specs = specs,
                     allowedWidth = 1000,
                     keyboardHeight = 400,
                     defaultKeyHeight = 100,
-                    maxColumns = 30,
-                    reservedLeadingWeight = 14f,
+                    maxColumns = 4,
+                    reservedLeadingWeight = 20f,
                 )
-            val leftWidth = 140
+            val leftWidth = 200
             val leftHeights = KeyboardGeometry.scaleHeights(List(4) { 100 }, 400)
             val leftKeys =
                 leftHeights.mapIndexed { i, h ->
@@ -186,15 +186,15 @@ class KeyboardGeometryTest :
                     )
                 }
 
-            Then("the grid is 4×3 beside a 14% left band, with no blank slots") {
+            Then("the four grid columns have the same width as the leading column") {
                 placement.keys.size shouldBe 12
                 placement.height shouldBe 400
-                keyAt(placement, 0).x shouldBe 140
+                keyAt(placement, 0).x shouldBe 200
                 keyAt(placement, 0).y shouldBe 0
                 keyAt(placement, 3).x + keyAt(placement, 3).width shouldBe 1000
                 keyAt(placement, 4).y shouldBe keyAt(placement, 0).height
                 keyAt(placement, 8).y + keyAt(placement, 8).height shouldBe 400
-                placement.keys.forEach { it.width shouldBeGreaterThan 0 }
+                placement.keys.forEach { it.width shouldBe leftWidth }
                 placement.keys.forEach { it.height shouldBeGreaterThan 0 }
                 assertNoOverlap(placement.keys)
                 assertNoOverlap(leftKeys)
@@ -208,8 +208,8 @@ class KeyboardGeometryTest :
                 owner(leftKeys + placement.keys, 200, 50) shouldBe 0
                 owner(leftKeys + placement.keys, 990, 390) shouldBe 11
                 // boundary between left column and first grid key
-                owner(leftKeys + placement.keys, 139, 50) shouldBe 100
-                owner(leftKeys + placement.keys, 140, 50) shouldBe 0
+                owner(leftKeys + placement.keys, 199, 50) shouldBe 100
+                owner(leftKeys + placement.keys, 200, 50) shouldBe 0
             }
         }
     })

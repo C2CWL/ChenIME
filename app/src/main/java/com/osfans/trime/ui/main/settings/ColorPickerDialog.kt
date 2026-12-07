@@ -46,8 +46,11 @@ object ColorPickerDialog {
                                     isNewLayout && id == "light_green" -> R.string.keyboard_palette_green
                                     else -> null
                                 }
-                                if (nameRes != null) context.getString(nameRes)
-                                else schemes[id]?.get("name")?.takeIf(String::isNotBlank) ?: id
+                                if (nameRes != null) {
+                                    context.getString(nameRes)
+                                } else {
+                                    schemes[id]?.get("name")?.takeIf(String::isNotBlank) ?: id
+                                }
                             },
                         ),
                         currentIndex,

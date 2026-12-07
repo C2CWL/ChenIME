@@ -56,13 +56,13 @@ internal fun bottomPunctuationRows(keys: List<String>): List<List<Int?>>? {
     val visualRows = when (keys.firstOrNull()) {
         "comma" -> listOf(
             listOf("colon", "comma", "semicolon", null),
-            listOf("Literal_left_parenthesis", "Literal_left_double_quote", "Literal_right_double_quote", "Literal_right_parenthesis"),
-            listOf("Literal_left_book", "Literal_left_single_quote", "Literal_right_single_quote", "Literal_right_book"),
+            listOf("Literal_left_parenthesis", "Literal_right_parenthesis", "Literal_left_double_quote", "Literal_right_double_quote"),
+            listOf("Literal_left_book", "Literal_right_book", "Literal_left_single_quote", "Literal_right_single_quote"),
         )
         "Literal_chinese_period" -> listOf(
             listOf(null, "Literal_period", "Literal_chinese_period", "Literal_ellipsis"),
-            listOf("exclam", "Literal_percent", "Literal_equal", "question"),
-            listOf("Literal_plus", "Literal_multiply", "Literal_divide", "Literal_minus"),
+            listOf("exclam", "question", "Literal_percent", "Literal_equal"),
+            listOf("Literal_plus", "Literal_minus", "Literal_multiply", "Literal_divide"),
         )
         else -> return null
     }

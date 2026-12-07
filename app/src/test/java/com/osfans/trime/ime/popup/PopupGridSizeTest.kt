@@ -56,17 +56,17 @@ class PopupGridSizeTest :
                     commaRows.first()[1] shouldBe "comma"
                     periodRows.first()[2] shouldBe "Literal_chinese_period"
                 }
-                Then("matching punctuation and operators are mirrored without losing any key") {
+                Then("punctuation and operator pairs are adjacent without losing any key") {
                     commaRows[1] shouldBe listOf(
-                        "Literal_left_parenthesis", "Literal_left_double_quote",
-                        "Literal_right_double_quote", "Literal_right_parenthesis",
+                        "Literal_left_parenthesis", "Literal_right_parenthesis",
+                        "Literal_left_double_quote", "Literal_right_double_quote",
                     )
                     commaRows[2] shouldBe listOf(
-                        "Literal_left_book", "Literal_left_single_quote",
-                        "Literal_right_single_quote", "Literal_right_book",
+                        "Literal_left_book", "Literal_right_book",
+                        "Literal_left_single_quote", "Literal_right_single_quote",
                     )
-                    periodRows[1].let { it.first() to it.last() } shouldBe ("exclam" to "question")
-                    periodRows[2] shouldBe listOf("Literal_plus", "Literal_multiply", "Literal_divide", "Literal_minus")
+                    periodRows[1].let { it[0] to it[1] } shouldBe ("exclam" to "question")
+                    periodRows[2] shouldBe listOf("Literal_plus", "Literal_minus", "Literal_multiply", "Literal_divide")
                     commaRows.flatten().filterNotNull().sorted() shouldBe commaKeys.sorted()
                     periodRows.flatten().filterNotNull().sorted() shouldBe periodKeys.sorted()
                 }

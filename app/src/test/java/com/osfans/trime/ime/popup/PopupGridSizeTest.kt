@@ -50,20 +50,23 @@ class PopupGridSizeTest :
             When("laying out the comma and period popups") {
                 val commaRows = bottomPunctuationRows(commaKeys).orEmpty().map { row -> row.map { it?.let(commaKeys::get) } }
                 val periodRows = bottomPunctuationRows(periodKeys).orEmpty().map { row -> row.map { it?.let(periodKeys::get) } }
-                Then("both keep their default key in the bottom center") {
+                Then("both use three four-column rows with the default keys on the inner columns") {
+                    commaRows.map { it.size } shouldBe listOf(4, 4, 4)
+                    periodRows.map { it.size } shouldBe listOf(4, 4, 4)
                     commaRows.first()[1] shouldBe "comma"
-                    periodRows.first()[1] shouldBe "Literal_chinese_period"
+                    periodRows.first()[2] shouldBe "Literal_chinese_period"
                 }
                 Then("matching punctuation and operators are mirrored without losing any key") {
-                    commaRows.map { it.first() to it.last() } shouldBe listOf(
-                        "Literal_left_book" to "Literal_right_book",
-                        "Literal_left_parenthesis" to "Literal_right_parenthesis",
-                        "Literal_left_double_quote" to "Literal_right_double_quote",
-                        "Literal_left_single_quote" to "Literal_right_single_quote",
+                    commaRows[1] shouldBe listOf(
+                        "Literal_left_parenthesis", "Literal_left_double_quote",
+                        "Literal_right_double_quote", "Literal_right_parenthesis",
+                    )
+                    commaRows[2] shouldBe listOf(
+                        "Literal_left_book", "Literal_left_single_quote",
+                        "Literal_right_single_quote", "Literal_right_book",
                     )
                     periodRows[1].let { it.first() to it.last() } shouldBe ("exclam" to "question")
-                    periodRows[2].let { it.first() to it.last() } shouldBe ("Literal_plus" to "Literal_minus")
-                    periodRows[3].let { it.first() to it.last() } shouldBe ("Literal_multiply" to "Literal_divide")
+                    periodRows[2] shouldBe listOf("Literal_plus", "Literal_multiply", "Literal_divide", "Literal_minus")
                     commaRows.flatten().filterNotNull().sorted() shouldBe commaKeys.sorted()
                     periodRows.flatten().filterNotNull().sorted() shouldBe periodKeys.sorted()
                 }

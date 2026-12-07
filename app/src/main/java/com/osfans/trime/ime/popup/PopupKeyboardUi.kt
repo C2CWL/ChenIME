@@ -55,16 +55,14 @@ internal fun popupGridSize(keyCount: Int): Pair<Int, Int> {
 internal fun bottomPunctuationRows(keys: List<String>): List<List<Int?>>? {
     val visualRows = when (keys.firstOrNull()) {
         "comma" -> listOf(
-            listOf("Literal_left_book", "comma", "Literal_right_book"),
-            listOf("Literal_left_parenthesis", "colon", "Literal_right_parenthesis"),
-            listOf("Literal_left_double_quote", "semicolon", "Literal_right_double_quote"),
-            listOf("Literal_left_single_quote", null, "Literal_right_single_quote"),
+            listOf("colon", "comma", "semicolon", null),
+            listOf("Literal_left_parenthesis", "Literal_left_double_quote", "Literal_right_double_quote", "Literal_right_parenthesis"),
+            listOf("Literal_left_book", "Literal_left_single_quote", "Literal_right_single_quote", "Literal_right_book"),
         )
         "Literal_chinese_period" -> listOf(
-            listOf("Literal_period", "Literal_chinese_period", "Literal_ellipsis"),
-            listOf("exclam", "Literal_percent", "question"),
-            listOf("Literal_plus", "Literal_equal", "Literal_minus"),
-            listOf("Literal_multiply", null, "Literal_divide"),
+            listOf(null, "Literal_period", "Literal_chinese_period", "Literal_ellipsis"),
+            listOf("exclam", "Literal_percent", "Literal_equal", "question"),
+            listOf("Literal_plus", "Literal_multiply", "Literal_divide", "Literal_minus"),
         )
         else -> return null
     }
@@ -162,8 +160,8 @@ class PopupKeyboardUi(
 
     private val punctuationRows = bottomPunctuationRows(keys)
     private val cellWidth = if (punctuationRows != null) {
-        val available = outerBounds.width() / 3
-        if (available > 0) (keyWidth * 1.13f).roundToInt().coerceIn(1, available) else keyWidth
+        val available = outerBounds.width() / punctuationRows.first().size
+        if (available > 0) keyWidth.coerceIn(1, available) else keyWidth
     } else {
         keyWidth
     }
@@ -181,7 +179,8 @@ class PopupKeyboardUi(
         columnCount = columns
 
         focusRow = 0
-        focusColumn = if (punctuationRows != null) 1 else calcInitialFocusedColumn(columnCount, cellWidth, outerBounds, triggerBounds)
+        focusColumn = punctuationRows?.first()?.indexOf(0)
+            ?: calcInitialFocusedColumn(columnCount, cellWidth, outerBounds, triggerBounds)
     }
 
     /**

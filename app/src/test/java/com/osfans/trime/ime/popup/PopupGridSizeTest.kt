@@ -20,6 +20,60 @@ class PopupGridSizeTest :
             }
         }
 
+        Given("the bundled bottom punctuation menus") {
+            val commaKeys = listOf(
+                "comma",
+                "semicolon",
+                "colon",
+                "Literal_left_book",
+                "Literal_right_book",
+                "Literal_left_parenthesis",
+                "Literal_right_parenthesis",
+                "Literal_left_double_quote",
+                "Literal_right_double_quote",
+                "Literal_left_single_quote",
+                "Literal_right_single_quote",
+            )
+            val periodKeys = listOf(
+                "Literal_chinese_period",
+                "Literal_period",
+                "exclam",
+                "question",
+                "Literal_ellipsis",
+                "Literal_percent",
+                "Literal_plus",
+                "Literal_minus",
+                "Literal_multiply",
+                "Literal_divide",
+                "Literal_equal",
+            )
+            When("laying out the comma and period popups") {
+                val commaRows = bottomPunctuationRows(commaKeys).orEmpty().map { row -> row.map { it?.let(commaKeys::get) } }
+                val periodRows = bottomPunctuationRows(periodKeys).orEmpty().map { row -> row.map { it?.let(periodKeys::get) } }
+                Then("both keep their default key in the bottom center") {
+                    commaRows.first()[1] shouldBe "comma"
+                    periodRows.first()[1] shouldBe "Literal_chinese_period"
+                }
+                Then("matching punctuation and operators are mirrored without losing any key") {
+                    commaRows.map { it.first() to it.last() } shouldBe listOf(
+                        "Literal_left_book" to "Literal_right_book",
+                        "Literal_left_parenthesis" to "Literal_right_parenthesis",
+                        "Literal_left_double_quote" to "Literal_right_double_quote",
+                        "Literal_left_single_quote" to "Literal_right_single_quote",
+                    )
+                    periodRows[1].let { it.first() to it.last() } shouldBe ("exclam" to "question")
+                    periodRows[2].let { it.first() to it.last() } shouldBe ("Literal_plus" to "Literal_minus")
+                    periodRows[3].let { it.first() to it.last() } shouldBe ("Literal_multiply" to "Literal_divide")
+                    commaRows.flatten().filterNotNull().sorted() shouldBe commaKeys.sorted()
+                    periodRows.flatten().filterNotNull().sorted() shouldBe periodKeys.sorted()
+                }
+                Then("customized menus keep the existing generic layout") {
+                    bottomPunctuationRows(commaKeys.dropLast(1) + "custom_key") shouldBe null
+                    bottomPunctuationRows(periodKeys.dropLast(1)) shouldBe null
+                }
+            }
+        }
+
         Given("an eight-key popup") {
             When("sizing the grid") {
                 val (rows, columns) = popupGridSize(8)

@@ -9,6 +9,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import android.view.View
 import android.view.ViewOutlineProvider
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.view.isVisible
@@ -48,6 +49,28 @@ internal fun popupGridSize(keyCount: Int): Pair<Int, Int> {
     if (keyCount >= 7 && columnCount >= 4 && columnCount % 2 == 0) columnCount--
     val adjustedRowCount = ceil(keyCount / columnCount.toFloat()).toInt()
     return adjustedRowCount to columnCount
+}
+
+// Explicit physical columns for the two bundled bottom punctuation menus.
+internal fun bottomPunctuationRows(keys: List<String>): List<List<Int?>>? {
+    val visualRows = when (keys.firstOrNull()) {
+        "comma" -> listOf(
+            listOf("Literal_left_book", "comma", "Literal_right_book"),
+            listOf("Literal_left_parenthesis", "colon", "Literal_right_parenthesis"),
+            listOf("Literal_left_double_quote", "semicolon", "Literal_right_double_quote"),
+            listOf("Literal_left_single_quote", null, "Literal_right_single_quote"),
+        )
+        "Literal_chinese_period" -> listOf(
+            listOf("Literal_period", "Literal_chinese_period", "Literal_ellipsis"),
+            listOf("exclam", "Literal_percent", "question"),
+            listOf("Literal_plus", "Literal_equal", "Literal_minus"),
+            listOf("Literal_multiply", null, "Literal_divide"),
+        )
+        else -> return null
+    }
+    val expected = visualRows.flatten().filterNotNull()
+    if (keys.size != expected.size || keys.toSet() != expected.toSet()) return null
+    return visualRows.map { row -> row.map { key -> key?.let(keys::indexOf) } }
 }
 
 /**
@@ -137,6 +160,14 @@ class PopupKeyboardUi(
         setColor(scope.colors.hilitedPopupBackColor)
     }
 
+    private val punctuationRows = bottomPunctuationRows(keys)
+    private val cellWidth = if (punctuationRows != null) {
+        val available = outerBounds.width() / 3
+        if (available > 0) (keyWidth * 1.13f).roundToInt().coerceIn(1, available) else keyWidth
+    } else {
+        keyWidth
+    }
+
     private val rowCount: Int
     private val columnCount: Int
 
@@ -145,12 +176,12 @@ class PopupKeyboardUi(
     private val focusColumn: Int
 
     init {
-        val (rows, columns) = popupGridSize(keys.size)
+        val (rows, columns) = punctuationRows?.let { it.size to it.first().size } ?: popupGridSize(keys.size)
         rowCount = rows
         columnCount = columns
 
         focusRow = 0
-        focusColumn = calcInitialFocusedColumn(columnCount, keyWidth, outerBounds, triggerBounds)
+        focusColumn = if (punctuationRows != null) 1 else calcInitialFocusedColumn(columnCount, cellWidth, outerBounds, triggerBounds)
     }
 
     /**
@@ -182,7 +213,15 @@ class PopupKeyboardUi(
      * Applying only `1.` parts of both X and Y offset, the origin should transform from `o` to `p`.
      * `2.` parts of both offset transform it from `p` to `c`.
      */
-    override val offsetX = ((triggerBounds.width() - keyWidth) / 2) - (keyWidth * focusColumn)
+    override val offsetX = (((triggerBounds.width() - cellWidth) / 2) - (cellWidth * focusColumn)).let { centered ->
+        if (punctuationRows != null && outerBounds.width() > 0) {
+            val min = outerBounds.left - triggerBounds.left
+            val max = (outerBounds.right - triggerBounds.left - cellWidth * columnCount).coerceAtLeast(min)
+            centered.coerceIn(min, max)
+        } else {
+            centered
+        }
+    }
     override val offsetY = (triggerBounds.height() - popupHeight) - (keyHeight * (rowCount - 1))
 
     private val columnOrder = createColumnOrder(columnCount, focusColumn)
@@ -201,7 +240,7 @@ class PopupKeyboardUi(
      * in which `0` indicates default focus
      */
     private val keyOrders = Array(rowCount) { row ->
-        IntArray(columnCount) { col -> row * columnCount + columnOrder[col] }
+        IntArray(columnCount) { col -> if (punctuationRows != null) punctuationRows[row][col] ?: -1 else row * columnCount + columnOrder[col] }
     }
 
     private var focusedIndex = keyOrders[focusRow][focusColumn]
@@ -241,13 +280,15 @@ class PopupKeyboardUi(
                 horizontalLayout row@{
                     for (j in 0 until columnCount) {
                         val keyUi = keyUis.getOrNull(order[j])
-                        if (keyUi == null) {
+                        if (keyUi == null && punctuationRows != null) {
+                            add(View(ctx), lParams(cellWidth, keyHeight))
+                        } else if (keyUi == null) {
                             // align columns to right (end) when first column is empty, eg.
                             // |   | 6 | 5 | 4 |(no free space)
                             // | 3 | 2 | 1 | 0 |(no free space)
                             gravity = if (j == 0) gravityEnd else gravityStart
                         } else {
-                            add(keyUi.root, lParams(keyWidth, keyHeight))
+                            add(keyUi.root, lParams(cellWidth, keyHeight))
                         }
                     }
                 },
@@ -286,7 +327,7 @@ class PopupKeyboardUi(
         // move to next row when gesture moves above 30% from bottom of current row
         var newRow = rowCount - (y / keyHeight - 0.2).roundToInt()
         // move to next column when gesture moves out of current column
-        var newColumn = floor(x / keyWidth).toInt()
+        var newColumn = floor(x / cellWidth).toInt()
         // retain focus when gesture moves between ±2 rows/columns of range
         if (newRow < -2 || newRow > rowCount + 1 || newColumn < -2 || newColumn > columnCount + 1) {
             onDismissSelf(this)
@@ -295,7 +336,7 @@ class PopupKeyboardUi(
         newRow = limitIndex(newRow, rowCount)
         newColumn = limitIndex(newColumn, columnCount)
         val newFocus = keyOrders[newRow][newColumn]
-        if (newFocus < keyUis.size) {
+        if (newFocus in keyUis.indices) {
             markInactive(focusedIndex)
             markFocus(newFocus)
             focusedIndex = newFocus

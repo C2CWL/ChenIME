@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_palette_default">默认</string>
+    <string name="keyboard_palette_blue">蓝色</string>
+    <string name="keyboard_palette_green">绿色</string>
+</resources>

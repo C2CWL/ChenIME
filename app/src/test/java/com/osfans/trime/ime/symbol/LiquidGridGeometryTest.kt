@@ -50,6 +50,24 @@ class LiquidGridGeometryTest :
             }
         }
 
+        Given("email keys sharing a panel with the fixed action column") {
+            Then("short symbols keep a tap target and provider labels can occupy more than one slot") {
+                LiquidGridGeometry.emailKeyWidth(286, 5, 44, 14) shouldBe 44
+                LiquidGridGeometry.emailKeyWidth(286, 5, 44, 143) shouldBe 143
+            }
+
+            Then("a long provider key never exceeds the available row after decoration") {
+                LiquidGridGeometry.emailKeyWidth(112, 5, 44, 143) shouldBe 102
+                LiquidGridGeometry.emailKeyWidth(0, 5, 44, 143) shouldBe 1
+            }
+
+            Then("email punctuation, suffixes and providers form separate groups") {
+                listOf("@", ".", "-", "_", "+").map(LiquidGridGeometry::emailGroup).toSet() shouldBe setOf(0)
+                listOf(".com", ".cn", ".org", ".io").map(LiquidGridGeometry::emailGroup).toSet() shouldBe setOf(1)
+                listOf("@qq.com", "@protonmail.com", "@aster.cx").map(LiquidGridGeometry::emailGroup).toSet() shouldBe setOf(2)
+            }
+        }
+
         Given("a narrow remaining width") {
             Then("the column count drops rather than overflowing") {
                 LiquidGridGeometry.columnCount(availableWidth = 80, minCell = 46) shouldBe 1

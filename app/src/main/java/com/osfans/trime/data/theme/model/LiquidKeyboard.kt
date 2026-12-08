@@ -64,5 +64,7 @@ data class LiquidKeyboard(
 
     fun getTagList() = tags
 
+    fun getKeyboardId(index: Int): String = keyboards[index].id
+
     fun getDataByIndex(index: Int): List<KeyItem> = if (keyboards[index].type == DataType.TABS) tabKeys else keyboards[index].keys
 }

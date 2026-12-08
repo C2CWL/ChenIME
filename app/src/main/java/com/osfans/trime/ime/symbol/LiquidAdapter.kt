@@ -5,6 +5,8 @@
 
 package com.osfans.trime.ime.symbol
 
+import android.graphics.Paint
+import android.util.TypedValue
 import android.view.ViewGroup
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.DiffUtil
@@ -16,6 +18,7 @@ import com.osfans.trime.data.theme.model.LiquidKeyboard
 import com.osfans.trime.data.theme.model.LiquidKeyboard.KeyBar
 import splitties.dimensions.dp
 import splitties.views.gravityCenter
+import kotlin.math.ceil
 
 class LiquidAdapter(
     private val scope: ThemeScope,
@@ -27,6 +30,8 @@ class LiquidAdapter(
     },
 ) {
     private var recycler: RecyclerView? = null
+    private val emailLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    internal var useEmailLayout: Boolean = false
 
     private val fillsEvenGrid: Boolean
         get() {
@@ -58,6 +63,7 @@ class LiquidAdapter(
         val ui: LiquidItemUi,
     ) : RecyclerView.ViewHolder(ui.root) {
         var colorRevision = -1L
+        var emailLayout = false
     }
 
     override fun onCreateViewHolder(
@@ -81,7 +87,45 @@ class LiquidAdapter(
     ) {
         val item = getItem(position)
         val parent = recycler
-        if (parent != null && fillsEvenGrid) {
+        if (parent != null && useEmailLayout) {
+            val context = parent.context
+            val spacing = context.dp(scope.theme.liquidKeyboard.marginX.toInt())
+            val available = (parent.width - parent.paddingLeft - parent.paddingRight).coerceAtLeast(1)
+            val availableHeight = (parent.height - parent.paddingTop - parent.paddingBottom).coerceAtLeast(1)
+            val bar = scope.theme.liquidKeyboard.fixedKeyBar
+            val rowsOnScreen = when (bar.position) {
+                KeyBar.Position.LEFT, KeyBar.Position.RIGHT -> bar.keys.size.coerceAtLeast(4)
+                else -> 4
+            }
+            val resources = context.resources
+            val labelSize = LiquidLabelSizing.emailTextSizeSp(scope.theme.style.keyTextSize, item.text)
+            emailLabelPaint.typeface = scope.theme.fonts.key
+            emailLabelPaint.textSize = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP,
+                labelSize.toFloat(),
+                resources.displayMetrics,
+            )
+            val width = LiquidGridGeometry.emailKeyWidth(
+                available,
+                spacing,
+                context.dp(44),
+                ceil(emailLabelPaint.measureText(item.text)).toInt() +
+                    context.dp(LiquidLabelSizing.horizontalPaddingDp(item.text) * 2 + 6),
+            )
+            val height = LiquidGridGeometry.cellSize(availableHeight, rowsOnScreen, spacing)
+            val wrapBefore = position > 0 &&
+                LiquidGridGeometry.emailGroup(getItem(position - 1).text) != LiquidGridGeometry.emailGroup(item.text)
+            val params = holder.ui.root.layoutParams as? FlexboxLayoutManager.LayoutParams
+            if (params?.width != width || params.height != height || params.isWrapBefore() != wrapBefore) {
+                holder.ui.root.layoutParams = FlexboxLayoutManager.LayoutParams(width, height).apply {
+                    flexGrow = 1f
+                    setWrapBefore(wrapBefore)
+                }
+            }
+            if (holder.ui.mainText.layoutParams.width != ViewGroup.LayoutParams.MATCH_PARENT) {
+                holder.ui.mainText.updateLayoutParams { this.width = ViewGroup.LayoutParams.MATCH_PARENT }
+            }
+        } else if (parent != null && fillsEvenGrid) {
             val bar = scope.theme.liquidKeyboard.fixedKeyBar
             val spacing = parent.context.dp(scope.theme.liquidKeyboard.marginX.toInt())
             val available = (parent.width - parent.paddingLeft - parent.paddingRight).coerceAtLeast(1)
@@ -105,13 +149,26 @@ class LiquidAdapter(
             val width = LiquidGridGeometry.cellSize(available, columns, spacing)
             val height = LiquidGridGeometry.cellSize(availableHeight, rows, spacing)
             val params = holder.ui.root.layoutParams
-            if (params?.width != width || params.height != height) {
+            if (params?.width != width || params.height != height ||
+                (params as? FlexboxLayoutManager.LayoutParams)?.isWrapBefore() == true
+            ) {
                 holder.ui.root.layoutParams = FlexboxLayoutManager.LayoutParams(width, height).apply { flexGrow = 1f }
             }
             if (holder.ui.mainText.layoutParams.width != android.view.ViewGroup.LayoutParams.MATCH_PARENT) {
                 holder.ui.mainText.updateLayoutParams { this.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT }
             }
+        } else if (holder.emailLayout) {
+            holder.ui.root.layoutParams = FlexboxLayoutManager.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            holder.ui.mainText.updateLayoutParams {
+                width = holder.ui.ctx.dp(scope.theme.liquidKeyboard.singleWidth)
+            }
         }
+        val emailSize = if (useEmailLayout) LiquidLabelSizing.emailTextSizeSp(scope.theme.style.keyTextSize, item.text) else null
+        holder.ui.setEmailLabelSize(emailSize)
+        holder.emailLayout = useEmailLayout
         if (holder.colorRevision != scope.colorRevision) {
             holder.ui.refreshColors()
             holder.colorRevision = scope.colorRevision

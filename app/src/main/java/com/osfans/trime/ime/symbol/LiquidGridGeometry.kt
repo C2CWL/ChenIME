@@ -23,6 +23,18 @@ internal object LiquidGridGeometry {
         return minOf(preferred.coerceAtLeast(1), maxFit)
     }
 
+    fun emailKeyWidth(available: Int, spacing: Int, minimum: Int, preferred: Int): Int = maxOf(minimum, preferred).coerceIn(1, (available - spacing * 2).coerceAtLeast(1))
+
+    fun emailGroup(label: String): Int = when {
+        label.length == 1 -> 0
+
+        // Address punctuation.
+        label.startsWith('.') -> 1
+
+        // Domain suffixes.
+        else -> 2 // Complete provider domains and any custom fragments.
+    }
+
     fun cellSize(
         available: Int,
         count: Int,

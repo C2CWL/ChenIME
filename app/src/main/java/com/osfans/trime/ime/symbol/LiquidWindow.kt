@@ -114,11 +114,11 @@ class LiquidWindow(di: DI) :
             setHasFixedSize(true)
             itemAnimator = null
             this.adapter = this@LiquidWindow.adapter
-            if (fillsEvenGrid) {
-                addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
-                    if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
-                        post { this@LiquidWindow.adapter.notifyItemRangeChanged(0, this@LiquidWindow.adapter.itemCount, Unit) }
-                    }
+            addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+                if ((fillsEvenGrid || this@LiquidWindow.adapter.useEmailLayout) &&
+                    (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop)
+                ) {
+                    post { this@LiquidWindow.adapter.notifyItemRangeChanged(0, this@LiquidWindow.adapter.itemCount, Unit) }
                 }
             }
         }
@@ -144,6 +144,7 @@ class LiquidWindow(di: DI) :
         historyJob?.cancel()
         val tag = scope.theme.liquidKeyboard.getTagList().getOrNull(i) ?: return
         currentDataType = tag.type
+        adapter.useEmailLayout = scope.theme.liquidKeyboard.getKeyboardId(i) == "email"
         liquidLayout.tabsUi.activateTab(i)
         when (tag.type) {
             LiquidKeyboard.DataType.HISTORY -> {
@@ -166,12 +167,24 @@ class LiquidWindow(di: DI) :
     }
 
     private var submittedData: List<LiquidKeyboard.KeyItem>? = null
+    private var submittedEmailLayout = false
 
     private fun submitData(data: List<LiquidKeyboard.KeyItem>) {
         // Compare with the latest request, including a diff still running off Main.
-        if (submittedData == data) return
+        val emailLayout = adapter.useEmailLayout
+        val layoutChanged = submittedEmailLayout != emailLayout
+        if (submittedData == data && !layoutChanged) return
         submittedData = data
-        adapter.submitList(data)
+        submittedEmailLayout = emailLayout
+        if (layoutChanged) {
+            adapter.submitList(data) {
+                // An unchanged key can move across tabs without being rebound by DiffUtil.
+                adapter.notifyItemRangeChanged(0, adapter.itemCount, Unit)
+                if (emailLayout) mainLayoutManager.scrollToPosition(0)
+            }
+        } else {
+            adapter.submitList(data)
+        }
     }
 
     private fun triggerSymbolInput(symbol: String) {

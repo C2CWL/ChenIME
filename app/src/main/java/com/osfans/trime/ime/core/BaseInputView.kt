@@ -149,15 +149,17 @@ abstract class BaseInputView(
                 LinearLayout.LayoutParams(-2, -2).apply { setMargins(dp(3), 0, dp(3), 0) },
             )
         }
-        button(R.string.add_as_custom_phrase) {
-            service.lifecycleScope.launch {
-                val code = rime.runOnReady { getRawInput() }
-                AppUtils.launchCustomPhraseEdit(service, text, code)
-            }
-        }
-        button(R.string.forget_this_word) { rime.runIfReady { deleteCandidate(idx, global) } }
         if (personalRows.isNotEmpty()) {
+            button(R.string.edit_custom_phrase) { editCandidateCustomPhrase(personalRows) }
             button(R.string.forget_custom_phrase) { confirmForgetCustomPhrase(text, personalRows) }
+        } else {
+            button(R.string.add_as_custom_phrase) {
+                service.lifecycleScope.launch {
+                    val code = rime.runOnReady { getRawInput() }
+                    AppUtils.launchCustomPhraseEdit(service, text, code)
+                }
+            }
+            button(R.string.forget_this_word) { rime.runIfReady { deleteCandidate(idx, global) } }
         }
         val frame = Rect().also(view::getWindowVisibleDisplayFrame)
         val edge = dp(8)
@@ -189,6 +191,25 @@ abstract class BaseInputView(
         val yOffset = if (above) -view.height - popup.height - edge else edge
         candidateActionMenu = popup
         popup.showAsDropDown(view, left - anchor[0], yOffset, Gravity.NO_GRAVITY)
+    }
+
+    private fun editCandidateCustomPhrase(rows: List<CustomPhraseDocument.Row>) {
+        fun edit(row: CustomPhraseDocument.Row) {
+            AppUtils.launchCustomPhraseEdit(service, row = row, fromCandidate = true)
+        }
+        rows.singleOrNull()?.let {
+            edit(it)
+            return
+        }
+        val choices = rows.map {
+            context.getString(R.string.edit_custom_phrase_choice, it.entry.code.trim(' '), it.entry.weight, it.line + 1)
+        }.toTypedArray()
+        val dialog = AlertDialog.Builder(themedContext)
+            .setTitle(R.string.edit_custom_phrase)
+            .setItems(choices) { _, index -> edit(rows[index]) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        service.showDialog(dialog)
     }
 
     private fun confirmForgetCustomPhrase(text: String, rows: List<CustomPhraseDocument.Row>) {

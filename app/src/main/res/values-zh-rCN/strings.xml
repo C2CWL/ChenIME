@@ -185,6 +185,8 @@
     <string name="no_effect_to_select">当前没有按键音效可选择。</string>
     <string name="setup_channel">设置向导</string>
     <string name="forget_this_word">忘记该词</string>
+    <string name="edit_custom_phrase">修改自定义词汇</string>
+    <string name="edit_custom_phrase_choice">编码 %1$s · 候选位置 %2$d · 第 %3$d 行</string>
     <string name="forget_custom_phrase">忘记自定义词汇</string>
     <string name="forget_custom_phrase_confirm">忘记编码 %2$s 下的「%1$s」？只会删除你添加的这条自定义词汇。</string>
     <string name="synchronization">同步</string>

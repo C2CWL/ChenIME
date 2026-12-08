@@ -40,6 +40,15 @@ class CustomPhraseDocument(private var source: String) {
         return entries().filter { it.line !in managedRows && it.entry.text == text && it.entry.code.trim(' ') == code.trim(' ') }
     }
 
+    /** Replace the exact personal row selected from a candidate, without touching other readings. */
+    fun editPersonalRow(row: Row, entry: Entry) {
+        val matches = personalRows(row.entry.text, row.entry.code)
+        check(row in matches) { "Phrase changed; reopen the candidate menu" }
+        val sameIdentity = entry.text == row.entry.text && entry.code.trim(' ') == row.entry.code.trim(' ')
+        require(sameIdentity || personalRows(entry.text, entry.code).isEmpty()) { "Custom phrase already exists" }
+        replace(row.line, entry)
+    }
+
     fun forgetPersonalRows(rows: List<Row>) {
         require(rows.isNotEmpty())
         val entry = rows.first().entry

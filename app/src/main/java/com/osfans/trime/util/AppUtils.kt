@@ -76,6 +76,7 @@ object AppUtils {
         code: String = "",
         weight: Int? = null,
         row: CustomPhraseDocument.Row? = null,
+        fromCandidate: Boolean = false,
     ) {
         context.startActivity<CustomPhraseEditActivity> {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -83,6 +84,7 @@ object AppUtils {
             putExtra(CustomPhraseEditActivity.CODE, row?.entry?.code ?: code)
             (row?.entry?.weight ?: weight)?.let { putExtra(CustomPhraseEditActivity.WEIGHT, it) }
             row?.let { putExtra(CustomPhraseEditActivity.ROW, it.line) }
+            putExtra(CustomPhraseEditActivity.FROM_CANDIDATE, fromCandidate)
         }
     }
 

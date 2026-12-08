@@ -1,6 +1,6 @@
 {
-  "version": "5e7ab21a098d-20261205171656",
-  "zipSha256": "1800d6eb8cf3245ce4803f28b058cc22921ce198d7cd189cd023212c6d0115dd",
+  "version": "d4162eafb7b3-20261208214145",
+  "zipSha256": "fdf3390d462d6a4d0d99784d6669feccb1297d43057e06aeced27911ccc05fb4",
   "fileCount": 95,
   "files": [
     {
@@ -25,7 +25,7 @@
     },
     {
       "path": "cn_dicts/ext.dict.yaml",
-      "sha256": "44b78e4feb8a3b302298844061626aa4e2194901b8ed4ee6acec84261b6aa90d"
+      "sha256": "be99d72f2155e45ef57aeb7936a58d44f90e7d4000925e949934f9d7b334ab5e"
     },
     {
       "path": "cn_dicts/others.dict.yaml",
@@ -33,7 +33,7 @@
     },
     {
       "path": "cn_dicts/tencent.dict.yaml",
-      "sha256": "55b1b1f32980d24a595e8a94a288f7896c84950622a34f2081d1147045ddceb7"
+      "sha256": "0a4b73083873bc1b6aaea47656dc70a05368d099ea9645a941edf49f58288ec6"
     },
     {
       "path": "lua/autocap_filter.lua",
@@ -129,7 +129,7 @@
     },
     {
       "path": "lua/date_translator.lua",
-      "sha256": "e618d7ff9ef4cb1262b44e31904dcd3bc712884e4f6e5daac5d38114e6351884"
+      "sha256": "90f31e3b73ee05d80c4fbe8f9cac7428acc2dfe256772f00f200b4b2b691584d"
     },
     {
       "path": "lua/debuger.lua",
@@ -361,7 +361,7 @@
     },
     {
       "path": "rime_frost.schema.yaml",
-      "sha256": "525bf19c7d80449ecfb65b9dcd408643412158be839363f3a34a2f60ca53b521"
+      "sha256": "40e382868932117f251816759834ea98cd67b5052687ddebc6f41466c2ddfce3"
     },
     {
       "path": "rime_frost/LICENSE",

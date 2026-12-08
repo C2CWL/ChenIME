@@ -36,6 +36,24 @@ class CustomPhraseDocumentTest :
             document.replace(null, CustomPhraseDocument.Entry("新增", "xz"))
             document.toString() shouldBe original + "新增\txz\t1\n"
         }
+        "forget removes only personal rows for the selected code and leaves enhancement rows intact" {
+            val enhancement = "# >>> chen dictionary enhancement\r\n你好\tnh\t3\r\n增强词\tzcq\t3\r\n# <<< chen dictionary enhancement\r\n"
+            val document = CustomPhraseDocument("# keep\r\n你好\tnh\t1\r\n你好\tni hao\t2\r\n你好\tnh\t4\r\n" + enhancement)
+            document.personalRows("增强词", "zcq") shouldBe emptyList()
+            document.personalRows("你好", "wrong code") shouldBe emptyList()
+            val selected = document.personalRows("你好", "nh ")
+            selected.map { it.entry.weight } shouldBe listOf(1, 4)
+            document.forgetPersonalRows(selected)
+            document.toString() shouldBe "# keep\r\n你好\tni hao\t2\r\n" + enhancement
+        }
+        "forget refuses stale confirmation without changing the document" {
+            val document = CustomPhraseDocument("你好\tnh\t1\n您好\tnh\t2\n")
+            val selected = document.personalRows("你好", "nh")
+            document.replace(0, CustomPhraseDocument.Entry("替换词", "nh", 1))
+            val afterEdit = document.toString()
+            shouldThrowAny { document.forgetPersonalRows(selected) }
+            document.toString() shouldBe afterEdit
+        }
         "tabs are separators and newline escapes remain literal" {
             for (text in listOf("a\tb", "a\nb", "a\rb", "#comment")) {
                 shouldThrowAny { CustomPhraseDocument.Entry(text, "ab").serialize() }

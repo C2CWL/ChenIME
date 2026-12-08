@@ -186,6 +186,8 @@
     <string name="no_effect_to_select">Currently there is no key sound effect to select.</string>
     <string name="setup_channel">Setup Wizard</string>
     <string name="forget_this_word">Forget this word</string>
+    <string name="forget_custom_phrase">Forget custom phrase</string>
+    <string name="forget_custom_phrase_confirm">Forget “%1$s” for the input code %2$s? This only removes your custom entry.</string>
     <string name="synchronization">Synchronization</string>
     <string name="periodic_background_sync_interval">Interval of background syncing (in minutes)</string>
     <string name="candidates_window">Candidates Window</string>

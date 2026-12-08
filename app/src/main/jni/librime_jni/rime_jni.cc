@@ -256,6 +256,10 @@ class Rime {
     rime->finalize();
   }
 
+  std::string customPhraseCandidate(int index, bool global) {
+    return rime_get_custom_phrase_candidate(session(), index, global);
+  }
+
   std::vector<int> candidateEnds(int start, int limit) {
     return rime_get_candidate_ends(session(), start, limit);
   }
@@ -487,6 +491,18 @@ Java_com_osfans_trime_core_Rime_changeRimeCandidatePage(JNIEnv* env,
                                                         jclass clazz,
                                                         jboolean backward) {
   return Rime::Instance().changePage(backward);
+}
+
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_com_osfans_trime_core_Rime_getRimeCustomPhraseCandidate(
+    JNIEnv* env, jclass /* thiz */, jint index, jboolean global) {
+  auto candidate = Rime::Instance().customPhraseCandidate(index, global);
+  auto result = env->NewByteArray(candidate.size());
+  if (result && !candidate.empty()) {
+    env->SetByteArrayRegion(result, 0, candidate.size(),
+                            reinterpret_cast<const jbyte*>(candidate.data()));
+  }
+  return result;
 }
 
 extern "C" JNIEXPORT jintArray JNICALL

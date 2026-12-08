@@ -466,7 +466,7 @@ preset_keyboards:
     - click: ','
       label: ，
       long_click: comma
-      popup: [comma, semicolon, colon, Literal_left_book, Literal_right_book, Literal_left_parenthesis, Literal_right_parenthesis, Literal_left_double_quote, Literal_right_double_quote, Literal_left_single_quote, Literal_right_single_quote]
+      popup: [comma, semicolon, colon, Literal_left_book, Literal_right_book, Literal_left_parenthesis, Literal_right_parenthesis, Literal_left_double_quote, Literal_right_double_quote, Literal_left_single_quote, Literal_right_single_quote, Literal_ideographic_comma]
       width: 13
     - click: Ifly_space
       long_click: Mode_switch

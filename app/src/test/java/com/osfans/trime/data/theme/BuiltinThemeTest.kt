@@ -378,6 +378,7 @@ class BuiltinThemeTest :
                         "comma", "semicolon", "colon", "Literal_left_book", "Literal_right_book",
                         "Literal_left_parenthesis", "Literal_right_parenthesis", "Literal_left_double_quote",
                         "Literal_right_double_quote", "Literal_left_single_quote", "Literal_right_single_quote",
+                        "Literal_ideographic_comma",
                     )
                     val period = keys.single { it.click == KeyActionToken.Plain(".") }
                     period.longClick shouldBe KeyActionToken.Plain("period")
@@ -399,6 +400,7 @@ class BuiltinThemeTest :
                         "Literal_period" to ".",
                         "Literal_ellipsis" to "…",
                         "Literal_middle_dot" to "·",
+                        "Literal_ideographic_comma" to "、",
                         "Literal_percent" to "%",
                         "Literal_plus" to "+",
                         "Literal_minus" to "-",

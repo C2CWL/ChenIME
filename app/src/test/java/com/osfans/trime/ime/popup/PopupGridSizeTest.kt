@@ -33,6 +33,7 @@ class PopupGridSizeTest :
                 "Literal_right_double_quote",
                 "Literal_left_single_quote",
                 "Literal_right_single_quote",
+                "Literal_ideographic_comma",
             )
             val periodKeys = listOf(
                 "Literal_chinese_period",
@@ -54,7 +55,7 @@ class PopupGridSizeTest :
                 Then("both use three four-column rows with the default keys on the inner columns") {
                     commaRows.map { it.size } shouldBe listOf(4, 4, 4)
                     periodRows.map { it.size } shouldBe listOf(4, 4, 4)
-                    commaRows.first()[1] shouldBe "comma"
+                    commaRows.first() shouldBe listOf("colon", "comma", "semicolon", "Literal_ideographic_comma")
                     periodRows.first() shouldBe listOf("Literal_middle_dot", "Literal_period", "Literal_chinese_period", "Literal_ellipsis")
                 }
                 Then("punctuation and operator pairs are adjacent without losing any key") {
@@ -77,6 +78,7 @@ class PopupGridSizeTest :
                 }
                 Then("customized menus keep the existing generic layout") {
                     bottomPunctuationRows(commaKeys.dropLast(1) + "custom_key") shouldBe null
+                    bottomPunctuationRows(commaKeys.dropLast(1))?.first()?.last() shouldBe null
                     bottomPunctuationRows(periodKeys.dropLast(1))?.first()?.first() shouldBe null
                     bottomPunctuationRows(periodKeys.dropLast(2)) shouldBe null
                 }
@@ -90,6 +92,7 @@ class PopupGridSizeTest :
                 punctuationWidthHint("。") shouldBe "全"
                 punctuationWidthHint(".") shouldBe "半"
                 punctuationWidthHint("·") shouldBe null
+                punctuationWidthHint("、") shouldBe null
             }
         }
 

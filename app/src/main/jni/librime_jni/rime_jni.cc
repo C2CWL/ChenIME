@@ -494,8 +494,10 @@ Java_com_osfans_trime_core_Rime_changeRimeCandidatePage(JNIEnv* env,
 }
 
 extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_osfans_trime_core_Rime_getRimeCustomPhraseCandidate(
-    JNIEnv* env, jclass /* thiz */, jint index, jboolean global) {
+Java_com_osfans_trime_core_Rime_getRimeCustomPhraseCandidate(JNIEnv* env,
+                                                             jclass /* thiz */,
+                                                             jint index,
+                                                             jboolean global) {
   auto candidate = Rime::Instance().customPhraseCandidate(index, global);
   auto result = env->NewByteArray(candidate.size());
   if (result && !candidate.empty()) {

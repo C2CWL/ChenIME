@@ -86,6 +86,23 @@ class LiquidItemUi(
     private var label = ""
     private var fallback = ""
 
+    private var emailLabelSize: Int? = null
+
+    internal fun setEmailLabelSize(size: Int?) {
+        if (emailLabelSize == size) return
+        emailLabelSize = size
+        // Single-line TextView normally measures as horizontally scrollable, which
+        // prevents auto-size from fitting to the actual key width.
+        mainText.setHorizontallyScrolling(size == null)
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            mainText,
+            6,
+            size ?: theme.style.keyTextSize.roundToInt().coerceAtLeast(6),
+            1,
+            TypedValue.COMPLEX_UNIT_SP,
+        )
+    }
+
     fun setLabel(value: String, fallback: String = "", prepared: PrecomputedTextCompat? = null) {
         if (label == value && this.fallback == fallback) return
         label = value

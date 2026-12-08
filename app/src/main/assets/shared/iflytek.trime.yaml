@@ -703,10 +703,17 @@ liquid_keyboard:
     type: SINGLE
     keys:
     - '@'
+    - .
+    - '-'
+    - _
+    - '+'
     - .com
     - .cn
     - .net
     - .org
+    - .edu
+    - .gov
+    - .io
     - '@qq.com'
     - '@gmail.com'
     - '@outlook.com'
@@ -718,9 +725,6 @@ liquid_keyboard:
     - '@tutamail.com'
     - '@astermail.org'
     - '@aster.cx'
-    - '-'
-    - _
-    - .
   special:
     name: 特殊
     type: SINGLE

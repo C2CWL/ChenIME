@@ -56,6 +56,8 @@ interface RimeApi {
 
     suspend fun deleteCandidate(idx: Int, global: Boolean): Boolean
 
+    suspend fun getCustomPhraseCandidate(idx: Int, global: Boolean): CustomPhraseCandidate?
+
     suspend fun changeCandidatePage(backward: Boolean): Boolean
 
     suspend fun moveCursorPos(position: Int)

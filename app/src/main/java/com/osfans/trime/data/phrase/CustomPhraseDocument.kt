@@ -26,6 +26,27 @@ class CustomPhraseDocument(private var source: String) {
         if (runCatching { entry.serialize() }.isFailure) null else Row(index, entry)
     }
 
+    /** The generated enhancement section shares the file but isn't user-editable here. */
+    fun personalRows(text: String, code: String): List<Row> {
+        val managedRows = mutableSetOf<Int>()
+        var managed = false
+        source.lineSequence().forEachIndexed { index, line ->
+            when (line) {
+                ENHANCEMENT_BEGIN -> managed = true
+                ENHANCEMENT_END -> managed = false
+                else -> if (managed) managedRows.add(index)
+            }
+        }
+        return entries().filter { it.line !in managedRows && it.entry.text == text && it.entry.code.trim(' ') == code.trim(' ') }
+    }
+
+    fun forgetPersonalRows(rows: List<Row>) {
+        require(rows.isNotEmpty())
+        val entry = rows.first().entry
+        check(personalRows(entry.text, entry.code) == rows) { "Phrase changed; reopen the candidate menu" }
+        rows.asReversed().forEach { replace(it.line, null) }
+    }
+
     fun replace(line: Int?, entry: Entry?) {
         entry?.let { validateEdit(it) }
         val serialized = entry?.serialize()
@@ -42,4 +63,9 @@ class CustomPhraseDocument(private var source: String) {
     }
 
     override fun toString(): String = source
+
+    companion object {
+        internal const val ENHANCEMENT_BEGIN = "# >>> chen dictionary enhancement"
+        internal const val ENHANCEMENT_END = "# <<< chen dictionary enhancement"
+    }
 }

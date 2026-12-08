@@ -15,6 +15,12 @@ data class CandidateProto(
     val label: String,
 )
 
+data class CustomPhraseCandidate(
+    val displayText: String,
+    val text: String,
+    val code: String,
+)
+
 data class CompositionProto(
     /**
      * Actually we can directly use [String.length] on [preedit], but

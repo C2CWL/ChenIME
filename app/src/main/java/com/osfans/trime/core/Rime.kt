@@ -337,6 +337,11 @@ class Rime :
         getRimeCandidates(startIndex, limit)
     }
 
+    override suspend fun getCustomPhraseCandidate(idx: Int, global: Boolean): CustomPhraseCandidate? = withRimeContext {
+        val fields = getRimeCustomPhraseCandidate(idx, global).decodeToString().split('\t')
+        if (fields.size == 3) CustomPhraseCandidate(fields[0], fields[1], fields[2]) else null
+    }
+
     override suspend fun getCandidateEnds(startIndex: Int, limit: Int): IntArray = withRimeContext {
         getRimeCandidateEnds(startIndex, limit)
     }
@@ -737,6 +742,9 @@ class Rime :
 
         @JvmStatic
         external fun selectRimeSchemas(schemaIds: Array<String>): Boolean
+
+        @JvmStatic
+        external fun getRimeCustomPhraseCandidate(idx: Int, global: Boolean): ByteArray
 
         @JvmStatic
         external fun getRimeCandidateEnds(startIndex: Int, limit: Int): IntArray

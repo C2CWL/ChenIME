@@ -21,21 +21,39 @@ object CustomPhraseStore {
         CustomPhraseDocument(read(context))
     }
 
+    suspend fun findPersonalRows(text: String, code: String): List<CustomPhraseDocument.Row> = withContext(Dispatchers.IO) {
+        val userFile = file
+        if (!userFile.exists()) emptyList() else CustomPhraseDocument(userFile.readText()).personalRows(text, code)
+    }
+
+    suspend fun forget(rime: RimeApi, rows: List<CustomPhraseDocument.Row>) {
+        rime.withUserDataClosed {
+            val document = CustomPhraseDocument(file.readText())
+            document.forgetPersonalRows(rows)
+            write(document)
+        }
+        rime.deploy()
+    }
+
+    private fun write(document: CustomPhraseDocument) {
+        val atomic = AtomicFile(file)
+        val output = atomic.startWrite()
+        try {
+            output.write(document.toString().toByteArray(Charsets.UTF_8))
+            atomic.finishWrite(output)
+        } catch (e: Exception) {
+            atomic.failWrite(output)
+            throw e
+        }
+    }
+
     suspend fun save(context: Context, rime: RimeApi, row: CustomPhraseDocument.Row?, entry: CustomPhraseDocument.Entry?) {
         rime.withUserDataClosed {
             val document = CustomPhraseDocument(read(context))
             // Refuse stale edits instead of replacing another entry after a concurrent change.
             if (row != null) check(document.entries().contains(row)) { "Phrase changed; reopen the editor" }
             document.replace(row?.line, entry)
-            val atomic = AtomicFile(file)
-            val output = atomic.startWrite()
-            try {
-                output.write(document.toString().toByteArray(Charsets.UTF_8))
-                atomic.finishWrite(output)
-            } catch (e: Exception) {
-                atomic.failWrite(output)
-                throw e
-            }
+            write(document)
         }
         rime.deploy()
     }

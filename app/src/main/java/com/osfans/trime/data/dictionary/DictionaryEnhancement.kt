@@ -6,14 +6,14 @@ import androidx.core.util.AtomicFile
 import com.c2cwl.chenime.R
 import com.osfans.trime.core.data.UserDataManager
 import com.osfans.trime.daemon.RimeSession
+import com.osfans.trime.data.phrase.CustomPhraseDocument.Companion.ENHANCEMENT_BEGIN
+import com.osfans.trime.data.phrase.CustomPhraseDocument.Companion.ENHANCEMENT_END
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Narrow, opt-in dictionaries appended to the existing custom phrase table. */
 object DictionaryEnhancement {
     const val IMPORT_FILE = "chen_dict_import.txt"
-    private const val BEGIN = "# >>> chen dictionary enhancement"
-    private const val END = "# <<< chen dictionary enhancement"
     private const val MAX_IMPORT_BYTES = 1024 * 1024
     private const val MAX_ENTRIES = 10000
     private const val CANDIDATE_POSITION = "3"
@@ -66,8 +66,8 @@ object DictionaryEnhancement {
         var skipping = false
         for (line in lines) {
             when {
-                line == BEGIN -> skipping = true
-                line == END -> skipping = false
+                line == ENHANCEMENT_BEGIN -> skipping = true
+                line == ENHANCEMENT_END -> skipping = false
                 !skipping -> out.add(line)
             }
         }
@@ -155,9 +155,9 @@ object DictionaryEnhancement {
                         ""
                     } else {
                         buildString {
-                            append('\n').append(BEGIN).append('\n')
+                            append('\n').append(ENHANCEMENT_BEGIN).append('\n')
                             supplementary.forEach { append(it).append('\n') }
-                            append(END).append('\n')
+                            append(ENHANCEMENT_END).append('\n')
                         }
                     }
                 writeAtomic(file, base + managed)

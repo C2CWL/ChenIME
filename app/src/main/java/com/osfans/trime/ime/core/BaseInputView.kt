@@ -6,6 +6,7 @@
 package com.osfans.trime.ime.core
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.res.Resources
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -15,12 +16,15 @@ import android.view.WindowInsets
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
+import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.c2cwl.chenime.R
 import com.osfans.trime.core.RimeMessage
 import com.osfans.trime.daemon.RimeSession
+import com.osfans.trime.data.phrase.CustomPhraseDocument
+import com.osfans.trime.data.phrase.CustomPhraseStore
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeManager
@@ -28,6 +32,7 @@ import com.osfans.trime.data.theme.ThemePrefs
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.ime.keyboard.InputFeedbackManager
 import com.osfans.trime.util.AppUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import splitties.dimensions.dp
@@ -75,11 +80,34 @@ abstract class BaseInputView(
     val themedContext = context.withTheme(android.R.style.Theme_DeviceDefault_Settings)
 
     private var candidateActionMenu: PopupWindow? = null
+    private var candidateMenuLookup: Job? = null
 
     fun showCandidateActionMenu(idx: Int, text: String, view: View, global: Boolean) {
-        candidateActionMenu?.dismiss()
-        candidateActionMenu = null
+        dismissCandidateActionMenu()
         InputFeedbackManager.keyPressVibrate(view, longPress = true)
+        val composition = rime.peek { compositionCached }
+        candidateMenuLookup = service.lifecycleScope.launch {
+            val personalRows = try {
+                val phrase = rime.runOnReady { getCustomPhraseCandidate(idx, global) }
+                    ?.takeIf { it.displayText == text }
+                if (phrase == null) emptyList() else CustomPhraseStore.findPersonalRows(phrase.text, phrase.code)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                emptyList()
+            }
+            if (!view.isAttachedToWindow || composition != rime.peek { compositionCached }) return@launch
+            openCandidateActionMenu(idx, text, view, global, personalRows)
+        }
+    }
+
+    private fun openCandidateActionMenu(
+        idx: Int,
+        text: String,
+        view: View,
+        global: Boolean,
+        personalRows: List<CustomPhraseDocument.Row>,
+    ) {
         val row = LinearLayout(themedContext).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(6), dp(6), dp(6), dp(6))
@@ -123,9 +151,36 @@ abstract class BaseInputView(
             }
         }
         button(R.string.forget_this_word) { rime.runIfReady { deleteCandidate(idx, global) } }
+        if (personalRows.isNotEmpty()) {
+            button(R.string.forget_custom_phrase) { confirmForgetCustomPhrase(text, personalRows) }
+        }
         candidateActionMenu = popup
         row.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
+        if (row.measuredWidth > width) {
+            row.orientation = LinearLayout.VERTICAL
+            row.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
+        }
         popup.showAsDropDown(view, 0, -view.height - row.measuredHeight - dp(8))
+    }
+
+    private fun confirmForgetCustomPhrase(text: String, rows: List<CustomPhraseDocument.Row>) {
+        val dialog = AlertDialog.Builder(themedContext)
+            .setTitle(R.string.forget_custom_phrase)
+            .setMessage(context.getString(R.string.forget_custom_phrase_confirm, text, rows.first().entry.code.trim(' ')))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.forget_custom_phrase) { _, _ ->
+                service.lifecycleScope.launch {
+                    try {
+                        rime.runOnReady { CustomPhraseStore.forget(this, rows) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        Toast.makeText(context, R.string.custom_phrase_save_failed, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            .create()
+        service.showDialog(dialog)
     }
 
     private val navBarBackground by ThemeManager.prefs.navbarBackground
@@ -166,6 +221,8 @@ abstract class BaseInputView(
     }
 
     fun dismissCandidateActionMenu() {
+        candidateMenuLookup?.cancel()
+        candidateMenuLookup = null
         candidateActionMenu?.dismiss()
         candidateActionMenu = null
     }

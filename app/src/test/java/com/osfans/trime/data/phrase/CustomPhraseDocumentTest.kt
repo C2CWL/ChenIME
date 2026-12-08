@@ -54,6 +54,27 @@ class CustomPhraseDocumentTest :
             shouldThrowAny { document.forgetPersonalRows(selected) }
             document.toString() shouldBe afterEdit
         }
+        "candidate editing replaces only the chosen row and preserves other readings" {
+            val original = "你好\tnh\t1\r\n你好\tnh\t4\r\n你好\tni hao\t2\r\n"
+            val document = CustomPhraseDocument(original)
+            val selected = document.personalRows("你好", "nh").last()
+            document.editPersonalRow(selected, CustomPhraseDocument.Entry("您好", "nh", 7))
+            document.toString() shouldBe original.replace("你好\tnh\t4", "您好\tnh\t7")
+        }
+        "candidate editing refuses duplicates, stale rows and enhancement rows" {
+            val enhancement = "# >>> chen dictionary enhancement\n增强词\tzc\t1\n# <<< chen dictionary enhancement\n"
+            val original = "你好\tnh\t1\n您好\tnh\t2\n" + enhancement
+            val document = CustomPhraseDocument(original)
+            val selected = document.personalRows("你好", "nh").single()
+            shouldThrowAny { document.editPersonalRow(selected, CustomPhraseDocument.Entry("您好", "nh", 8)) }
+            val managed = document.entries().last()
+            shouldThrowAny { document.editPersonalRow(managed, CustomPhraseDocument.Entry("修改", "zc", 1)) }
+            document.toString() shouldBe original
+            document.replace(0, CustomPhraseDocument.Entry("替换", "nh", 1))
+            val afterEdit = document.toString()
+            shouldThrowAny { document.editPersonalRow(selected, CustomPhraseDocument.Entry("修改", "nh", 1)) }
+            document.toString() shouldBe afterEdit
+        }
         "tabs are separators and newline escapes remain literal" {
             for (text in listOf("a\tb", "a\nb", "a\rb", "#comment")) {
                 shouldThrowAny { CustomPhraseDocument.Entry(text, "ab").serialize() }

@@ -8,7 +8,9 @@ package com.osfans.trime.ime.core
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.res.Resources
+import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -115,7 +117,7 @@ abstract class BaseInputView(
         val popup = PopupWindow(row, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true).apply {
             setBackgroundDrawable(
                 GradientDrawable().apply {
-                    cornerRadius = dp(100f)
+                    cornerRadius = dp(20f)
                     setColor(scope.colors.candidateBackground)
                 },
             )
@@ -130,6 +132,9 @@ abstract class BaseInputView(
                     setText(label)
                     setTextColor(scope.colors.keyTextColor)
                     textSize = 14f
+                    isSingleLine = true
+                    ellipsize = TextUtils.TruncateAt.END
+                    minHeight = dp(48)
                     gravity = Gravity.CENTER
                     setPadding(dp(14), dp(12), dp(14), dp(12))
                     background = GradientDrawable().apply {
@@ -144,23 +149,67 @@ abstract class BaseInputView(
                 LinearLayout.LayoutParams(-2, -2).apply { setMargins(dp(3), 0, dp(3), 0) },
             )
         }
-        button(R.string.add_as_custom_phrase) {
-            service.lifecycleScope.launch {
-                val code = rime.runOnReady { getRawInput() }
-                AppUtils.launchCustomPhraseEdit(service, text, code)
-            }
-        }
-        button(R.string.forget_this_word) { rime.runIfReady { deleteCandidate(idx, global) } }
         if (personalRows.isNotEmpty()) {
+            button(R.string.edit_custom_phrase) { editCandidateCustomPhrase(personalRows) }
             button(R.string.forget_custom_phrase) { confirmForgetCustomPhrase(text, personalRows) }
+        } else {
+            button(R.string.add_as_custom_phrase) {
+                service.lifecycleScope.launch {
+                    val code = rime.runOnReady { getRawInput() }
+                    AppUtils.launchCustomPhraseEdit(service, text, code)
+                }
+            }
+            button(R.string.forget_this_word) { rime.runIfReady { deleteCandidate(idx, global) } }
         }
-        candidateActionMenu = popup
+        val frame = Rect().also(view::getWindowVisibleDisplayFrame)
+        val edge = dp(8)
+        val maxWidth = (minOf(width, frame.width()) - edge * 2).coerceAtLeast(1)
         row.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
-        if (row.measuredWidth > width) {
+        val stack = row.measuredWidth > maxWidth
+        if (stack) {
             row.orientation = LinearLayout.VERTICAL
+            for (index in 0 until row.childCount) {
+                row.getChildAt(index).layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { setMargins(dp(3), if (index == 0) 0 else dp(4), dp(3), 0) }
+            }
             row.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
         }
-        popup.showAsDropDown(view, 0, -view.height - row.measuredHeight - dp(8))
+        // A wrap-content popup is measured again by Android near the anchor, which
+        // can collapse the last action even though the row fit when premeasured.
+        popup.width = row.measuredWidth.coerceAtMost(maxWidth)
+        row.measure(MeasureSpec.makeMeasureSpec(popup.width, MeasureSpec.EXACTLY), MeasureSpec.UNSPECIFIED)
+        popup.height = row.measuredHeight
+
+        val anchor = IntArray(2).also(view::getLocationOnScreen)
+        val left = (anchor[0] + (view.width - popup.width) / 2).coerceIn(
+            frame.left + edge,
+            (frame.right - edge - popup.width).coerceAtLeast(frame.left + edge),
+        )
+        val above = anchor[1] - popup.height - edge >= frame.top
+        val yOffset = if (above) -view.height - popup.height - edge else edge
+        candidateActionMenu = popup
+        popup.showAsDropDown(view, left - anchor[0], yOffset, Gravity.NO_GRAVITY)
+    }
+
+    private fun editCandidateCustomPhrase(rows: List<CustomPhraseDocument.Row>) {
+        fun edit(row: CustomPhraseDocument.Row) {
+            AppUtils.launchCustomPhraseEdit(service, row = row, fromCandidate = true)
+        }
+        rows.singleOrNull()?.let {
+            edit(it)
+            return
+        }
+        val choices = rows.map {
+            context.getString(R.string.edit_custom_phrase_choice, it.entry.code.trim(' '), it.entry.weight, it.line + 1)
+        }.toTypedArray()
+        val dialog = AlertDialog.Builder(themedContext)
+            .setTitle(R.string.edit_custom_phrase)
+            .setItems(choices) { _, index -> edit(rows[index]) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        service.showDialog(dialog)
     }
 
     private fun confirmForgetCustomPhrase(text: String, rows: List<CustomPhraseDocument.Row>) {

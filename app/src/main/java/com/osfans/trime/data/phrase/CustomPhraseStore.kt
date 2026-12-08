@@ -47,12 +47,22 @@ object CustomPhraseStore {
         }
     }
 
-    suspend fun save(context: Context, rime: RimeApi, row: CustomPhraseDocument.Row?, entry: CustomPhraseDocument.Entry?) {
+    suspend fun save(
+        context: Context,
+        rime: RimeApi,
+        row: CustomPhraseDocument.Row?,
+        entry: CustomPhraseDocument.Entry?,
+        fromCandidate: Boolean = false,
+    ) {
         rime.withUserDataClosed {
             val document = CustomPhraseDocument(read(context))
-            // Refuse stale edits instead of replacing another entry after a concurrent change.
-            if (row != null) check(document.entries().contains(row)) { "Phrase changed; reopen the editor" }
-            document.replace(row?.line, entry)
+            if (fromCandidate) {
+                document.editPersonalRow(requireNotNull(row), requireNotNull(entry))
+            } else {
+                // Refuse stale edits instead of replacing another entry after a concurrent change.
+                if (row != null) check(document.entries().contains(row)) { "Phrase changed; reopen the editor" }
+                document.replace(row?.line, entry)
+            }
             write(document)
         }
         rime.deploy()

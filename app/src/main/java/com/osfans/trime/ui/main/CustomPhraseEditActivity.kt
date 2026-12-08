@@ -33,6 +33,7 @@ class CustomPhraseEditActivity : Activity() {
     private lateinit var confirm: Button
     private lateinit var delete: Button
     private var row: CustomPhraseDocument.Row? = null
+    private val fromCandidate by lazy { intent.getBooleanExtra(FROM_CANDIDATE, false) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,7 +81,7 @@ class CustomPhraseEditActivity : Activity() {
             buttons.addView(this)
         }
         delete = button(R.string.custom_phrase_delete) { save(true) }.apply {
-            visibility = if (row != null) View.VISIBLE else View.GONE
+            visibility = if (row != null && !fromCandidate) View.VISIBLE else View.GONE
         }
         button(android.R.string.cancel) { finish() }
         confirm = button(android.R.string.ok) { save(false) }
@@ -96,6 +97,7 @@ class CustomPhraseEditActivity : Activity() {
     }
 
     private fun save(remove: Boolean) {
+        if (fromCandidate && (remove || row == null)) return
         val entry = if (remove) {
             null
         } else {
@@ -110,7 +112,7 @@ class CustomPhraseEditActivity : Activity() {
         delete.isEnabled = false
         scope.launch {
             try {
-                rime.runOnReady { CustomPhraseStore.save(this@CustomPhraseEditActivity, this, row, entry) }
+                rime.runOnReady { CustomPhraseStore.save(this@CustomPhraseEditActivity, this, row, entry, fromCandidate) }
                 finish()
             } catch (e: CancellationException) {
                 throw e
@@ -134,5 +136,6 @@ class CustomPhraseEditActivity : Activity() {
         const val CODE = "code"
         const val WEIGHT = "weight"
         const val ROW = "row"
+        const val FROM_CANDIDATE = "from_candidate"
     }
 }

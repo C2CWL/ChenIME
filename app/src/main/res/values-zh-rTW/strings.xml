@@ -186,6 +186,8 @@
     <string name="no_effect_to_select">當前沒有按鍵音效可選擇。</string>
     <string name="setup_channel">設定精靈</string>
     <string name="forget_this_word">忘記該詞</string>
+    <string name="edit_custom_phrase">修改自訂詞彙</string>
+    <string name="edit_custom_phrase_choice">編碼 %1$s · 候選位置 %2$d · 第 %3$d 行</string>
     <string name="forget_custom_phrase">忘記自訂詞彙</string>
     <string name="forget_custom_phrase_confirm">忘記編碼 %2$s 下的「%1$s」？只會刪除你新增的這筆自訂詞彙。</string>
     <string name="synchronization">同步</string>

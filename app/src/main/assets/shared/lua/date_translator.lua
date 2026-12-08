@@ -1,6 +1,6 @@
 -- 日期时间，可在方案中配置触发关键字。
 
--- 提高权重的原因：因为在方案中设置了大于 1 的 initial_quality，导致 rq sj xq dt ts 产出的候选项在所有词语的最后。
+-- 提高权重的原因：因为在方案中设置了大于 1 的 initial_quality，导致 rq sj xq dt /ts 产出的候选项在所有词语的最后。
 local function yield_cand(seg, text)
     local cand = Candidate('', seg.start, seg._end, text, '')
     cand.quality = 100
@@ -16,7 +16,7 @@ function M.init(env)
     M.time = config:get_string(env.name_space .. '/time') or 'sj'
     M.week = config:get_string(env.name_space .. '/week') or 'xq'
     M.datetime = config:get_string(env.name_space .. '/datetime') or 'dt'
-    M.timestamp = config:get_string(env.name_space .. '/timestamp') or 'ts'
+    M.timestamp = config:get_string(env.name_space .. '/timestamp') or '/ts'
 end
 
 function M.func(input, seg, env)

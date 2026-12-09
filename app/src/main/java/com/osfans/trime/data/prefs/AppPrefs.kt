@@ -434,7 +434,7 @@ class AppPrefs(
         val clipboardSaveSensitive = switch(
             R.string.clipboard_save_sensitive,
             CLIPBOARD_SAVE_SENSITIVE,
-            false,
+            true,
             summary = R.string.clipboard_save_sensitive_summary,
         ) { clipboardListening.getValue() }
         val clipboardLimit = int(

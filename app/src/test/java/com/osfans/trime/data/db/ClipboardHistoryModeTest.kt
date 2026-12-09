@@ -5,7 +5,7 @@ import org.junit.Test
 
 class ClipboardHistoryModeTest {
     @Test
-    fun sensitiveClipsAreExcludedByDefaultAndNeverSuggested() {
+    fun sensitiveClipsAreExcludedWhenDisabledAndNeverSuggested() {
         assertEquals(ClipboardHistoryMode.Skip, clipboardHistoryMode(sensitive = true, saveSensitive = false))
         assertEquals(ClipboardHistoryMode.HistoryOnly, clipboardHistoryMode(sensitive = true, saveSensitive = true))
     }

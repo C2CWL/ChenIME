@@ -18,6 +18,7 @@ import com.osfans.trime.util.FileUtils
 import com.osfans.trime.util.appContext
 import io.github.whiredplanck.storageaccess.StorageAccess
 import io.github.whiredplanck.storageaccess.StorageDocument
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -85,11 +86,17 @@ object UserDataManager {
         file.inputStream().buffered(HASH_BUFFER_SIZE).use {
             hashStream(it)
         }
-    }.getOrNull()
+    }.getOrElse {
+        if (it is CancellationException) throw it
+        null
+    }
 
     private suspend fun remoteHash(file: StorageDocument): String? = runCatching {
         StorageAccess.readFile(file.uri) { hashStream(it.buffered(HASH_BUFFER_SIZE)) }
-    }.getOrNull()
+    }.getOrElse {
+        if (it is CancellationException) throw it
+        null
+    }
 
     // If Android version supports direct boot, we put the hierarchy in device encrypted storage
     // instead of credential encrypted storage so that data can be accessed before user unlock
@@ -144,7 +151,7 @@ object UserDataManager {
      * different folder invalidates the recorded manifest, so the next [sync] mirrors
      * the new tree from scratch.
      */
-    fun persistTreeUri(uri: Uri) {
+    suspend fun persistTreeUri(uri: Uri) = lock.withLock {
         val previous = externalRimeTreeUri.takeIf { it.isNotEmpty() }
             ?.let(Uri::parse)
         if (previous != uri) {
@@ -169,6 +176,7 @@ object UserDataManager {
                 .runCatching { deserializeSyncManifest(bufferedReader().use { it.readText() }) }
                 .getOrElse { SyncManifest("", emptyMap()) }
 
+            if (StorageAccess.stat(externalRimeDir)?.isDir != true) throw IOException("External sync folder is unavailable")
             val remoteMap = buildMap {
                 StorageAccess.walk(externalRimeDir)
                     .collect { put(it.relativePath, it.file) }
@@ -200,27 +208,52 @@ object UserDataManager {
                 }
             }
 
+            val conflicts = SyncDeletionPolicy.conflicts(allPaths.asReversed(), oldManifest.files) { path ->
+                val local = localMap[path]
+                val remote = remoteMap[path]
+                when {
+                    local != null && remote == null -> SyncDeletionPolicy.Survivor(local.isDirectory, local.length()) { localHash(local) }
+                    local == null && remote != null -> SyncDeletionPolicy.Survivor(remote.isDir, remote.length) { remoteHash(remote) }
+                    else -> null
+                }
+            }
             val newMap = mutableMapOf<String, SyncManifest.Entry>()
             val removed = mutableSetOf<String>()
+            val restored = mutableSetOf<String>()
 
             for (path in allPaths) {
                 if (removed.any { path == it || path.startsWith("$it/") }) continue
 
+                val keepSurvivor = path in conflicts || restored.any { path.startsWith("$it/") }
                 try {
-                    syncEntry(path, localMap, remoteMap, oldManifest, newMap, removed)
+                    syncEntry(path, localMap, remoteMap, oldManifest, newMap, removed, keepSurvivor)
+                    val local = localMap[path]
+                    val remote = remoteMap[path]
+                    if (keepSurvivor && ((local == null && remote?.isDir == true) || (remote == null && local?.isDirectory == true))) {
+                        restored += path
+                    }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: IOException) {
                     throw e
                 } catch (e: SecurityException) {
                     throw e
                 } catch (e: Exception) {
+                    if (keepSurvivor) throw e
                     Timber.w(e, "Failed to sync $path")
                     oldManifest.files[path]?.let { newMap[path] = it }
                 }
             }
 
-            manifestFile.bufferedWriter().use {
-                val newManifest = createSyncManifest(newMap)
-                it.write(serializeSyncManifest(newManifest))
+            val manifestBytes = serializeSyncManifest(createSyncManifest(newMap)).encodeToByteArray()
+            val atomic = AtomicFile(manifestFile)
+            val output = atomic.startWrite()
+            try {
+                output.write(manifestBytes)
+                atomic.finishWrite(output)
+            } catch (e: Exception) {
+                atomic.failWrite(output)
+                throw e
             }
         }
 
@@ -235,6 +268,7 @@ object UserDataManager {
         oldManifest: SyncManifest,
         newMap: MutableMap<String, SyncManifest.Entry>,
         removed: MutableSet<String>,
+        keepSurvivor: Boolean,
     ) {
         var local = localMap[path]?.takeIf { it.exists() }
         val remote = remoteMap[path]
@@ -243,13 +277,13 @@ object UserDataManager {
         val remoteIsDir = remote?.isDir == true
 
         // --- Deletion handling ---
-        if (inManifest != null && local == null && remote != null) {
+        if (!keepSurvivor && inManifest != null && local == null && remote != null) {
             Timber.d("Deleting external (local deletion detected): $path")
             StorageAccess.delete(remote.uri)
             if (remoteIsDir) removed += path
             return
         }
-        if (inManifest != null && local != null && remote == null) {
+        if (!keepSurvivor && inManifest != null && local != null && remote == null) {
             Timber.d("Deleting local (external deletion detected): $path")
             FileUtils.delete(local).getOrThrow()
             if (localIsDir) removed += path
@@ -275,7 +309,10 @@ object UserDataManager {
         // --- Directory sync ---
         if (localIsDir || remoteIsDir) {
             // Remote-only directory: mirror it locally.
-            if (remoteIsDir && !localIsDir) resolveLocal(path).mkdirs()
+            if (remoteIsDir && !localIsDir) {
+                val target = resolveLocal(path)
+                if (!target.mkdirs() && !target.isDirectory) throw IOException("Cannot restore sync directory: $path")
+            }
             // Local-only directory: mirror it on the external side.
             if (localIsDir && !remoteIsDir) remoteMkdir(path)
             newMap[path] = SyncManifest.Entry(0L, 0L, 0L, true, null)
@@ -327,7 +364,7 @@ object UserDataManager {
                     true -> {
                         val pasted = paste(local, path)
                         // The local content was not modified by the transfer; reuse its digest.
-                        finalHash = localDigest ?: localHash(local) ?: finalHash
+                        finalHash = localDigest ?: localHash(local)
                         finalLocalMtime = local.lastModified()
                         finalRemoteMtime = pasted.lastModified
                     }
@@ -335,7 +372,7 @@ object UserDataManager {
                     false -> {
                         copy(remote, local)
                         // The copy reproduced the remote bytes; reuse the remote digest.
-                        finalHash = remoteDigest ?: localHash(local) ?: finalHash
+                        finalHash = remoteDigest ?: localHash(local)
                         finalLocalMtime = local.lastModified()
                         finalRemoteMtime = remote.lastModified
                     }
@@ -353,9 +390,7 @@ object UserDataManager {
                 )
             }
 
-            // Single-sided files are necessarily new: a manifest-tracked entry that
-            // went missing on one side was already resolved by the deletion handling
-            // above, so there is nothing left to guard against here.
+            // New files and deletion conflicts both copy the surviving side.
             local != null -> {
                 val pasted = paste(local, path)
                 newMap[path] = SyncManifest.Entry(
@@ -427,6 +462,7 @@ object UserDataManager {
         if (!root.exists()) return emptyMap()
         return root
             .walkTopDown()
+            .onFail { _, error -> throw error }
             .filter { it != root }
             .associateBy { it.toRelativeString(root) }
     }

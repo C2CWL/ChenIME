@@ -1,29 +1,21 @@
 <!--
-SPDX-FileCopyrightText: 2015 - 2024 Rime community
+SPDX-FileCopyrightText: 2015 - 2026 Rime community
 
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
-## 隱私權政策
+## 隐私政策
 
-**同文**爲開源安卓漢語輸入法項目，讀取以下資訊是爲了協助使用者更快速的輸入文字。
-應用本身不會蒐集和上傳任何個人隱私數據至任何外部服務和伺服器，尤其用戶的輸入數據。
+**尘输入法（ChenIME）** 是一款开源 Android 输入法。Rime 输入处理和手写识别在设备上运行。尘输入法不运营收集输入内容、笔迹或用户词库的服务器。
 
-讀取如下資訊和權限：
-
-* 存儲空間：用於保存用戶詞典數據和配置信息。
-* 麥克風：用於系統語音輸入，如不需要可關閉。
-
-2017年7月25日更新
+- **外部同步**：只有在选用外部同步并授权目录后，尘输入法才会双向同步 Rime 数据，包括用户词库（可能含输入法学习的词条）、自定义短语及配置文件。同步文件不会由尘输入法额外加密；若目录由云盘服务提供，该服务可能按其自身政策上传这些文件。若不希望共享这些文件，请选择应用专用存储。外部同步不是加密备份。
+- **资源更新**：检查白霜资源更新时会连接 GitHub 或 jsDelivr，请求更新清单和资源包，不发送输入内容或用户词库。
+- **系统语音与朗读**：若启用语音输入或朗读，所选语音输入法或文字转语音引擎会处理相关音频或文本；其处理方式由所选服务决定。
 
 ## Privacy Policy
 
-**TRIME** is an open source project for Android input method.
-It won't collect or upload any user's privacy to any external service or server especially the user's input history. Handwriting recognition runs entirely on the device with a bundled model; ink and recognized characters are not sent to a server.
+**ChenIME** is an open-source Android input method. Rime input processing and handwriting recognition run on the device. ChenIME does not operate a server that collects typed text, handwriting strokes, or user dictionaries.
 
-Permissions application needs:
-
-* Storage(NEED): Used to keep the dictionary data and configuration file.
-* Microphone(OPTIONAL): Used for voice input. 
-
-Updated on 2017.7.25
+- **External sync:** After you choose external sync and grant access to a folder, ChenIME mirrors Rime data in both directions, including user dictionaries (which may contain learned words), custom phrases, and configuration. ChenIME does not encrypt the synced files. If you select a cloud-backed folder, its provider may upload those files under its own policy. Choose app-specific storage if you do not want to share these files. External sync is not an encrypted backup.
+- **Resource updates:** Checking for White Frost updates contacts GitHub or jsDelivr to request update metadata and resources. The request does not include typed text or user dictionaries.
+- **System voice input and speech:** If you use voice input or enable speech feedback, your chosen voice input method or text-to-speech engine handles the relevant audio or text according to its own policies.

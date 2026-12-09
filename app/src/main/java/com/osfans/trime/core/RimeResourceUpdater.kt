@@ -6,6 +6,7 @@
 package com.osfans.trime.core
 
 import android.content.Context
+import android.util.Base64
 import com.c2cwl.chenime.R
 import com.osfans.trime.core.data.FrostUpdateState
 import com.osfans.trime.core.data.FrostUpdateStateStore
@@ -17,13 +18,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import timber.log.Timber
+import java.io.Closeable
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
-import java.util.zip.ZipEntry
-import java.util.zip.ZipFile
+import java.util.UUID
 
 @Serializable
 data class FrostUpdateManifest(
@@ -43,7 +44,12 @@ data class StagedFrostUpdate(
     val manifest: FrostUpdateManifest,
     val stageDir: File,
     val paths: List<String>,
-)
+    private val workDir: File,
+) : Closeable {
+    override fun close() {
+        workDir.deleteRecursively()
+    }
+}
 
 sealed class FrostUpdateFetchResult {
     data class Staged(
@@ -57,6 +63,7 @@ object RimeResourceUpdater {
     private const val DOWNLOAD_DIR_NAME = "frost-update-download"
     private const val BACKUP_DIR_NAME = "frost-update-backup"
     private const val MANIFEST_NAME = "manifest.json"
+    private const val SIGNATURE_NAME = "manifest.sig"
     private const val ZIP_NAME = "frost-update.zip"
     private const val PREFS_NAME = "frost_update"
     private const val KEY_STATUS = "status"
@@ -79,63 +86,48 @@ object RimeResourceUpdater {
         val baseUrl: String,
     )
 
-    private val allowedPrefixes =
-        listOf(
-            "cn_dicts/",
-            "chen_dicts/",
-            "lua/",
-            "rime_frost/",
-            "opencc/",
-        )
-
-    private val allowedFiles =
-        setOf(
-            "rime_frost.dict.yaml",
-            "rime_frost.schema.yaml",
-            "rime_frost_aux.dict.yaml",
-            "rime_frost_aux.schema.yaml",
-            "symbols_v.yaml",
-            "zh-moqi.gram",
-        )
-
     suspend fun fetch(
         context: Context,
         onProgress: (String) -> Unit = {},
     ): FrostUpdateFetchResult = withContext(Dispatchers.IO) {
-        val workDir = File(context.cacheDir, DOWNLOAD_DIR_NAME)
-        if (workDir.exists() && !workDir.deleteRecursively()) {
-            throw IOException("Cannot clean update cache: ${workDir.absolutePath}")
+        val workDir = newCacheDir(context, DOWNLOAD_DIR_NAME)
+        var keepStaged = false
+        try {
+            val result = fetchFromSources(context, workDir, onProgress)
+            keepStaged = result is FrostUpdateFetchResult.Staged
+            result
+        } finally {
+            if (!keepStaged) workDir.deleteRecursively()
         }
-        if (!workDir.mkdirs()) throw IOException("Cannot create update cache: ${workDir.absolutePath}")
+    }
 
+    private fun fetchFromSources(context: Context, workDir: File, onProgress: (String) -> Unit): FrostUpdateFetchResult {
+        val publicKey = context.resources.openRawResource(R.raw.frost_update_public_key).bufferedReader().useLines { lines ->
+            Base64.decode(lines.filterNot { it.startsWith("-----") }.joinToString(""), Base64.DEFAULT)
+        }
         val currentState = FrostUpdateStateStore.read(context)
         var lastError: Exception? = null
 
         for (source in sources) {
             try {
                 onProgress("正在从 ${source.name} 检查更新")
-                val manifestFile = File(workDir, "manifest-${source.safeName()}.json")
-                download(source.baseUrl + MANIFEST_NAME, manifestFile) {}
-                val manifest =
-                    runCatching {
-                        json.decodeFromString<FrostUpdateManifest>(manifestFile.readText())
-                    }.getOrElse {
-                        throw IOException("更新清单解析失败（${source.name}）", it)
-                    }
-                if (manifest.version.isBlank() || manifest.zipSha256.isBlank()) {
-                    throw IOException("更新清单不完整（${source.name}）")
+                val manifestFile = File(workDir, MANIFEST_NAME)
+                val signatureFile = File(workDir, SIGNATURE_NAME)
+                download(source.baseUrl + MANIFEST_NAME, manifestFile, FrostBundle.MAX_MANIFEST_BYTES)
+                download(source.baseUrl + SIGNATURE_NAME, signatureFile, FrostBundle.MAX_SIGNATURE_BYTES)
+                val manifestBytes = manifestFile.readBytes()
+                if (!FrostBundle.verifySignature(manifestBytes, signatureFile.readBytes(), publicKey)) {
+                    throw IOException("更新清单签名无效（${source.name}）")
                 }
-                if (
-                    currentState != null &&
-                    currentState.version == manifest.version &&
-                    currentState.zipSha256.equals(manifest.zipSha256, ignoreCase = true)
-                ) {
-                    return@withContext FrostUpdateFetchResult.UpToDate
+                val manifest = json.decodeFromString<FrostUpdateManifest>(manifestBytes.decodeToString())
+                val paths = FrostBundle.validateManifest(manifest)
+                if (currentState?.zipSha256 == manifest.zipSha256) {
+                    return FrostUpdateFetchResult.UpToDate
                 }
+                requireNewer(manifest, currentState)
 
                 val zipFile = File(workDir, ZIP_NAME)
-                if (zipFile.exists() && !zipFile.delete()) zipFile.writeText("")
-                download(source.baseUrl + ZIP_NAME, zipFile) { percent ->
+                download(source.baseUrl + ZIP_NAME, zipFile, FrostBundle.MAX_ZIP_BYTES) { percent ->
                     onProgress("正在从 ${source.name} 下载 $percent%")
                 }
 
@@ -145,14 +137,11 @@ object RimeResourceUpdater {
                 }
 
                 val stageDir = File(workDir, "stage-${source.safeName()}")
-                if (stageDir.exists() && !stageDir.deleteRecursively()) {
-                    throw IOException("Cannot clean staged update: ${stageDir.absolutePath}")
-                }
-                val paths = extract(zipFile, stageDir)
+                zipFile.inputStream().use { FrostBundle.extract(it, stageDir, paths) }
                 verifyExtracted(stageDir, manifest)
                 Timber.i("Frost update staged: ${manifest.version} from ${source.name}, ${paths.size} files")
-                return@withContext FrostUpdateFetchResult.Staged(
-                    StagedFrostUpdate(manifest, stageDir, paths),
+                return FrostUpdateFetchResult.Staged(
+                    StagedFrostUpdate(manifest, stageDir, paths.sorted(), workDir),
                 )
             } catch (e: CancellationException) {
                 throw e
@@ -169,56 +158,48 @@ object RimeResourceUpdater {
         context: Context,
         staged: StagedFrostUpdate,
     ) {
+        val currentState = FrostUpdateStateStore.read(context)
+        if (currentState?.zipSha256 == staged.manifest.zipSha256) return
+        requireNewer(staged.manifest, currentState)
         val userDataDir = UserDataManager.userDataDir
         if (!userDataDir.isDirectory && !userDataDir.mkdirs()) {
             throw IOException("Cannot create user data dir: ${userDataDir.absolutePath}")
         }
 
-        val backupRoot = File(context.cacheDir, BACKUP_DIR_NAME)
-        if (backupRoot.exists() && !backupRoot.deleteRecursively()) {
-            throw IOException("Cannot clean update backup: ${backupRoot.absolutePath}")
-        }
-
-        val appliedFiles = mutableListOf<File>()
+        val backupRoot = newCacheDir(context, BACKUP_DIR_NAME)
+        var keepBackup = false
         try {
-            for (relativePath in staged.paths) {
-                val source = staged.stageDir.resolve(relativePath)
-                val target = userDataDir.resolve(relativePath)
-                val backup = backupRoot.resolve(relativePath)
-                if (!source.isFile) throw IOException("更新包缺少文件：$relativePath")
-                if (target.isFile) {
-                    backup.parentFile?.mkdirs()
-                    sourceCopy(target, backup)
-                }
-                target.parentFile?.mkdirs()
-                sourceCopy(source, target)
-                appliedFiles += target
+            FrostUpdateFiles.install(staged.stageDir, userDataDir, backupRoot, staged.paths) {
+                FrostUpdateStateStore.write(
+                    context,
+                    FrostUpdateState(
+                        version = staged.manifest.version,
+                        zipSha256 = staged.manifest.zipSha256,
+                        appliedAt = System.currentTimeMillis(),
+                        paths = staged.paths,
+                    ),
+                )
             }
-
-            FrostUpdateStateStore.write(
-                context,
-                FrostUpdateState(
-                    version = staged.manifest.version,
-                    zipSha256 = staged.manifest.zipSha256,
-                    appliedAt = System.currentTimeMillis(),
-                    paths = staged.paths,
-                ),
-            )
-            recordSuccess(context, staged)
-        } catch (e: Exception) {
-            for (target in appliedFiles) {
-                runCatching {
-                    val relativePath = target.relativeTo(userDataDir).path
-                    val backup = backupRoot.resolve(relativePath)
-                    if (target.exists() && !target.delete()) throw IOException("Cannot remove $relativePath during rollback")
-                    if (backup.isFile) {
-                        target.parentFile?.mkdirs()
-                        sourceCopy(backup, target)
-                    }
-                }
-            }
-            throw IOException("写入白霜更新失败，已尝试回滚", e)
+        } catch (e: FrostRollbackException) {
+            keepBackup = true
+            Timber.e(e, "Frost update backup retained at $backupRoot")
+            throw e
+        } finally {
+            if (!keepBackup) backupRoot.deleteRecursively()
         }
+        recordSuccess(context, staged)
+    }
+
+    private fun requireNewer(manifest: FrostUpdateManifest, installed: FrostUpdateState?) {
+        val issuedAt = checkNotNull(FrostBundle.issuedAt(manifest.version))
+        val installedAt = installed?.version?.let(FrostBundle::issuedAt)
+        if (installedAt != null && issuedAt <= installedAt) {
+            throw IOException("更新源提供的白霜资源早于或等于已安装版本")
+        }
+    }
+
+    private fun newCacheDir(context: Context, prefix: String): File = File(context.cacheDir, "$prefix-${UUID.randomUUID()}").also {
+        if (!it.mkdir()) throw IOException("Cannot create update cache: ${it.absolutePath}")
     }
 
     fun recordChecking(context: Context) {
@@ -297,7 +278,8 @@ object RimeResourceUpdater {
     private fun download(
         url: String,
         destination: File,
-        onProgress: (Int) -> Unit,
+        maxBytes: Long,
+        onProgress: (Int) -> Unit = {},
     ) {
         val connection = URL(url).openConnection() as HttpURLConnection
         connection.instanceFollowRedirects = true
@@ -311,15 +293,10 @@ object RimeResourceUpdater {
             val code = connection.responseCode
             if (code !in 200..299) throw IOException("下载失败（HTTP $code）：$url")
             val contentLength = connection.getHeaderField("Content-Length")?.toLongOrNull() ?: -1L
+            if (contentLength > maxBytes) throw IOException("白霜更新超过大小限制")
             connection.inputStream.use { input ->
                 destination.outputStream().use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    var total = 0L
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read < 0) break
-                        output.write(buffer, 0, read)
-                        total += read
+                    FrostBundle.copyBounded(input, output, maxBytes) { total ->
                         if (contentLength > 0L) {
                             onProgress(((total * 100) / contentLength).toInt().coerceIn(0, 100))
                         }
@@ -344,66 +321,14 @@ object RimeResourceUpdater {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    private fun extract(
-        zipFile: File,
-        stageDir: File,
-    ): List<String> {
-        if (!stageDir.mkdirs() && !stageDir.isDirectory) {
-            throw IOException("Cannot create stage dir: ${stageDir.absolutePath}")
-        }
-        val paths = mutableListOf<String>()
-        ZipFile(zipFile).use { zip ->
-            val entries = zip.entries().toList().filterNot { it.isDirectory }
-            if (entries.isEmpty()) throw IOException("更新包为空")
-            for (entry in entries) {
-                val relativePath = safeRelativePath(entry)
-                val target = stageDir.resolve(relativePath)
-                target.parentFile?.mkdirs()
-                zip.getInputStream(entry).use { input ->
-                    target.outputStream().use { output -> input.copyTo(output) }
-                }
-                paths += relativePath
-            }
-        }
-        return paths.sorted()
-    }
-
     private fun verifyExtracted(
         stageDir: File,
         manifest: FrostUpdateManifest,
     ) {
-        if (manifest.files.isEmpty()) return
-        for (entry in manifest.files) {
-            val path = safeRelativePath(entry.path)
-            val file = stageDir.resolve(path)
-            if (!file.isFile) throw IOException("更新清单中的文件缺失：$path")
-            val actual = sha256(file)
-            if (!actual.equals(entry.sha256, ignoreCase = true)) {
+        for ((path, expectedHash) in manifest.files) {
+            if (sha256(stageDir.resolve(path)) != expectedHash) {
                 throw IOException("更新文件校验失败：$path")
             }
         }
-    }
-
-    private fun safeRelativePath(name: String): String {
-        var path = name.replace('\\', '/')
-        while (path.startsWith("./")) path = path.removePrefix("./")
-        if (path.startsWith("/") || path.contains("..") || path.isBlank()) {
-            throw IOException("更新包包含非法路径：$name")
-        }
-        val allowed =
-            allowedPrefixes.any { path.startsWith(it) } ||
-                path in allowedFiles
-        if (!allowed) throw IOException("更新包包含未授权路径：$name")
-        return path
-    }
-
-    private fun safeRelativePath(entry: ZipEntry): String = safeRelativePath(entry.name)
-
-    /** java.io based copy; java.nio.file.Files requires API 26 but minSdk is 21. */
-    private fun sourceCopy(
-        source: File,
-        target: File,
-    ) {
-        source.inputStream().use { input -> target.outputStream().use { output -> input.copyTo(output) } }
     }
 }

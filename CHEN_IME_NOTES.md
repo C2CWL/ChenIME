@@ -328,6 +328,24 @@ and on demand. It fetches `gaboolic/rime-frost`, stores an upstream snapshot in
 `third_party/rime-frost/`, and commits synchronized files directly to `develop`.
 Files locally adapted by ChenIME are preserved: the snapshot is used as the
 baseline, so only files that still match upstream baseline are replaced.
-The push to `develop` triggers `frost-update-ci.yml` automatically; no manual
-approval step is involved. If branch protection blocks the bot push, allow
-`github-actions[bot]` to push to `develop` or replace GITHUB_TOKEN with a PAT.
+The bot dispatches `frost-update-ci.yml` explicitly after pushing, because pushes
+made with `GITHUB_TOKEN` do not trigger other push workflows. The publication
+workflow also runs on relevant changes pushed to `develop` by maintainers.
+
+### Signed White Frost resource updates
+
+The in-app download only includes dictionaries, OpenCC data, symbols and the
+language model. Lua and schema changes are delivered through APK releases. The
+workflow signs the exact `manifest.json` bytes with ECDSA P-256 / SHA-256, checks
+the detached `manifest.sig` against the APK's pinned public key, and publishes
+both with the ZIP. The updater rejects unsigned bundles, undeclared files and
+older signed bundles than the currently recorded installation. Old APKs that
+predate this change do not enforce signatures. Existing copies of Lua and
+schemas in the user Rime directory are not deleted: user overrides still take
+precedence over APK assets.
+
+Set the `FROST_UPDATE_SIGNING_KEY` Actions secret to the dedicated PEM private
+key that matches `app/src/main/res/raw/frost_update_public_key.pem`. This key is
+separate from APK signing. Keep it out of the repository and logs. Publication
+fails without the secret or when the key does not match. Rotate the pinned
+public key through an APK release before retiring an old signing key.

@@ -47,6 +47,14 @@ jobs:
           lua -v
           for test in app/src/test/lua/*_test.lua; do lua "$test"; done
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check White Frost resource bundle
+        run: python3 tools/build_frost_update.py --verify --out "$RUNNER_TEMP/frost-update"
+
       - name: Setup Java
         uses: actions/setup-java@v6
         with:

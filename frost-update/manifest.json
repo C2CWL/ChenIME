@@ -1,7 +1,7 @@
 {
-  "version": "d4162eafb7b3-20261208214145",
-  "zipSha256": "fdf3390d462d6a4d0d99784d6669feccb1297d43057e06aeced27911ccc05fb4",
-  "fileCount": 95,
+  "version": "f7053e4c2bec-20261209135130",
+  "zipSha256": "d7a668592e54e7a05f913e741504071f59d5ee599a3733975a27569a98dc7c7a",
+  "fileCount": 53,
   "files": [
     {
       "path": "cn_dicts/41448.dict.yaml",
@@ -34,162 +34,6 @@
     {
       "path": "cn_dicts/tencent.dict.yaml",
       "sha256": "0a4b73083873bc1b6aaea47656dc70a05368d099ea9645a941edf49f58288ec6"
-    },
-    {
-      "path": "lua/autocap_filter.lua",
-      "sha256": "8b1cb8d836d0e544cc63278f31ab0c6e32a877083972535aa88049b4a6b37663"
-    },
-    {
-      "path": "lua/aux_code/log.lua",
-      "sha256": "ab9e9750d9e93b03147ec5951db5aced81fea621688a719c4b279bb082b7695d"
-    },
-    {
-      "path": "lua/aux_code/moqi_aux_code.txt",
-      "sha256": "2c8976793b99b2a033b7c0c2bd40ee03cd517fc7962ada8c0ceebf90f3fa8db4"
-    },
-    {
-      "path": "lua/aux_lookup_filter.lua",
-      "sha256": "99478fa3c93be8c438f0eed49a6cef0d7bffcb108219f44587c96fffca517ce0"
-    },
-    {
-      "path": "lua/calc_translator.lua",
-      "sha256": "e772a2b152d4d031b0c92967f1689596c176dc14b3edb6193a7152afa11eeb09"
-    },
-    {
-      "path": "lua/calculator.lua",
-      "sha256": "a559c2731fc2daa89f9bf66e2f732f145198a23f5737a1398dae419d62d36ce1"
-    },
-    {
-      "path": "lua/chen_conservative_correction.lua",
-      "sha256": "28b98aa840b78081e41d7c01a08ed85c9693baa578935930efba95b4de9d693a"
-    },
-    {
-      "path": "lua/chen_custom_phrase_pos.lua",
-      "sha256": "9c06ca473d5d4a989109322248ae306f4a28d4e0f201f1a4c5fdf6c2ca565d6d"
-    },
-    {
-      "path": "lua/chen_eng_case.lua",
-      "sha256": "2d22f2f7007158dc823b56d9b46f4b1d6d1078e2e0a85a726ed6d0ca64a93f84"
-    },
-    {
-      "path": "lua/chen_eng_processor.lua",
-      "sha256": "03d718cfa452f8ee1da81c82c393d3a27eabb54362c1fdf31b0b30241135bac0"
-    },
-    {
-      "path": "lua/chen_eng_translator.lua",
-      "sha256": "467b00887cbe3856a1fdfb24396f9457dc3541c2855dfe94892669222483d2c1"
-    },
-    {
-      "path": "lua/chen_timing.lua",
-      "sha256": "ad7072d3dc33d6b58821d3ed53d5d0f38de18f5fe598377af5e67dd9c18614dc"
-    },
-    {
-      "path": "lua/cn_en_spacer.lua",
-      "sha256": "e86db835af06561b8d3bc90b15b88f81d1d187f49ae99d353af401eb09bd2f2e"
-    },
-    {
-      "path": "lua/cold_word_drop/debug_checker.lua",
-      "sha256": "e485a62613a37c21e34db3eb68d679862813fa71172cacf9bd53cf0015719c80"
-    },
-    {
-      "path": "lua/cold_word_drop/debugtool.lua",
-      "sha256": "7bdef824a72236a2512bd770e64f3545d33758925af4fa92493d51ff01a83890"
-    },
-    {
-      "path": "lua/cold_word_drop/drop_words.lua",
-      "sha256": "c16144a30a0942b6394b443ff1c4f890b931fe76c13e4dd3b9e52057d6a512a2"
-    },
-    {
-      "path": "lua/cold_word_drop/filter.lua",
-      "sha256": "d5469caf8a38493ce4079fd6e745a7521ab35bb4040f12aa94472f783de8b23a"
-    },
-    {
-      "path": "lua/cold_word_drop/hide_words.lua",
-      "sha256": "ed5f33580994938de1570e99bacb98a0218b2bde46f310185b709eaa94103d6a"
-    },
-    {
-      "path": "lua/cold_word_drop/metatable.lua",
-      "sha256": "ef67b7e498a391f836b13ff411cc35ddba43c012cee3ad5f941ff35994f7d5d6"
-    },
-    {
-      "path": "lua/cold_word_drop/processor.lua",
-      "sha256": "5f0243e0398cf413a82baeaeec80b7f36d75b755382aeb8611ce21affa61c106"
-    },
-    {
-      "path": "lua/cold_word_drop/string.lua",
-      "sha256": "a5a14665aaa0ba5c81b12da2e1bdf1e5bf0ce12fe754754ccf77f6e90ae35973"
-    },
-    {
-      "path": "lua/cold_word_drop/turndown_freq_words.lua",
-      "sha256": "60efe33feae59d52560f6b761b2bc4c5005e6b9245f8caa380a0e459bf837ea6"
-    },
-    {
-      "path": "lua/corrector.lua",
-      "sha256": "1d8fd9deda9e35e7fe6657f5883a3c02f95c93787ff9a92c25d9dc27017ae939"
-    },
-    {
-      "path": "lua/date_translator.lua",
-      "sha256": "90f31e3b73ee05d80c4fbe8f9cac7428acc2dfe256772f00f200b4b2b691584d"
-    },
-    {
-      "path": "lua/debuger.lua",
-      "sha256": "833af467f40a6c84332788ae0e8ab18b761da5d81972b6f35492f5ec6ce15a65"
-    },
-    {
-      "path": "lua/en_spacer.lua",
-      "sha256": "29fdc5fc80de2c22b3e245c1dcf68ea3698598e000b9e702e3dacdb233c1d084"
-    },
-    {
-      "path": "lua/force_gc.lua",
-      "sha256": "8f1718d6a0117f44f68740c4232cfb4d081c846383194f4541e21f89955697a4"
-    },
-    {
-      "path": "lua/is_in_user_dict.lua",
-      "sha256": "48ec0d1cb5ec11c06ea821ae42c13ebc610832c5bf3d1281e9a95179b0fcb824"
-    },
-    {
-      "path": "lua/long_word_filter.lua",
-      "sha256": "f024cec6fe1a0e3396eac7450dc41f8e6df13c6735ba64615778e3416dcfcd81"
-    },
-    {
-      "path": "lua/lunar.lua",
-      "sha256": "c3240878a2d44b52dc19b53c012f5d5fbadcc86e23d8ec16e15a8cf980c25a77"
-    },
-    {
-      "path": "lua/moqi_stroke.lua",
-      "sha256": "f2c9bb34d6b7247cb2ba86af8f3e877898671b1427133958603cc3860ccb1665"
-    },
-    {
-      "path": "lua/number_translator.lua",
-      "sha256": "3baa0bc8cad962e31f1d453c69b096fdeca62027c71f7c1b7585a5e5a2698aca"
-    },
-    {
-      "path": "lua/pin_cand_filter.lua",
-      "sha256": "5f0d29c466361d2f7e47a2e9ca49866247b3e3402a24346e21e8505df8c7d61b"
-    },
-    {
-      "path": "lua/reduce_english_filter.lua",
-      "sha256": "6f5d419715734760733cf4d183f8dca9ac2908df9630b4a4d7306922b6c27882"
-    },
-    {
-      "path": "lua/search.lua",
-      "sha256": "ba4c95c0c1f76aed4efe4653f8bae4fda0be9312a44433d80d2197136c653744"
-    },
-    {
-      "path": "lua/select_character.lua",
-      "sha256": "2266f82f58a044337e0777aa3e62c9e4f09f216e6c842e64c12b0b7435de4110"
-    },
-    {
-      "path": "lua/t9_preedit.lua",
-      "sha256": "5cc4b77f35f2aee89edb3c28ccd8249225f7938f88066b7f2e5f1b1db3f70849"
-    },
-    {
-      "path": "lua/unicode.lua",
-      "sha256": "d5ab0cfe8a168054ccb4c83d72b4b111a70fe5f93d58f69f9079b9ab010ee0d7"
-    },
-    {
-      "path": "lua/v_filter.lua",
-      "sha256": "6eaa3500db026aaa7f170467f38639ad4722d2a2a38eca8ffa59dc4af625f0a0"
     },
     {
       "path": "opencc/HKVariants.ocd2",
@@ -360,20 +204,8 @@
       "sha256": "b46d89df1a351f662683b3a62a8c8e0447f41e82dd8db74ad16f60c7fecab74d"
     },
     {
-      "path": "rime_frost.schema.yaml",
-      "sha256": "40e382868932117f251816759834ea98cd67b5052687ddebc6f41466c2ddfce3"
-    },
-    {
-      "path": "rime_frost/LICENSE",
-      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
-    },
-    {
       "path": "rime_frost_aux.dict.yaml",
       "sha256": "4856e1955ca6cc1eec04ae23a8235a6e47eee5e761333d9007e836e49d590e3b"
-    },
-    {
-      "path": "rime_frost_aux.schema.yaml",
-      "sha256": "da7fb6962b6bb882241266005670e061823563bb2774c4c102776ec61888c8ae"
     },
     {
       "path": "symbols_v.yaml",

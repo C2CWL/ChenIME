@@ -416,6 +416,7 @@ class AppPrefs(
     ) : PreferenceDelegateOwner(shared, R.string.clipboard) {
         companion object {
             const val CLIPBOARD_LISTENING = "clipboard_listening"
+            const val CLIPBOARD_SAVE_SENSITIVE = "clipboard_save_sensitive"
             const val CLIPBOARD_LIMIT = "clipboard_clipboard_limit"
             const val CLIPBOARD_COMPARE_RULES = "clipboard_clipboard_compare"
             const val CLIPBOARD_OUTPUT_RULES = "clipboard_clipboard_output"
@@ -430,6 +431,12 @@ class AppPrefs(
             true,
             summary = R.string.clipboard_listening_private_summary,
         )
+        val clipboardSaveSensitive = switch(
+            R.string.clipboard_save_sensitive,
+            CLIPBOARD_SAVE_SENSITIVE,
+            false,
+            summary = R.string.clipboard_save_sensitive_summary,
+        ) { clipboardListening.getValue() }
         val clipboardLimit = int(
             R.string.clipboard_limit,
             CLIPBOARD_LIMIT,

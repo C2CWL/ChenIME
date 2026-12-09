@@ -169,8 +169,8 @@ object ClipboardHelper :
     override fun onPrimaryClipChanged() {
         if (!enabledPref.getValue() || storage.deviceLocked) return
         val clip = clipboardManager.primaryClip ?: return
-        // Android's sensitive flag is also used by password managers and OTP sources.
-        if (clip.description.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true) return
+        val sensitive = clip.description.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true
+        if (clipboardHistoryMode(sensitive, clipPref.clipboardSaveSensitive.getValue()) == ClipboardHistoryMode.Skip) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val timestamp = clip.description.timestamp
             if (timestamp == lastClipTimestamp) return
@@ -184,7 +184,10 @@ object ClipboardHelper :
         }
         launch {
             mutex.withLock {
-                if (!enabledPref.getValue()) return@withLock
+                if (!enabledPref.getValue() || storage.deviceLocked) return@withLock
+                // Recheck opt-in before handling text after an asynchronous dispatch.
+                val mode = clipboardHistoryMode(sensitive, clipPref.clipboardSaveSensitive.getValue())
+                if (mode == ClipboardHistoryMode.Skip) return@withLock
                 val bean = DatabaseBean.fromClipData(clip) ?: return@withLock
                 if (bean.text.isNullOrBlank()) return@withLock
                 if (bean.text.matchesAny(outputRules) ||
@@ -195,7 +198,9 @@ object ClipboardHelper :
                 try {
                     clbDao.find(requireNotNull(storage.digest(bean.text)))?.let(storage::decode)?.let {
                         clbDao.updateTime(it.id, bean.time)
-                        if (enabledPref.getValue()) updateLastBean(it.copy(time = bean.time))
+                        if (mode == ClipboardHistoryMode.WithSuggestion && enabledPref.getValue()) {
+                            updateLastBean(it.copy(time = bean.time))
+                        }
                         return@withLock
                     }
                     val insertedBean =
@@ -205,7 +210,9 @@ object ClipboardHelper :
                             updateItemCount()
                             clbDao.get(rowId)?.let(storage::decode) ?: bean
                         }
-                    if (enabledPref.getValue()) updateLastBean(insertedBean)
+                    if (mode == ClipboardHistoryMode.WithSuggestion && enabledPref.getValue()) {
+                        updateLastBean(insertedBean)
+                    }
                     updateItemCount()
                 } catch (exception: Exception) {
                     Timber.w("Clipboard history save failed (%s)", exception.javaClass.simpleName)

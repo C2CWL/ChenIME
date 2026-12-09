@@ -734,12 +734,10 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                                     var downloadingRecorded = false
                                     runCatching {
                                         val result =
-                                            withContext(Dispatchers.IO) {
-                                                RimeResourceUpdater.fetch(ctx) { message ->
-                                                    if (!downloadingRecorded && "下载" in message) {
-                                                        downloadingRecorded = true
-                                                        RimeResourceUpdater.recordDownloading(ctx)
-                                                    }
+                                            RimeResourceUpdater.fetch(ctx) { message ->
+                                                if (!downloadingRecorded && "下载" in message) {
+                                                    downloadingRecorded = true
+                                                    RimeResourceUpdater.recordDownloading(ctx)
                                                 }
                                             }
                                         when (result) {
@@ -749,11 +747,13 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                                             }
 
                                             is FrostUpdateFetchResult.Staged -> {
-                                                viewModel.rime.runOnReady {
-                                                    withUserDataClosed {
-                                                        RimeResourceUpdater.apply(ctx, result.update)
+                                                result.update.use { update ->
+                                                    viewModel.rime.runOnReady {
+                                                        withUserDataClosed {
+                                                            RimeResourceUpdater.apply(ctx, update)
+                                                        }
+                                                        deploy()
                                                     }
-                                                    deploy()
                                                 }
                                                 ctx.toast(
                                                     ctx.getString(
@@ -764,6 +764,7 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                                             }
                                         }
                                     }.onFailure {
+                                        if (it is CancellationException) throw it
                                         RimeResourceUpdater.recordFailure(ctx, it)
                                         ctx.toast(it)
                                     }

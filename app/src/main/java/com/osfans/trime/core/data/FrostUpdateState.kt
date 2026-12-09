@@ -6,6 +6,7 @@
 package com.osfans.trime.core.data
 
 import android.content.Context
+import com.osfans.trime.core.FrostUpdateFiles
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import timber.log.Timber
@@ -39,8 +40,7 @@ object FrostUpdateStateStore {
         context: Context,
         state: FrostUpdateState,
     ) {
-        val file = stateFile(context)
-        file.parentFile?.mkdirs()
-        file.writeText(json.encodeToString(FrostUpdateState.serializer(), state))
+        val data = json.encodeToString(FrostUpdateState.serializer(), state)
+        FrostUpdateFiles.replace(stateFile(context)) { it.write(data.encodeToByteArray()) }
     }
 }

@@ -96,6 +96,26 @@ class PopupGridSizeTest :
             }
         }
 
+        Given("the period popup with a Rime punctuation mapping") {
+            val chinese = mapOf("!" to "！", "?" to "？", "%" to "％", "=" to "＝")
+            Then("the keycap and badge follow the mapped exclamation and question marks") {
+                popupPunctuationKeycap("exclam", "!", chinese::get) shouldBe PunctuationKeycap("！", "全")
+                popupPunctuationKeycap("question", "?", chinese::get) shouldBe PunctuationKeycap("？", "全")
+            }
+            Then("literal percent and equal stay half width") {
+                popupPunctuationKeycap("Literal_percent", "%", chinese::get) shouldBe PunctuationKeycap("%", "半")
+                popupPunctuationKeycap("Literal_equal", "=", chinese::get) shouldBe PunctuationKeycap("=", "半")
+            }
+            Then("ASCII mode retains the half width keycaps") {
+                popupPunctuationKeycap("exclam", "!") { it } shouldBe PunctuationKeycap("!", "半")
+                popupPunctuationKeycap("question", "?") { it } shouldBe PunctuationKeycap("?", "半")
+            }
+            Then("an uncertain output does not get a misleading width badge") {
+                popupPunctuationKeycap("exclam", "!") { null } shouldBe PunctuationKeycap("!", null)
+                popupPunctuationKeycap("question", "?") { null } shouldBe PunctuationKeycap("?", null)
+            }
+        }
+
         Given("an eight-key popup") {
             When("sizing the grid") {
                 val (rows, columns) = popupGridSize(8)

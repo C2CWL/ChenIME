@@ -34,7 +34,6 @@ import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.ime.bar.ui.AlwaysUi
 import com.osfans.trime.ime.bar.ui.CandidateUi
 import com.osfans.trime.ime.bar.ui.TabUi
-import com.osfans.trime.ime.bar.ui.VoiceHoldEvent
 import com.osfans.trime.ime.broadcast.InputBroadcastReceiver
 import com.osfans.trime.ime.candidates.compact.CompactCandidateDelegate
 import com.osfans.trime.ime.candidates.unrolled.window.FlexboxUnrolledCandidateWindow
@@ -164,27 +163,7 @@ class InputBarDelegate(override val di: DI) :
     }
 
     private val alwaysUi: AlwaysUi by lazy {
-        AlwaysUi(context, scope, onVoiceHold = { event ->
-            when (event) {
-                VoiceHoldEvent.Prepare -> if (
-                    barStateMachine.currentState == QuickBarStateMachine.State.Always &&
-                    !DeliberateClick.isWithinHideDebounce(lastHideUptimeMs, SystemClock.uptimeMillis())
-                ) {
-                    service.prewarmOfflineVoice()
-                }
-
-                VoiceHoldEvent.Start -> if (
-                    barStateMachine.currentState == QuickBarStateMachine.State.Always &&
-                    !DeliberateClick.isWithinHideDebounce(lastHideUptimeMs, SystemClock.uptimeMillis())
-                ) {
-                    service.beginOfflineVoiceHold()
-                }
-
-                VoiceHoldEvent.Finish -> service.stopOfflineVoice()
-
-                VoiceHoldEvent.Cancel -> service.cancelOfflineVoice()
-            }
-        }) { action ->
+        AlwaysUi(context, scope) { action ->
             // A touch that started on the toolbar can finish after candidates replace it.
             // ViewAnimator keeps that touch target even when its child becomes GONE.
             if (barStateMachine.currentState != QuickBarStateMachine.State.Always) return@AlwaysUi

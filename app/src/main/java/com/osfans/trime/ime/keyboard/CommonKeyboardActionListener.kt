@@ -26,10 +26,12 @@ import com.osfans.trime.ime.core.TrimeInputMethodService
 import com.osfans.trime.ime.dialog.EnabledSchemaPickerDialog
 import com.osfans.trime.ime.symbol.LiquidWindow
 import com.osfans.trime.ime.window.BoardWindowManager
+import com.osfans.trime.ui.main.VoiceInputActivity
 import com.osfans.trime.ui.main.settings.ColorPickerDialog
 import com.osfans.trime.ui.main.settings.SoundEffectPickerDialog
 import com.osfans.trime.ui.main.settings.ThemePickerDialog
 import com.osfans.trime.util.AppUtils
+import com.osfans.trime.util.InputMethodUtils
 import com.osfans.trime.util.buildIntentFromAction
 import com.osfans.trime.util.buildIntentFromArgument
 import com.osfans.trime.util.customFormatDateTime
@@ -123,7 +125,6 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
             }
 
             override fun onPopupAction(action: KeyAction) {
-                service.cancelOfflineVoice()
                 val keycode = popupLetterKeycode(action.commit, isComposing = true)
                 val keyValue = if (action.commit.isEmpty() && action.text.isEmpty() &&
                     action.command.isEmpty() && action.modifier == 0
@@ -159,11 +160,6 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
             }
 
             override fun onAction(action: KeyAction) {
-                if (action.code == KeyEvent.KEYCODE_VOICE_ASSIST) {
-                    service.toggleOfflineVoice()
-                    return
-                }
-                service.cancelOfflineVoice()
                 val text = action.getText(KeyboardWindow.currentKeyboard)
                 val shouldHandle = when {
                     action.commit.isNotEmpty() -> {
@@ -188,6 +184,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                         KeyEvent.KEYCODE_SETTINGS -> handleSettings(action)
                         KeyEvent.KEYCODE_PROG_RED -> showColorPicker()
                         KeyEvent.KEYCODE_MENU -> showEnabledSchemaPicker()
+                        KeyEvent.KEYCODE_VOICE_ASSIST -> switchToVoiceInputMethod()
                         else -> handleDefaultKeyAction(action)
                     }
                 }
@@ -392,6 +389,21 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                 }
             }
 
+            private fun switchToVoiceInputMethod() {
+                val switched = runCatching {
+                    val pkgName = prefs.general.preferredVoiceInput.getValue()
+                    val methods = InputMethodUtils.voiceInputMethods()
+                    val voice = methods.find { it.first.packageName == pkgName } ?: methods.firstOrNull()
+                    if (voice == null) {
+                        false
+                    } else {
+                        InputMethodUtils.switchInputMethod(service, voice.first.id, voice.second)
+                        true
+                    }
+                }.getOrDefault(false)
+                if (!switched) VoiceInputActivity.launch(service)
+            }
+
             private fun handleDefaultKeyAction(action: KeyAction) {
                 val shouldHookShiftKey = when {
                     prefs.keyboard.hookShiftSpace.getValue() && action.code == KeyEvent.KEYCODE_SPACE -> true
@@ -426,7 +438,6 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                 keyEventCode: Int,
                 metaState: Int,
             ) {
-                service.cancelOfflineVoice()
                 // An uppercase letter key (e.g. from `{x: A}`) is passed to
                 // rime as the uppercase keysym with Shift, matching what a
                 // physical keyboard reports via the unicode char, so that
@@ -469,7 +480,6 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
             }
 
             override fun onText(input: String) {
-                service.cancelOfflineVoice()
                 if (input.isEmpty()) return
                 val status = rime.run { statusCached }
                 if (!input[0].isAsciiPrintable() && status.isComposing) {

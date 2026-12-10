@@ -5,13 +5,10 @@
 
 package com.osfans.trime.ui.main.settings
 
-import androidx.preference.Preference
-import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceScreen
 import com.c2cwl.chenime.R
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.prefs.PreferenceDelegateFragment
-import com.osfans.trime.ime.voice.VoiceSettingsActivity
 import com.osfans.trime.ui.common.addSettingsSection
 
 class GeneralSettingsFragment : PreferenceDelegateFragment(AppPrefs.defaultInstance().general) {
@@ -22,18 +19,6 @@ class GeneralSettingsFragment : PreferenceDelegateFragment(AppPrefs.defaultInsta
             AppPrefs.General.ASCII_SWITCH_TIPS,
             AppPrefs.General.INLINE_SUGGESTIONS,
         )
-        val voice = PreferenceCategory(screen.context).apply { setTitle(R.string.settings_section_voice_input) }
-        screen.addPreference(voice)
-        voice.addPreference(
-            Preference(screen.context).apply {
-                key = "offline_voice_settings"
-                setTitle(R.string.offline_voice_title)
-                setSummary(R.string.offline_voice_summary)
-                setOnPreferenceClickListener {
-                    VoiceSettingsActivity.open(requireContext())
-                    true
-                }
-            },
-        )
+        screen.addSettingsSection(R.string.settings_section_voice_input, AppPrefs.General.PREFERRED_VOICE_INPUT)
     }
 }

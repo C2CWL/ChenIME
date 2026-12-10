@@ -22,6 +22,7 @@ import com.osfans.trime.ime.core.TrimeInputMethodService
 import com.osfans.trime.ime.dialog.EnabledSchemaPickerDialog
 import com.osfans.trime.ime.handwriting.HandwritingMode
 import com.osfans.trime.ime.keyboard.CommonKeyboardActionListener
+import com.osfans.trime.ime.keyboard.KeyboardWindow
 import com.osfans.trime.ime.window.BoardWindow
 import com.osfans.trime.ime.window.BoardWindowManager
 import com.osfans.trime.ime.window.ResidentWindow
@@ -105,6 +106,30 @@ class SwitchOptionWindow(di: DI) :
         )
     }
 
+    private fun entries(): List<SwitchOptionEntry> = buildList {
+        add(
+            SwitchOptionEntry(
+                context.getString(R.string.switch_input_language),
+                R.drawable.ic_baseline_language_24,
+                SwitchOptionEntry.Type.InputLanguage,
+            ),
+        )
+        add(
+            SwitchOptionEntry(
+                context.getString(
+                    if (prefs.keyboard.spaceLongPressSwitchLanguage.getValue()) {
+                        R.string.space_long_press_language_label
+                    } else {
+                        R.string.space_long_press_repeat_label
+                    },
+                ),
+                R.drawable.ic_baseline_keyboard_24,
+                SwitchOptionEntry.Type.SpaceLongPress,
+            ),
+        )
+        addAll(staticEntries)
+    }
+
     private fun toggleConciseMode() {
         val symbol = prefs.keyboard.hideKeySymbol
         val hint = prefs.keyboard.hideKeyHint
@@ -145,6 +170,17 @@ class SwitchOptionWindow(di: DI) :
                 entry: SwitchOptionEntry,
             ) {
                 when (entry.type) {
+                    SwitchOptionEntry.Type.InputLanguage -> {
+                        commonKeyboardActionListener.listener.onSwitchInputLanguage()
+                        windowManager.attachWindow(KeyboardWindow)
+                    }
+
+                    SwitchOptionEntry.Type.SpaceLongPress -> {
+                        val setting = prefs.keyboard.spaceLongPressSwitchLanguage
+                        setting.setValue(!setting.getValue())
+                        submitList(entries())
+                    }
+
                     SwitchOptionEntry.Type.SchemaList -> showDialog { r ->
                         EnabledSchemaPickerDialog.build(r, service.lifecycleScope, context) {
                             setNegativeButton(R.string.enable_schemata) { _, _ ->
@@ -188,7 +224,7 @@ class SwitchOptionWindow(di: DI) :
 
     val view by lazy {
         context.recyclerView {
-            layoutManager = gridLayoutManager(4).apply { initialPrefetchItemCount = staticEntries.size }
+            layoutManager = gridLayoutManager(4).apply { initialPrefetchItemCount = staticEntries.size + 2 }
             adapter = this@SwitchOptionWindow.adapter
             itemAnimator = null
             setHasFixedSize(true)
@@ -199,7 +235,6 @@ class SwitchOptionWindow(di: DI) :
 
     override fun onCreateView(): View {
         viewCreated = true
-        adapter.submitList(staticEntries.toList())
         return view
     }
 
@@ -233,6 +268,7 @@ class SwitchOptionWindow(di: DI) :
     override fun onCreateBarView() = barExternalView
 
     override fun onAttached() {
+        adapter.submitList(entries())
         refreshColors()
     }
 

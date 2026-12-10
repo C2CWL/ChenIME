@@ -131,6 +131,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     private val redrawKeyboardPrefs: Array<PreferenceDelegate<*>> = arrayOf(
         prefs.keyboard.hideKeySymbol,
         prefs.keyboard.hideKeyHint,
+        prefs.keyboard.spaceLongPressSwitchLanguage,
     )
 
     @Keep

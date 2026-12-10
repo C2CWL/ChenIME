@@ -285,15 +285,7 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
             }
 
             MotionEvent.ACTION_CANCEL -> {
-                isPressed = false
-                cancelJobs()
-
-                isLongPressed = false
-                slideActivated = false
-                swipeTriggered = false
-                gestureStarted = false
-
-                onCancel?.invoke()
+                cancelTouchGesture()
                 return true
             }
         }
@@ -382,6 +374,16 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
             KeyBehavior.SWIPE_DOWN -> onSwipeDown?.invoke()
             else -> {}
         }
+    }
+
+    protected fun cancelTouchGesture() {
+        isPressed = false
+        cancelJobs()
+        isLongPressed = false
+        slideActivated = false
+        swipeTriggered = false
+        gestureStarted = false
+        onCancel?.invoke()
     }
 
     private fun cancelJobs() {

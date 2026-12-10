@@ -154,6 +154,7 @@ class AppPrefs(
             const val EXPAND_KEYPRESS_AREA = "expand_keypress_area"
             const val SWIPE_TRAVEL = "key_swipe_travel"
             const val SWIPE_VELOCITY = "key_swipe_velocity"
+            const val SPACE_LONG_PRESS_SWITCH_LANGUAGE = "space_long_press_switch_language"
             const val LONG_PRESS_TIMEOUT = "key_long_press_timeout"
             const val REPEAT_INTERVAL = "key_repeat_interval"
             const val DOUBLE_TAP_TIMEOUT = "key_double_tap_timeout"
@@ -289,6 +290,13 @@ class AppPrefs(
             "dp/s",
             100,
             R.string.disable,
+        )
+
+        val spaceLongPressSwitchLanguage = switch(
+            R.string.space_long_press_switch_language,
+            SPACE_LONG_PRESS_SWITCH_LANGUAGE,
+            false,
+            R.string.space_long_press_summary,
         )
 
         val longPressTimeout = int(

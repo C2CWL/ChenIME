@@ -17,6 +17,8 @@ interface KeyboardActionListener {
 
     fun onAction(action: KeyAction)
 
+    fun onSwitchInputLanguage()
+
     fun onPopupAction(action: KeyAction) = onAction(action)
 
     /**

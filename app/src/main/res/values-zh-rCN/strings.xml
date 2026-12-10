@@ -31,6 +31,12 @@
     <string name="vibration_amplitude">按键振动强度</string>
     <string name="speak_on_keypress">按键时朗读字符</string>
     <string name="speak_on_commit">上屏时朗读字符</string>
+    <string name="input_language_short">中/英</string>
+    <string name="switch_input_language">切换中英</string>
+    <string name="space_long_press_switch_language">长按空格切换中英</string>
+    <string name="space_long_press_summary">关闭后，长按空格会连续输入空格。</string>
+    <string name="space_long_press_language_label">长按：切中英</string>
+    <string name="space_long_press_repeat_label">长按：连发空格</string>
     <string name="key_long_press_timeout">长按按键的延迟时间</string>
     <string name="key_repeat_interval">重复按键的重复间隔</string>
     <string name="popup_on_key_press">按键时弹出显示字符</string>

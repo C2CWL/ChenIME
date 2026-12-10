@@ -14,6 +14,8 @@ class SwitchOptionEntry(
     val type: Type,
 ) {
     enum class Type {
+        InputLanguage,
+        SpaceLongPress,
         SchemaList,
         UpdateConfig,
         Keyboard,

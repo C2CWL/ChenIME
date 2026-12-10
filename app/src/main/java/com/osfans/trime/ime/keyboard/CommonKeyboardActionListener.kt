@@ -120,6 +120,10 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                 }
             }
 
+            override fun onSwitchInputLanguage() {
+                service.switchCharset("ascii_mode", keyboardWindow)
+            }
+
             override fun onPopupAction(action: KeyAction) {
                 val keycode = popupLetterKeycode(action.commit, isComposing = true)
                 val keyValue = if (action.commit.isEmpty() && action.text.isEmpty() &&

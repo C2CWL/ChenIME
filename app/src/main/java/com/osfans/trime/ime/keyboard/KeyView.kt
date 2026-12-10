@@ -16,8 +16,10 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.KeyEvent
 import androidx.core.content.ContextCompat
+import com.c2cwl.chenime.R
 import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.utils.sizeDp
+import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.ime.core.TrimeInputMethodService
 import com.osfans.trime.ime.popup.PopupAction
@@ -41,6 +43,18 @@ class KeyView(
 
     private val popup: PopupDelegate
         get() = keyboardView.popup
+
+    private val usesSpaceLongPress = key.popup.isEmpty() && key.click?.let {
+        it.code == KeyEvent.KEYCODE_SPACE && it.modifier == 0 && it.commit.isEmpty() && it.text.isEmpty()
+    } == true
+    private val spaceLongPressSwitchLanguage by AppPrefs.defaultInstance().keyboard.spaceLongPressSwitchLanguage
+
+    private val symbolLabel: String
+        get() = if (usesSpaceLongPress) {
+            if (spaceLongPressSwitchLanguage) context.getString(R.string.input_language_short) else ""
+        } else {
+            key.symbolLabel
+        }
 
     private var deleteGesture = DeleteGesture()
 
@@ -76,15 +90,17 @@ class KeyView(
 
     init {
         setWillNotDraw(false)
-        isRepeatable = key.click?.isRepeatable ?: false
+        isRepeatable = if (usesSpaceLongPress) !spaceLongPressSwitchLanguage else key.click?.isRepeatable ?: false
         isSlideCursor = key.click?.isSlideCursor ?: false
         isSlideDelete = key.click?.isSlideDelete ?: false
-        hasLongPress = key.hasAction(KeyBehavior.LONG_CLICK)
+        hasLongPress = usesSpaceLongPress || key.hasAction(KeyBehavior.LONG_CLICK)
         hasDouble = key.hasAction(KeyBehavior.DOUBLE_CLICK)
         hasLazyDouble = key.hasAction(KeyBehavior.LAZY_DOUBLE_CLICK)
         hasPopup = key.popup.isNotEmpty()
 
         onPress = {
+            // Snapshot the preference on touch-down for both new and cached layouts.
+            if (usesSpaceLongPress) isRepeatable = !spaceLongPressSwitchLanguage
             deleteGesture = DeleteGesture()
             if (keyboard.firstPressedKeyIndex == -1) keyboard.firstPressedKeyIndex = id
             setPressedState(true)
@@ -95,7 +111,16 @@ class KeyView(
         onRelease = { behavior, isFromLongPress ->
             Timber.d("KeyView release: label=${key.getLabel()}, behavior=$behavior, fromLongPress=$isFromLongPress")
             if (isFromLongPress) {
-                if (hasPopup) {
+                if (usesSpaceLongPress) {
+                    if (behavior == KeyBehavior.CLICK) {
+                        // Use normal Rime space handling, including candidate selection.
+                        // LONG_CLICK on lift is cleanup, not one extra space.
+                        keyboardActionListener.onKey(KeyEvent.KEYCODE_SPACE, 0)
+                    } else {
+                        setPressedState(false)
+                        dismissPopupPreview()
+                    }
+                } else if (hasPopup) {
                     val triggerAction = PopupAction.TriggerAction(id)
                     popup.listener.onPopupAction(triggerAction)
                     triggerAction.outAction?.let { action ->
@@ -177,7 +202,11 @@ class KeyView(
         }
 
         onLongClick = {
-            if (key.popup.isNotEmpty()) {
+            if (usesSpaceLongPress) {
+                if (!isRepeatable) keyboardActionListener.onSwitchInputLanguage()
+                setPressedState(false)
+                dismissPopupPreview()
+            } else if (key.popup.isNotEmpty()) {
                 dismissPopupPreview()
                 showPopupKeyboard()
             } else if (hasLongPress) {
@@ -199,6 +228,14 @@ class KeyView(
             setPressedState(false)
             dismissPopupPreview()
         }
+    }
+
+    override fun onDetachedFromWindow() {
+        if (usesSpaceLongPress) {
+            cancelTouchGesture()
+            if (keyboard.firstPressedKeyIndex == id) keyboard.firstPressedKeyIndex = -1
+        }
+        super.onDetachedFromWindow()
     }
 
     fun setPressedState(pressed: Boolean) {
@@ -260,8 +297,8 @@ class KeyView(
     private fun showPopupPreview(behavior: KeyBehavior = KeyBehavior.CLICK) {
         val action = key.getAction(behavior)
         val hint = when (action?.command) {
-            "clear_all" -> context.getString(com.c2cwl.chenime.R.string.swipe_clear)
-            "restore_cleared" -> context.getString(com.c2cwl.chenime.R.string.swipe_restore_clear)
+            "clear_all" -> context.getString(R.string.swipe_clear)
+            "restore_cleared" -> context.getString(R.string.swipe_restore_clear)
             else -> null
         }
         if (!keyboardView.popupOnKeyPress && (behavior == KeyBehavior.CLICK || hint == null)) return
@@ -318,7 +355,7 @@ class KeyView(
             drawLabel(canvas, label)
         }
 
-        val symbol = key.symbolLabel
+        val symbol = symbolLabel
         if (symbol.isNotEmpty()) {
             drawSymbol(canvas, symbol)
         }
@@ -352,7 +389,7 @@ class KeyView(
 
     private val labelOffsetY: Float
         get() = if (key.hasExplicitTextOffsetY ||
-            (!keyboardView.hideKeySymbol && key.symbolLabel.isNotEmpty()) ||
+            (!keyboardView.hideKeySymbol && symbolLabel.isNotEmpty()) ||
             (!keyboardView.hideKeyHint && key.hint.isNotEmpty())
         ) {
             key.keyTextOffsetY

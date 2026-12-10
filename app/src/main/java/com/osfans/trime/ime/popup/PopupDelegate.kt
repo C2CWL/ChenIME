@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.lifecycle.lifecycleScope
+import com.osfans.trime.daemon.RimeSession
 import com.osfans.trime.data.theme.CornerRadiusOverrides
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
@@ -31,6 +32,7 @@ class PopupDelegate(override val di: DI) : DIAware {
     private val scope: ThemeScope by instance()
     private val theme: Theme get() = scope.theme
     private val service: TrimeInputMethodService by instance()
+    private val rime: RimeSession by instance()
 
     private val showingEntryUi = HashMap<Int, PopupEntryUi>()
     private val dismissJobs = HashMap<Int, Job>()
@@ -144,7 +146,18 @@ class PopupDelegate(override val di: DI) : DIAware {
     }
 
     private fun reallyShowKeyboard(viewId: Int, keys: List<String>, bounds: Rect) {
-        val labels = keys
+        val (status, schema) = rime.peek { statusCached to schemaCached }
+        val punctuationPreview: (String) -> String? = { label ->
+            when {
+                // A popup choice may append to unfinished input instead of
+                // invoking the punctuator directly; don't guess its width.
+                status.isDisabled || status.isComposing || status.schemaId != schema.schemaId -> null
+
+                status.isAsciiMode || status.isAsciiPunct -> label
+
+                else -> schema.popupPunctuationCommit(label, status.isFullShape)
+            }
+        }
         val keyboardUi = PopupKeyboardUi(
             context,
             scope,
@@ -157,7 +170,8 @@ class PopupDelegate(override val di: DI) : DIAware {
             // position popup keyboard higher, because of [^1]
             popupHeight + popupBottomMargin,
             keys,
-            labels,
+            keys,
+            punctuationPreview,
         )
         showPopupContainer(viewId, keyboardUi)
     }

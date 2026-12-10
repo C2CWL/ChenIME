@@ -60,6 +60,20 @@ internal fun punctuationWidthHint(label: String): String? = when (label) {
     else -> null
 }
 
+internal data class PunctuationKeycap(val label: String, val width: String?)
+
+// Only Rime-routed !/? in the period popup are remapped. Literal operators
+// still show the characters their explicit commit actions insert.
+internal fun popupPunctuationKeycap(
+    action: String,
+    label: String,
+    punctuationPreview: (String) -> String?,
+): PunctuationKeycap {
+    val followsRime = (action == "exclam" && label == "!") || (action == "question" && label == "?")
+    val committed = if (followsRime) punctuationPreview(label) else label
+    return PunctuationKeycap(committed ?: label, committed?.let(::punctuationWidthHint))
+}
+
 // Explicit physical columns for the two bundled bottom punctuation menus.
 internal fun bottomPunctuationRows(keys: List<String>): List<List<Int?>>? {
     val visualRows = when (keys.firstOrNull()) {
@@ -116,6 +130,7 @@ class PopupKeyboardUi(
     private val popupHeight: Int,
     private val keys: List<String>,
     private val labels: List<String>,
+    private val punctuationPreview: (String) -> String? = { null },
 ) : PopupContainerUi(ctx, scope, outerBounds, triggerBounds, onDismissSelf) {
 
     val theme: Theme get() = scope.theme
@@ -281,7 +296,7 @@ class PopupKeyboardUi(
 
     private var focusedIndex = keyOrders[focusRow][focusColumn]
 
-    private val keyUis = labels.map { label ->
+    private val keyUis = labels.mapIndexed { index, label ->
         val displayLabel =
             if (label.length == 1 && label[0].code < 128) {
                 label
@@ -298,7 +313,12 @@ class PopupKeyboardUi(
                 }
             }
 
-        PopupKeyUi(displayLabel, if (punctuationRows != null) punctuationWidthHint(displayLabel) else null)
+        val keycap = if (punctuationRows != null) {
+            popupPunctuationKeycap(keys[index], displayLabel, punctuationPreview)
+        } else {
+            PunctuationKeycap(displayLabel, null)
+        }
+        PopupKeyUi(keycap.label, keycap.width)
     }
 
     init {

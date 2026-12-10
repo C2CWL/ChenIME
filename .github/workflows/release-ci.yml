@@ -63,22 +63,9 @@ jobs:
         if: ${{ !steps.jni-cache.outputs.cache-hit }}
         run: cp -R app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib app/prebuilt
 
-      - name: Package optional offline voice runtime
-        run: |
-          base=$(find app/build/outputs/apk/release -name '*-arm64-v8a-release-unsigned.apk' -print -quit)
-          aar=$(find app/build/voice-sdk -name '*.aar' -print -quit)
-          python3 tools/build_voice_split.py --base "$base" --aar "$aar" --abi arm64-v8a             --build-tools "$ANDROID_HOME/build-tools/37.0.0"             --android-jar "$ANDROID_HOME/platforms/android-37.0/android.jar"             --out app/build/outputs/apk/release/chenime-voice-arm64-v8a-unsigned.apk
-
       - name: Upload unsigned arm64 APK
         uses: actions/upload-artifact@v4
         with:
           name: chenime-arm64-unsigned
           path: app/build/outputs/apk/release/*-arm64-v8a-release-unsigned.apk
-          if-no-files-found: error
-
-      - name: Upload unsigned arm64 offline voice runtime
-        uses: actions/upload-artifact@v4
-        with:
-          name: chenime-voice-arm64-unsigned
-          path: app/build/outputs/apk/release/chenime-voice-arm64-v8a-unsigned.apk
           if-no-files-found: error

@@ -26,8 +26,8 @@ android {
         minSdk = 21
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         targetSdk = 37
-        versionCode = 20261175
-        versionName = "6.4-chen"
+        versionCode = 20261176
+        versionName = "6.5-chen"
 
         multiDexEnabled = true
         buildConfigField("String", "BUILDER", "\"${project.builder}\"")

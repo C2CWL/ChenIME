@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <queries>
         <intent>
@@ -83,10 +84,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
         </provider>
 
         <activity
-            android:name="com.osfans.trime.ui.main.VoiceInputActivity"
+            android:name="com.osfans.trime.ime.voice.VoiceSettingsActivity"
             android:exported="false"
-            android:excludeFromRecents="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:windowSoftInputMode="stateAlwaysHidden" />
 
         <!-- Settings activity -->

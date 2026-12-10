@@ -5,8 +5,11 @@
 
 package com.osfans.trime.ime.bar.ui
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -19,9 +22,10 @@ import splitties.dimensions.dp
 import splitties.views.dsl.core.Ui
 import splitties.views.dsl.core.view
 
-class ButtonsBarUi(
+internal class ButtonsBarUi(
     override val ctx: Context,
     private val scope: ThemeScope,
+    private val onVoiceHold: ((VoiceHoldEvent) -> Unit)? = null,
     private val onButtonClick: ((String) -> Unit)? = null,
 ) : Ui {
     private val theme: Theme get() = scope.theme
@@ -47,6 +51,11 @@ class ButtonsBarUi(
         hideOnRight: Boolean,
     ): ToolButton = ToolButton(ctx, buttonConfig, scope).apply {
         tag = buttonConfig.action
+        if (buttonConfig.action == ToolbarButtonLayout.VOICE_ACTION && onVoiceHold != null) {
+            setOnClickListener { onButtonClick?.invoke(buttonConfig.action) }
+            bindVoiceGesture(this, voiceBesideHide, hideOnRight, onVoiceHold)
+            return@apply
+        }
         if (buttonConfig.action == ToolbarButtonLayout.VOICE_ACTION) {
             // Lift must stay on this button; a press in the slop strip
             // beside Hide is treated as Hide so a near-miss does not switch IME.
@@ -70,6 +79,88 @@ class ButtonsBarUi(
                 true
             }
         }
+    }
+
+    @SuppressLint("ClickableViewAccessibility") // A short tap invokes performClick.
+    private fun bindVoiceGesture(
+        button: View,
+        voiceBesideHide: Boolean,
+        hideOnRight: Boolean,
+        callback: (VoiceHoldEvent) -> Unit,
+    ) {
+        var nearHide = false
+        var down = false
+        var holding = false
+        var cancelled = false
+        var x = 0f
+        var y = 0f
+        val slop = ViewConfiguration.get(ctx).scaledTouchSlop
+        val distance = maxOf(ctx.dp(32), slop * 3)
+        val longPress = Runnable {
+            if (down && !cancelled && !nearHide && button.isShown) {
+                holding = true
+                callback(VoiceHoldEvent.Start)
+            }
+        }
+
+        fun cancelGesture() {
+            button.removeCallbacks(longPress)
+            button.isPressed = false
+            if (!cancelled && !nearHide) callback(VoiceHoldEvent.Cancel)
+            cancelled = true
+        }
+
+        button.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    view.removeCallbacks(longPress)
+                    x = event.x
+                    y = event.y
+                    down = true
+                    holding = false
+                    cancelled = false
+                    nearHide = voiceBesideHide && if (hideOnRight) x >= view.width - slop else x <= slop
+                    view.isPressed = true
+                    if (!nearHide) callback(VoiceHoldEvent.Prepare)
+                    view.postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    if (kotlin.math.abs(event.x - x) >= distance || kotlin.math.abs(event.y - y) >= distance) cancelGesture()
+                }
+
+                MotionEvent.ACTION_UP -> {
+                    view.removeCallbacks(longPress)
+                    view.isPressed = false
+                    down = false
+                    val inside = event.x >= 0 && event.x < view.width && event.y >= 0 && event.y < view.height
+                    if (!cancelled && inside) {
+                        if (holding) {
+                            callback(VoiceHoldEvent.Finish)
+                        } else if (nearHide) {
+                            onButtonClick?.invoke(ToolbarButtonLayout.HIDE_ACTION)
+                        } else {
+                            view.performClick()
+                        }
+                    } else if (holding && !cancelled) {
+                        cancelGesture()
+                    }
+                }
+
+                MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> {
+                    down = false
+                    cancelGesture()
+                }
+            }
+            true
+        }
+        button.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(view: View) = Unit
+            override fun onViewDetachedFromWindow(view: View) {
+                if (down) cancelGesture()
+                down = false
+            }
+        })
     }
 
     /**
@@ -120,4 +211,11 @@ class ButtonsBarUi(
     fun refreshColors() {
         root.children.forEach { (it as ToolButton).refreshColors() }
     }
+}
+
+internal enum class VoiceHoldEvent {
+    Prepare,
+    Start,
+    Finish,
+    Cancel,
 }

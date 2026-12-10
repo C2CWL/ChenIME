@@ -4,6 +4,11 @@
  */
 @file:Suppress("UnstableApiUsage")
 
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import java.util.zip.ZipFile
+
 plugins {
     id("com.osfans.trime.app-convention")
     id("com.osfans.trime.native-app-convention")
@@ -221,4 +226,64 @@ val downloadHandwrittenDeps =
 
 tasks.matching { it.name.startsWith("configureCMake") || it.name.startsWith("buildCMake") }.configureEach {
     dependsOn(downloadHandwrittenDeps)
+}
+
+// Keep runtime artifacts out of git and verify the official, pinned Android SDK before use.
+val voiceSdkVersion = "2.0.4"
+val voiceSdkHash = "0a8a733aeec4da28f0a22375606ee1c7d8b9c7125babd707a9a0d4e3a3975087"
+val voiceSdkName = "sherpa-onnx-static-link-onnxruntime-$voiceSdkVersion.aar"
+val voiceSdkFile = layout.buildDirectory.file("voice-sdk/$voiceSdkName")
+val fetchVoiceSdk = tasks.register("fetchVoiceSdk") {
+    inputs.property("sha256", voiceSdkHash)
+    outputs.file(voiceSdkFile)
+    doLast {
+        val sdkFile = voiceSdkFile.get().asFile
+        sdkFile.parentFile.mkdirs()
+        val temp = sdkFile.resolveSibling("${sdkFile.name}.part")
+        try {
+            val url = uri("https://github.com/k2-fsa/sherpa-onnx/releases/download/v$voiceSdkVersion/$voiceSdkName").toURL()
+            val connection = url.openConnection().apply {
+                connectTimeout = 20_000
+                readTimeout = 60_000
+            }
+            connection.getInputStream().use { input ->
+                temp.outputStream().use { input.copyTo(it) }
+            }
+            val digest = MessageDigest.getInstance("SHA-256")
+            temp.inputStream().buffered().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            val hash = digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
+            check(hash == voiceSdkHash) { "Unexpected sherpa-onnx Android SDK SHA-256: $hash" }
+            Files.move(temp.toPath(), sdkFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            temp.delete()
+        }
+    }
+}
+
+// The SDK API is small. Keep ABI-specific native code in a separately signed
+// Android split so normal installations do not carry the recognition runtime.
+val voiceSdkApi = layout.buildDirectory.file("voice-sdk/sherpa-onnx-api.jar")
+val extractVoiceSdkApi = tasks.register("extractVoiceSdkApi") {
+    dependsOn(fetchVoiceSdk)
+    inputs.file(voiceSdkFile)
+    outputs.file(voiceSdkApi)
+    doLast {
+        ZipFile(voiceSdkFile.get().asFile).use { aar ->
+            aar.getInputStream(aar.getEntry("classes.jar")).use { source ->
+                voiceSdkApi.get().asFile.outputStream().use { source.copyTo(it) }
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation(files(voiceSdkApi).builtBy(extractVoiceSdkApi))
+    implementation("org.apache.commons:commons-compress:1.28.0")
 }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_voice_title">Offline voice input</string>
+    <string name="offline_voice_summary">Manage on-device models, hotwords and silence detection</string>
+    <string name="offline_voice_info">Recognition runs on this device. Audio is never saved or uploaded. Download a model (about 134 MB), or import the matching official .tar.bz2 archive. Tap the keyboard mic to start or stop, or hold to record and slide away to cancel.</string>
+    <string name="offline_voice_permission_button">Allow microphone</string>
+    <string name="offline_voice_permission_ready">Microphone permission is ready.</string>
+    <string name="offline_voice_permission">Microphone permission is required for recording.</string>
+    <string name="offline_voice_selected">%1$s (selected)</string>
+    <string name="offline_voice_fast">Fast · 160 ms</string>
+    <string name="offline_voice_balanced">Balanced · 480 ms</string>
+    <string name="offline_voice_accurate">Accurate · 960 ms</string>
+    <string name="offline_voice_select">Select</string>
+    <string name="offline_voice_delete">Delete</string>
+    <string name="offline_voice_delete_confirm">Delete this offline model?</string>
+    <string name="offline_voice_download">Download</string>
+    <string name="offline_voice_import">Import</string>
+    <string name="offline_voice_silence">Stop after silence: %1$d ms</string>
+    <string name="offline_voice_hotwords">Custom hotwords</string>
+    <string name="offline_voice_hotwords_hint">One phrase per line, up to 50. Chinese or English.</string>
+    <string name="offline_voice_working">Preparing model…</string>
+    <string name="offline_voice_progress">Preparing model: %1$d%%</string>
+    <string name="offline_voice_done">Model operation completed.</string>
+    <string name="offline_voice_model_error">Could not install or delete the model. Check the archive and free space, then retry.</string>
+    <string name="offline_voice_finish_input">Finish the current edit first. Voice input is disabled for private fields.</string>
+    <string name="offline_voice_loading">Loading offline model…</string>
+    <string name="offline_voice_recording">Recording on device</string>
+    <string name="offline_voice_error">Offline voice input could not start or finish.</string>
+    <string name="offline_voice_runtime_needed">Install the matching ChenIME voice runtime split with the base APK before using voice input.</string>
+</resources>

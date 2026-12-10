@@ -32,3 +32,6 @@
 
 # Official Ismantic/Handwritten JNI runtime
 -keep class com.shiyu.handwritten.runtime.** { *; }
+
+# The official Sherpa Android library uses JNI to construct Kotlin config/result types.
+-keep class com.k2fsa.sherpa.onnx.** { *; }

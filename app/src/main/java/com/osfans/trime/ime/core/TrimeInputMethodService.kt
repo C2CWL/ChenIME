@@ -55,6 +55,7 @@ import com.osfans.trime.ime.keyboard.EnglishLanguageSession
 import com.osfans.trime.ime.keyboard.InputFeedbackManager
 import com.osfans.trime.ime.keyboard.UndoRedoShortcut
 import com.osfans.trime.ime.keyboard.undoRedoShortcut
+import com.osfans.trime.ime.voice.VoiceInputSession
 import com.osfans.trime.receiver.RimeIntentReceiver
 import com.osfans.trime.util.InputLatency
 import com.osfans.trime.util.any
@@ -102,6 +103,27 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
     private var lastCommittedText: String = ""
     private var clipboardCodeJob: Job? = null
+
+    private var offlineVoice: VoiceInputSession? = null
+
+    internal fun prewarmOfflineVoice() = voiceSession().prewarm()
+
+    internal fun toggleOfflineVoice() = voiceSession().toggle()
+
+    internal fun beginOfflineVoiceHold() = voiceSession().beginHold()
+
+    internal fun stopOfflineVoice() {
+        offlineVoice?.stop()
+    }
+
+    internal fun cancelOfflineVoice() {
+        offlineVoice?.cancel()
+    }
+
+    internal fun canStartOfflineVoice(): Boolean = composingText.isEmpty() && !hasPendingComposing && !editHistory.mayHaveSelection &&
+        !rime.run { statusCached.isComposing }
+
+    private fun voiceSession(): VoiceInputSession = offlineVoice ?: VoiceInputSession(this).also { offlineVoice = it }
 
     private var composingText: String = ""
 
@@ -389,6 +411,8 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onDestroy() {
+        offlineVoice?.close()
+        offlineVoice = null
         InputFeedbackManager.destroy()
         inputView?.dispose()
         inputView = null
@@ -512,7 +536,9 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         )
         editHistory.onSelectionUpdate(oldSelStart, newSelStart, newSelEnd)
         cursorUpdateIndex += 1
-        handleCursorUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd, cursorUpdateIndex)
+        if (offlineVoice?.selectionUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd) != true) {
+            handleCursorUpdate(newSelStart, newSelEnd, candidatesStart, candidatesEnd, cursorUpdateIndex)
+        }
         inputView?.updateSelection(newSelStart, newSelEnd)
     }
 
@@ -605,6 +631,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         attribute: EditorInfo,
         restarting: Boolean,
     ) {
+        cancelOfflineVoice()
         cancelClipboardCodeCommit()
         cancelScheduledComposing()
         composingText = ""
@@ -643,6 +670,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onWindowHidden() {
+        cancelOfflineVoice()
         cancelClipboardCodeCommit()
         LagDiagnostics.onWindowHidden()
         inputView?.animate()?.cancel()
@@ -716,6 +744,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        cancelOfflineVoice()
         cancelClipboardCodeCommit()
         Timber.d("onFinishInputView: finishingInput=$finishingInput")
         decorLocationUpdated = false
@@ -735,6 +764,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onFinishInput() {
+        cancelOfflineVoice()
         cancelClipboardCodeCommit()
         super.onFinishInput()
     }
@@ -926,6 +956,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
+        cancelOfflineVoice()
         if (inputDeviceManager.evaluateOnKeyDown(event, this)) {
             decorLocationUpdated = false
             forceShowSelf()
@@ -943,6 +974,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onViewClicked(focusChanged: Boolean) {
         super.onViewClicked(focusChanged)
+        if (focusChanged) cancelOfflineVoice()
         inputDeviceManager.evaluateOnViewClicked(this)
     }
 

@@ -30,9 +30,10 @@ import splitties.views.dsl.core.lParams
 import splitties.views.dsl.core.matchParent
 import timber.log.Timber
 
-class AlwaysUi(
+internal class AlwaysUi(
     override val ctx: Context,
     private val scope: ThemeScope,
+    private val onVoiceHold: ((VoiceHoldEvent) -> Unit)? = null,
     private val onButtonClick: ((String) -> Unit)? = null,
 ) : Ui {
     private val theme: Theme get() = scope.theme
@@ -66,7 +67,7 @@ class AlwaysUi(
         }
     }
 
-    val buttonsUi = ButtonsBarUi(ctx, scope, onButtonClick)
+    val buttonsUi = ButtonsBarUi(ctx, scope, onVoiceHold, onButtonClick)
 
     val clipboardUi = ClipboardSuggestionUi(ctx, scope)
 

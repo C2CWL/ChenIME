@@ -276,6 +276,8 @@
     <string name="restore">还原</string>
     <string name="clipboard_listening">记录系统剪贴板</string>
     <string name="clipboard_listening_private_summary">加密保留符合条件的复制记录；关闭后仍可正常复制和粘贴。</string>
+    <string name="clipboard_save_sensitive">保留敏感剪贴板</string>
+    <string name="clipboard_save_sensitive_summary">来自任何应用的密码和验证码也可能存入加密历史，不在候选栏提示。关闭此项或来源应用清空剪贴板，不会删除已存记录。</string>
     <string name="private_input_storage_unavailable">无法读取或保存私有数据，已有内容未被清空。</string>
     <string name="clipboard_return_after_paste">粘贴后返回</string>
     <string name="clipboard_code_per_digit">验证码逐位上屏</string>

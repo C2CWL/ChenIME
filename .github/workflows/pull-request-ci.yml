@@ -15,5 +15,5 @@ on:
 env:
   CI_NAME: Pull Request CI
 jobs:
-  check:
+  pr-check:
     uses: ./.github/workflows/check-ci.yml

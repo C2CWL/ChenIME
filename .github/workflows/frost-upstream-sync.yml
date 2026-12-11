@@ -8,7 +8,7 @@ on:
 
 permissions:
   contents: write
-  actions: write
+  pull-requests: write
 
 concurrency:
   group: frost-upstream-auto-sync
@@ -57,22 +57,28 @@ jobs:
       - name: Sync preserving local adaptations
         run: python3 tools/sync_frost_upstream.py --upstream /tmp/upstream-chen
 
-      - name: Commit and push
-        id: push
+      - name: Open a PR for the synchronized resources
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if git diff --quiet && git diff --cached --quiet; then
+          git add -A
+          if git diff --cached --quiet; then
             echo "already in sync"
             exit 0
           fi
-          git add -A
+          pending=$(gh pr list --base develop --state open --json number,headRefName \
+            --jq '[.[] | select(.headRefName | startswith("automation/frost-sync/"))] | first | .number // empty')
+          if [[ -n "$pending" ]]; then
+            echo "::notice::White Frost sync PR #$pending is still open; leaving it unchanged."
+            exit 0
+          fi
+          branch="automation/frost-sync/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           git commit -m "chore(frost): auto sync upstream ${UPSTREAM_SHA}"
-          git push origin HEAD:develop
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-
-      # A push made with GITHUB_TOKEN does not trigger another push workflow.
-      - name: Request signed update publication
-        if: steps.push.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run frost-update-ci.yml --repo "$GITHUB_REPOSITORY" --ref develop
+          git push origin "HEAD:refs/heads/$branch"
+          if ! gh pr create --base develop --head "$branch" \
+              --title "chore(frost): sync White Frost upstream" \
+              --body "Sync White Frost from gaboolic/rime-frost@${UPSTREAM_SHA}. Review local adaptations and approve PR CI if prompted. The signed bundle workflow runs after a maintainer merges applicable changes."; then
+            echo "::error::Could not open a PR. Open one from $branch to develop or check repository Actions permissions."
+            exit 1
+          fi

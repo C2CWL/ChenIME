@@ -17,3 +17,5 @@ env:
 jobs:
   pr-check:
     uses: ./.github/workflows/check-ci.yml
+    with:
+      lightweight-version-check: true

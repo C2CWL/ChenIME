@@ -325,12 +325,13 @@ bundle updates from Settings.
 
 `.github/workflows/frost-upstream-sync.yml` runs weekly (Monday 02:00 UTC+8)
 and on demand. It fetches `gaboolic/rime-frost`, stores an upstream snapshot in
-`third_party/rime-frost/`, and commits synchronized files directly to `develop`.
+`third_party/rime-frost/`, and proposes synchronized files in a PR to `develop`.
 Files locally adapted by ChenIME are preserved: the snapshot is used as the
 baseline, so only files that still match upstream baseline are replaced.
-The bot dispatches `frost-update-ci.yml` explicitly after pushing, because pushes
-made with `GITHUB_TOKEN` do not trigger other push workflows. The publication
-workflow also runs on relevant changes pushed to `develop` by maintainers.
+The workflow leaves a pending sync PR alone. GitHub must allow Actions to create
+PRs; approve the PR's workflow run if prompted, then review and merge it normally.
+A maintainer merge of relevant files triggers `frost-update-ci.yml` to publish the
+signed update. No automation bypasses the required PR checks.
 
 ### Signed White Frost resource updates
 

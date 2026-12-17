@@ -1,6 +1,6 @@
 {
-  "version": "f7053e4c2bec-20261209135130",
-  "zipSha256": "d7a668592e54e7a05f913e741504071f59d5ee599a3733975a27569a98dc7c7a",
+  "version": "14e1418e50be-20261217035239",
+  "zipSha256": "f61490d3dbe9dcc068f2c9ec55b5c201611c4ae1f97782f4c84d45dac1e8e3f0",
   "fileCount": 53,
   "files": [
     {
@@ -25,7 +25,7 @@
     },
     {
       "path": "cn_dicts/ext.dict.yaml",
-      "sha256": "be99d72f2155e45ef57aeb7936a58d44f90e7d4000925e949934f9d7b334ab5e"
+      "sha256": "d201d8540512b301e7280aaab21ecb574cb365a6b4311e1bf834b20d398ae555"
     },
     {
       "path": "cn_dicts/others.dict.yaml",

@@ -12,11 +12,13 @@ import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.theme.ThemeManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
-import java.util.UUID
 
 object UserDataBackup {
     private val context get() = TrimeApplication.getInstance().directBootAwareContext
@@ -51,49 +53,73 @@ object UserDataBackup {
             }
             // Complete or roll back once mutation starts, even if the activity goes away.
             withContext(NonCancellable) {
-                rime.withUserDataClosed {
+                restoreLock.withLock {
                     val userDir = UserDataManager.userDataDir
-                    val incoming = userDir.resolveSibling(".chenime-incoming-${UUID.randomUUID()}")
-                    val previous = userDir.resolveSibling(".chenime-previous-${UUID.randomUUID()}")
-                    val oldPreferences = preferences.all
-                    var moved = false
-                    var committed = false
+                    val swap = RestoreSwap(userDir, context.noBackupFilesDir)
+                    check(!swap.pending) { "Previous restore requires recovery" }
                     try {
-                        check(staging.resolve("rime").copyRecursively(incoming))
-                        check(userDir.renameTo(previous)) { "Cannot preserve current user data" }
-                        moved = true
-                        check(incoming.renameTo(userDir)) { "Cannot install restored user data" }
-                        val restored = metadata.preferences.mapValues { it.value.decode() }.toMutableMap()
-                        // SAF grants are device specific. Prevent an old external folder from
-                        // overwriting the restored files during deploy or background sync.
-                        restored[AppPrefs.Profile.DATA_STORAGE_MODE] = DataStorageMode.APP_STORAGE.name
-                        restored[AppPrefs.Profile.PERIODIC_BACKGROUND_SYNC] = false
-                        restored.remove(AppPrefs.Profile.EXTERNAL_RIME_TREE_URI)
-                        restored.remove(AppPrefs.Profile.EXTERNAL_RIME_DISPLAY_NAME)
-                        oldPreferences[AppPrefs.Internal.PID]?.let { restored[AppPrefs.Internal.PID] = it }
-                        check(replacePreferences(restored)) { "Cannot save restored preferences" }
-                        committed = true
-                    } finally {
-                        incoming.deleteRecursively()
-                        if (committed) {
-                            previous.deleteRecursively()
-                        } else if (moved) {
-                            check(userDir.deleteRecursively() && previous.renameTo(userDir)) {
-                                "Cannot roll back user data; previous data retained at ${previous.name}"
-                            }
-                            check(replacePreferences(oldPreferences)) { "Cannot roll back preferences" }
+                        rime.withUserDataClosed {
+                            val snapshot = preferences.all.mapNotNull { (key, value) ->
+                                value?.let { key to BackupArchive.PreferenceValue.encode(it) }
+                            }.toMap()
+                            swap.install(staging.resolve("rime"), Json.encodeToString(snapshot))
+                            val restored = metadata.preferences.mapValues { it.value.decode() }.toMutableMap()
+                            // SAF grants are device specific. Prevent an old external folder from
+                            // overwriting the restored files during deploy or background sync.
+                            restored[AppPrefs.Profile.DATA_STORAGE_MODE] = DataStorageMode.APP_STORAGE.name
+                            restored[AppPrefs.Profile.PERIODIC_BACKGROUND_SYNC] = false
+                            restored.remove(AppPrefs.Profile.EXTERNAL_RIME_TREE_URI)
+                            restored.remove(AppPrefs.Profile.EXTERNAL_RIME_DISPLAY_NAME)
+                            snapshot[AppPrefs.Internal.PID]?.decode()?.let { restored[AppPrefs.Internal.PID] = it }
+                            check(replacePreferences(restored)) { "Cannot save restored preferences" }
                         }
+                        activate(rime)
+                        withContext(Dispatchers.IO) { swap.commit() }
+                    } catch (failure: Throwable) {
+                        if (swap.pending) {
+                            try {
+                                rime.withUserDataClosed { rollback(swap) }
+                                activate(rime)
+                            } catch (rollbackFailure: Throwable) {
+                                failure.addSuppressed(rollbackFailure)
+                            }
+                        }
+                        throw failure
                     }
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    AppPrefs.defaultInstance().syncToDeviceEncryptedStorage()
-                    ThemeManager.syncToDeviceEncryptedStorage()
-                }
-                rime.deploy()
-                ThemeManager.selectTheme(ThemeManager.prefs.selectedTheme.getValue())
             }
         } finally {
             withContext(NonCancellable + Dispatchers.IO) { staging.deleteRecursively() }
+        }
+    }
+
+    private val restoreLock = Mutex()
+
+    private suspend fun activate(rime: RimeApi) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            AppPrefs.defaultInstance().syncToDeviceEncryptedStorage()
+            ThemeManager.syncToDeviceEncryptedStorage()
+        }
+        rime.deploy()
+        ThemeManager.selectTheme(ThemeManager.prefs.selectedTheme.getValue())
+    }
+
+    fun recoverInterruptedRestore() {
+        val root = TrimeApplication.getInstance().externalFilesDir
+        val swap = RestoreSwap(root.resolve("rime"), context.noBackupFilesDir)
+        if (swap.pending) {
+            try {
+                rollback(swap)
+            } catch (failure: Exception) {
+                timber.log.Timber.e("Restore recovery deferred (%s)", failure.javaClass.simpleName)
+            }
+        }
+    }
+
+    private fun rollback(swap: RestoreSwap) {
+        swap.rollback { json ->
+            val snapshot = Json.decodeFromString<Map<String, BackupArchive.PreferenceValue>>(json)
+            check(replacePreferences(snapshot.mapValues { it.value.decode() })) { "Cannot roll back preferences" }
         }
     }
 

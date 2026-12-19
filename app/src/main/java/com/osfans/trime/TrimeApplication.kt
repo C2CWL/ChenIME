@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.c2cwl.chenime.BuildConfig
+import com.osfans.trime.core.data.UserDataBackup
 import com.osfans.trime.daemon.RimeDaemon
 import com.osfans.trime.data.db.ClipboardHelper
 import com.osfans.trime.data.db.CollectionHelper
@@ -174,6 +175,7 @@ class TrimeApplication : Application() {
 
             Timber.d("isDirectBootMode=$isDirectBootMode")
 
+            if (!isDirectBootMode) UserDataBackup.recoverInterruptedRestore()
             val appPrefs = AppPrefs.initDefault(sharedPreferences)
             // record last pid for crash logs
             appPrefs.internal.pid.apply {

@@ -33,7 +33,7 @@ object ClipboardHelper :
     private lateinit var clbDao: DatabaseDao
 
     fun interface OnClipboardUpdateListener {
-        fun onUpdate(bean: DatabaseBean)
+        fun onUpdate(bean: DatabaseBean?)
     }
 
     private val mutex = Mutex()
@@ -65,7 +65,7 @@ object ClipboardHelper :
             clipboardManager.addPrimaryClipChangedListener(this)
         } else {
             clipboardManager.removePrimaryClipChangedListener(this)
-            lastBean = null
+            updateLastBean(null)
         }
     }
 
@@ -73,28 +73,22 @@ object ClipboardHelper :
 
     @Keep
     private val limitListener = PreferenceDelegate.OnChangeListener<Int> { _, _ ->
-        launch { removeOutdated() }
+        launch {
+            mutex.withLock {
+                removeOutdated()
+                updateItemCount()
+            }
+        }
     }
 
-    private val compareRules: Set<Regex> by lazy {
-        val rules by clipPref.clipboardCompareRules
-        rules
-            .split('\n')
-            .map { Regex(it.trim()) }
-            .toSet()
-    }
+    private val compareRules = ClipboardRules()
+    private val outputRules = ClipboardRules()
 
-    private val outputRules: Set<Regex> by lazy {
-        val rules by clipPref.clipboardOutputRules
-        rules
-            .split('\n')
-            .map { Regex(it) }
-            .toSet()
-    }
-
+    @Volatile
     var lastBean: DatabaseBean? = null
+        private set
 
-    private fun updateLastBean(bean: DatabaseBean) {
+    private fun updateLastBean(bean: DatabaseBean?) {
         lastBean = bean
         onUpdateListeners.forEach { it.onUpdate(bean) }
     }
@@ -122,14 +116,22 @@ object ClipboardHelper :
         storage.decode(bean)
     }
 
-    suspend fun pin(id: Int) = clbDao.updatePinned(id, true)
+    suspend fun pin(id: Int) = setPinned(id, true)
 
-    suspend fun unpin(id: Int) = clbDao.updatePinned(id, false)
+    suspend fun unpin(id: Int) = setPinned(id, false)
+
+    private suspend fun setPinned(id: Int, pinned: Boolean) = mutex.withLock {
+        clbDao.updatePinned(id, pinned)
+        if (!pinned) {
+            removeOutdated()
+            updateItemCount()
+        }
+    }
 
     suspend fun updateText(
         id: Int,
         text: String,
-    ) {
+    ) = mutex.withLock {
         withContext(Dispatchers.IO) {
             val secured = storage.encode(DatabaseBean(text = text))
             clbDao.updateText(id, requireNotNull(secured.text), requireNotNull(secured.textDigest))
@@ -139,19 +141,19 @@ object ClipboardHelper :
         }
     }
 
-    suspend fun delete(id: Int) {
+    suspend fun delete(id: Int) = mutex.withLock {
         clbDao.delete(id)
-        if (lastBean?.id == id) lastBean = null
+        if (lastBean?.id == id) updateLastBean(null)
         updateItemCount()
     }
 
-    suspend fun deleteAll(skipUnpinned: Boolean = true) {
+    suspend fun deleteAll(skipUnpinned: Boolean = true) = mutex.withLock {
         if (skipUnpinned) {
             clbDao.deleteAllUnpinned()
         } else {
             clbDao.deleteAll()
         }
-        if (!skipUnpinned || lastBean?.pinned != true) lastBean = null
+        invalidateDeletedSuggestion()
         updateItemCount()
     }
 
@@ -190,8 +192,10 @@ object ClipboardHelper :
                 if (mode == ClipboardHistoryMode.Skip) return@withLock
                 val bean = DatabaseBean.fromClipData(clip) ?: return@withLock
                 if (bean.text.isNullOrBlank()) return@withLock
-                if (bean.text.matchesAny(outputRules) ||
-                    bean.text.removeRegexSet(compareRules).isEmpty()
+                val output = outputRules.parse(clipPref.clipboardOutputRules.getValue()) ?: return@withLock
+                val compare = compareRules.parse(clipPref.clipboardCompareRules.getValue()) ?: return@withLock
+                if (bean.text.matchesAny(output) ||
+                    bean.text.removeRegexSet(compare).isEmpty()
                 ) {
                     return@withLock
                 }
@@ -206,12 +210,13 @@ object ClipboardHelper :
                     val insertedBean =
                         clbDb.withTransaction {
                             val rowId = clbDao.insert(storage.encode(bean))
-                            removeOutdated()
-                            updateItemCount()
-                            clbDao.get(rowId)?.let(storage::decode) ?: bean
+                            clbDao.trimUnpinned(limitPref.getValue().coerceAtLeast(0))
+                            clbDao.get(rowId)?.let(storage::decode)
                         }
                     if (mode == ClipboardHistoryMode.WithSuggestion && enabledPref.getValue()) {
                         updateLastBean(insertedBean)
+                    } else {
+                        invalidateDeletedSuggestion()
                     }
                     updateItemCount()
                 } catch (exception: Exception) {
@@ -222,14 +227,11 @@ object ClipboardHelper :
     }
 
     private suspend fun removeOutdated() {
-        val limit = limitPref.getValue()
-        val unpinned = clbDao.getAllUnpinned()
-        if (unpinned.size > limit) {
-            val outdated =
-                unpinned
-                    .sortedBy { it.id }
-                    .getOrNull(unpinned.size - limit)
-            clbDao.deletedUnpinnedEarlierThan(outdated?.time ?: System.currentTimeMillis())
-        }
+        if (clbDao.trimUnpinned(limitPref.getValue().coerceAtLeast(0)) > 0) invalidateDeletedSuggestion()
+    }
+
+    private suspend fun invalidateDeletedSuggestion() {
+        val current = lastBean ?: return
+        if (clbDao.get(current.id) == null) updateLastBean(null)
     }
 }

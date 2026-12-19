@@ -57,10 +57,13 @@ interface DatabaseDao {
     @Query("DELETE FROM ${DatabaseBean.TABLE_NAME} WHERE NOT pinned")
     suspend fun deleteAllUnpinned()
 
-    @Query("DELETE FROM ${DatabaseBean.TABLE_NAME} WHERE time<:timestamp AND pinned=0")
-    suspend fun deletedUnpinnedEarlierThan(timestamp: Long)
+    @Query(
+        "DELETE FROM ${DatabaseBean.TABLE_NAME} WHERE id IN (" +
+            "SELECT id FROM ${DatabaseBean.TABLE_NAME} WHERE pinned=0 ORDER BY time DESC, id DESC LIMIT -1 OFFSET :keep)",
+    )
+    suspend fun trimUnpinned(keep: Int): Int
 
-    @Query("SELECT * FROM ${DatabaseBean.TABLE_NAME} ORDER BY pinned DESC, time DESC")
+    @Query("SELECT * FROM ${DatabaseBean.TABLE_NAME} ORDER BY pinned DESC, time DESC, id DESC")
     fun allBeans(): PagingSource<Int, DatabaseBean>
 
     @Query("SELECT * FROM ${DatabaseBean.TABLE_NAME} WHERE id=:id LIMIT 1")
@@ -71,9 +74,6 @@ interface DatabaseDao {
 
     @Query("SELECT EXISTS(SELECT 1 FROM ${DatabaseBean.TABLE_NAME} WHERE pinned=0)")
     suspend fun haveUnpinned(): Boolean
-
-    @Query("SELECT * FROM ${DatabaseBean.TABLE_NAME} WHERE pinned=0")
-    suspend fun getAllUnpinned(): List<DatabaseBean>
 
     @Query("SELECT * FROM ${DatabaseBean.TABLE_NAME} WHERE textDigest=:digest LIMIT 1")
     suspend fun find(digest: String): DatabaseBean?

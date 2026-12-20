@@ -1,6 +1,6 @@
 {
-  "version": "14e1418e50be-20261217035239",
-  "zipSha256": "f61490d3dbe9dcc068f2c9ec55b5c201611c4ae1f97782f4c84d45dac1e8e3f0",
+  "version": "701a969ce773-20261220235505",
+  "zipSha256": "926de0234089f6e5ae3f8889e34f5d6f1883c9a5203e27214e5ecc13f922a81e",
   "fileCount": 53,
   "files": [
     {
@@ -17,7 +17,7 @@
     },
     {
       "path": "cn_dicts/base.dict.yaml",
-      "sha256": "db5825b653107eb349627d39ae74833208e06d52eb0231ce10c3bb59b94e4f86"
+      "sha256": "819cdc83e84889a6eebc4a97e46a6062ae5ab7733d056e38adccdc6479a3079c"
     },
     {
       "path": "cn_dicts/corrections.dict.yaml",

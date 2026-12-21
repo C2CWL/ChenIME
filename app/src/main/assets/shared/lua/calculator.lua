@@ -241,12 +241,8 @@ function M.func(input, seg, env)
   local express = truncateFromStart(input, prefix)
   -- 算式长度 < 2 直接终止(没有计算意义)
   if (string.len(express) < 2) then return end
-  -- pcall()的原因需要控制一下 . 符号的位置
-  -- 现在不需要了
-  -- if (string.match(express, "[^0-9]%.")) then
-  --   yield(Candidate(input, seg.start, seg._end, express, "小数点不能在非数字字符后面"))
-  --   return
-  -- end
+  -- 兼容仍使用宽泛识别规则的方案，普通单词不作为算式执行。
+  if express ~= 'pi' and express:match('^%a+$') then return end
   local code = replaceToFactorial(express)
 
   local success, result = pcall(load("return " .. code, "calculate", "t", calcPlugin))
@@ -262,13 +258,6 @@ function M.func(input, seg, env)
     end
     yield(Candidate(input, seg.start, seg._end, out, ""))
     yield(Candidate(input, seg.start, seg._end, express .. "=" .. out, ""))
-  else
-    yield(Candidate(input, seg.start, seg._end, express, "解析失败"))
-    yield(Candidate(input, seg.start, seg._end, code, "入参"))
-    -- TODO: 错误信息记录到日志中
-    -- print("express: " .. express)
-    -- print("code: " .. code)
-    -- print("result: " .. result)
   end
 end
 

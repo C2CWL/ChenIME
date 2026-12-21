@@ -101,15 +101,15 @@ grammar:
 
 # Lua 配置: 日期、时间、星期、ISO 8601、时间戳的触发关键字
 date_translator:
-  date: rq       # 日期： 2022-11-29
-  time: sj       # 时间： 18:13
-  week: xq       # 星期： 星期二
-  datetime: dt   # ISO 8601： 2022-11-29T18:13:11+08:00
+  date: /rq       # 日期： 2022-11-29
+  time: /sj       # 时间： 18:13
+  week: /xq       # 星期： 星期二
+  datetime: /dt   # ISO 8601： 2022-11-29T18:13:11+08:00
   timestamp: /ts  # 时间戳： 1669716794
 
 
 # Lua 配置：农历的触发关键字
-lunar: nl  # 农历： 二〇二三年冬月二十 癸卯年（兔）冬月二十
+lunar: /nl  # 农历： 二〇二三年冬月二十 癸卯年（兔）冬月二十
 
 
 # Lua 配置：长词优先
@@ -335,10 +335,11 @@ recognizer:
   import_preset: default  # 从 default.yaml 继承通用的
   patterns:  # 再增加方案专有的：
     punct: "^/([0-9]|10|[A-Za-z]+)$"    # 响应 symbols_v.yaml 的 symbols，用 'v' 替换 '/'
-    unicode: "^U[a-f0-9]+"              # 脚本将自动获取第 2 个字符 U 作为触发前缀，响应 lua_translator@*unicode，输出 Unicode 字符
-    number: "^R[0-9]+[.]?[0-9]*"        # 脚本将自动获取第 2 个字符 R 作为触发前缀，响应 lua_translator@*number_translator，数字金额大写
-    gregorian_to_lunar: "^N[0-9]{1,8}"  # 脚本将自动获取第 2 个字符 N 作为触发前缀，响应 lua_translator@*lunar，公历转农历，输入 N20240115 得到「二〇二三年腊月初五」
-    calculator: "^[Vv].*$"              #计算器功能引导
+    unicode: "^U[a-f0-9]+$"              # 脚本将自动获取第 2 个字符 U 作为触发前缀，响应 lua_translator@*unicode，输出 Unicode 字符
+    number: "^R[0-9]+([.][0-9]*)?$"        # 脚本将自动获取第 2 个字符 R 作为触发前缀，响应 lua_translator@*number_translator，数字金额大写
+    gregorian_to_lunar: "^N[0-9]{1,8}$"  # 脚本将自动获取第 2 个字符 N 作为触发前缀，响应 lua_translator@*lunar，公历转农历，输入 N20240115 得到「二〇二三年腊月初五」
+    # 普通 v 开头的单词、缩写不进入计算器；保留 pi、数字和带运算符的表达式。
+    calculator: "^[Vv](pi|[0-9]+([eE][0-9]+)?|[a-zA-Z0-9]*[+*/^%()!-].*|[0-9]*[.][0-9].*)$"
 
 # 从 default 继承快捷键
 key_binder:

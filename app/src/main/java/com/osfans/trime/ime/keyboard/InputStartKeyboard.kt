@@ -38,6 +38,9 @@ internal class EnglishLanguageSession {
 internal class KeyboardAsciiState {
     private var savedMode: Boolean? = null
 
+    // A number pad forces ASCII; only the saved letter mode tells us where to return.
+    fun allowsSlashShortcut(schemaId: String): Boolean = savedMode == false && schemaId == EnglishMode.CHINESE_SCHEMA
+
     /** An explicit language change starts a new non-ASCII letter mode. */
     fun reset() {
         savedMode = false

@@ -438,6 +438,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                 keyEventCode: Int,
                 metaState: Int,
             ) {
+                if (keyEventCode == KeyEvent.KEYCODE_SLASH && metaState == 0 && keyboardWindow.startNumberPadSlash()) return
                 // An uppercase letter key (e.g. from `{x: A}`) is passed to
                 // rime as the uppercase keysym with Shift, matching what a
                 // physical keyboard reports via the unicode char, so that

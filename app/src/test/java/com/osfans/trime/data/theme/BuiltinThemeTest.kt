@@ -119,6 +119,7 @@ class BuiltinThemeTest :
                 val punctuation = if (id == "iflytek.trime") {
                     mapOf(
                         "s" to "exclam",
+                        "f" to "slash",
                         "l" to "question",
                         "b" to "colon",
                         "n" to "semicolon",

@@ -144,18 +144,14 @@ local function number_translatorFunc(num)
 end
 
 local function number_translator(input, seg, env)
-    -- 获取 recognizer/patterns/number 的第 2 个字符作为触发前缀
+    if not seg:has_tag('number') then return end
     env.number_keyword = env.number_keyword or
-        env.engine.schema.config:get_string('recognizer/patterns/number'):sub(2, 2)
-    local str, num, numberPart
-    if env.number_keyword ~= '' and input:sub(1, 1) == env.number_keyword then
-        str = string.gsub(input, "^(%a+)", "")
-        numberPart = number_translatorFunc(str)
-        if str and #str > 0 and #numberPart > 0 then
-            for i = 1, #numberPart do
-                yield(Candidate(input, seg.start, seg._end, numberPart[i][1], numberPart[i][2]))
-            end
-        end
+        (env.engine.schema.config:get_string('recognizer/patterns/number') or ''):sub(2, 2)
+    if input:sub(1, 1) ~= env.number_keyword then return end
+    local str = input:sub(2)
+    if not str:match('^%d+%.?%d*$') then return end
+    for _, part in ipairs(number_translatorFunc(str)) do
+        yield(Candidate(input, seg.start, seg._end, part[1], part[2]))
     end
 end
 

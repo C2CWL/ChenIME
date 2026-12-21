@@ -26,19 +26,20 @@ for _, use_config in ipairs({true, false}) do
     local config = {
         get_string = function(_, key)
             if use_config and key == "date_translator/timestamp" then return trigger end
+            if use_config then return schema:match("\n  " .. key:match("/([^/]+)$") .. ":%s+(%S+)") end
         end,
     }
     local env = {name_space = "*date_translator", engine = {schema = {config = config}}}
     translator.init(env)
-    for _, input in ipairs({"ts", "/", "/t", "/tsx"}) do
+    for _, input in ipairs({"rq", "sj", "xq", "dt", "ts", "/", "/t", "/tsx"}) do
         out = {}
         translator.func(input, {start = 0, _end = #input}, env)
-        assert(#out == 0, "unexpected timestamp for " .. input)
+        assert(#out == 0, "unexpected shortcut for " .. input)
     end
     out = {}
     translator.func("/ts", {start = 0, _end = 3}, env)
     assert(#out == 1 and out[1].value == "1796763210" and out[1].stop == 3)
-    for _, input in ipairs({"rq", "sj", "xq", "dt"}) do
+    for _, input in ipairs({"/rq", "/sj", "/xq", "/dt"}) do
         out = {}
         translator.func(input, {start = 0, _end = #input}, env)
         assert(#out > 0, "lost shortcut " .. input)

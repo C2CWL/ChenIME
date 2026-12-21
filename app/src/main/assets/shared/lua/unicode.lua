@@ -15,7 +15,7 @@ local function unicode(input, seg, env)
         env.unicode_keyword = pattern:sub(2,2)
     end
 
-    local ucodestr = input:match(env.unicode_keyword .. "(%x+)")
+    local ucodestr = input:match("^" .. env.unicode_keyword .. "(%x+)$")
     if ucodestr and #ucodestr > 1 then
         local code = tonumber(ucodestr, 16)
         if code > 0x10FFFF then

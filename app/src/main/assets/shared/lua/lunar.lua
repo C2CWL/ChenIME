@@ -506,11 +506,11 @@ local function Date2LunarDate(Gregorian)
 end
 
 -- 农历
--- 从 lunar: nl 获取农历触发关键字（双拼默认为 lunar）
+-- 从 lunar: /nl 获取农历触发关键字（双拼默认为 lunar）
 -- 从 recognizer/patterns/gregorian_to_lunar 获取第 2 个字符作为公历转农历的触发前缀，默认为 N
 local function translator(input, seg, env)
     env.lunar_key_word = env.lunar_key_word or
-        (env.engine.schema.config:get_string(env.name_space:gsub('^*', '')) or 'nl')
+        (env.engine.schema.config:get_string(env.name_space:gsub('^*', '')) or '/nl')
     env.gregorian_to_lunar = env.gregorian_to_lunar or
         (env.engine.schema.config:get_string('recognizer/patterns/gregorian_to_lunar') or ''):sub(2, 2)
 
@@ -518,7 +518,7 @@ local function translator(input, seg, env)
     if input == env.lunar_key_word then
         gregorian = os.date("%Y%m%d")
     elseif env.gregorian_to_lunar ~= '' and seg:has_tag('gregorian_to_lunar')
-        and input:sub(1, 1) == env.gregorian_to_lunar and #input == 9 then
+        and input:sub(1, 1) == env.gregorian_to_lunar and #input == 9 and input:sub(2):match('^%d+$') then
         -- 日期没输满时不生成候选，保留正常的英文和数字输入。
         gregorian = input:sub(2)
     else

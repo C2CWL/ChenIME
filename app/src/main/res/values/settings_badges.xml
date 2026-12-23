@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="settings_badge_blue">#346FE2</color>
+    <color name="settings_badge_green">#299348</color>
+    <color name="settings_badge_orange">#CC7017</color>
+    <color name="settings_badge_teal">#00877E</color>
+    <color name="settings_badge_violet">#7952D9</color>
+    <color name="settings_badge_pink">#D4417F</color>
+    <color name="settings_badge_slate">#586780</color>
+</resources>

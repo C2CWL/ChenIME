@@ -1,27 +1,28 @@
-/*
- * SPDX-FileCopyrightText: 2026 ChenIME contributors
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
-
+// SPDX-License-Identifier: GPL-3.0-or-later
 package com.osfans.trime.ime.candidates.compact
 
-import android.graphics.Paint
+internal data class CompactBarItem(
+    val index: Int,
+    val width: Float,
+    val ellipsized: Boolean,
+)
 
 /**
  * Width of one compact-bar candidate's text and comment, not including cell padding.
  *
- * A right-side comment (correction hint, completion code) still counts:
- * omitting it makes the cell too narrow and clips both the text and the
- * comment. [commentGap] is the space between text and a right-side
+ * A user-dict "*" or sentence "∞" still counts: those marks are drawn beside
+ * the text, and omitting them makes the cell too narrow, clipping both the
+ * glyph and the mark. [commentGap] is the space between text and a right-side
  * comment, matching [com.osfans.trime.ime.candidates.CANDIDATE_COMMENT_GAP_DP].
  */
-fun compactCandidateContentWidth(
-    text: Float,
+internal fun compactCandidateContentWidth(
+    textWidth: Float,
     comment: String,
     measuredCommentWidth: Float,
     commentOnRight: Boolean,
     commentGap: Float = 0f,
 ): Float {
+    val text = textWidth.coerceAtLeast(0f)
     if (comment.isEmpty()) return text
     val commentWidth = measuredCommentWidth.coerceAtLeast(0f)
     return if (commentOnRight) {
@@ -38,17 +39,25 @@ fun compactCandidateContentWidth(
  * for the expanded panel. Long items are never skipped, and they must not
  * hide the candidates after them by wrapping off the row.
  */
-fun packedCompactCount(
-    widths: List<Float>,
-    available: Float,
-): Int {
+internal fun layoutCompactCandidateBar(
+    desiredWidths: List<Float>,
+    barWidth: Float,
+    separatorWidth: Float = 0f,
+): List<CompactBarItem> {
+    if (barWidth <= 0f || desiredWidths.isEmpty()) return emptyList()
+    val items = ArrayList<CompactBarItem>()
     var used = 0f
-    var count = 0
-    for (width in widths) {
-        val next = used + width
-        if (count > 0 && next > available) break
-        used = next
-        count++
+    for ((index, desired) in desiredWidths.withIndex()) {
+        val content = desired.coerceAtLeast(0f)
+        val separator = if (items.isEmpty()) 0f else separatorWidth.coerceAtLeast(0f)
+        val remaining = barWidth - used - separator
+        if (remaining <= 0f) break
+        val ellipsized = content > remaining
+        val width = if (ellipsized) remaining else content
+        if (width <= 0f) break
+        items += CompactBarItem(index = index, width = width, ellipsized = ellipsized)
+        used += separator + width
+        if (ellipsized) break
     }
-    return count
+    return items
 }

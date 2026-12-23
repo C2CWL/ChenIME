@@ -117,16 +117,25 @@ out = run(env, {
 assert_eq(out[1].comment, '', 'empty brackets cleared')
 assert_eq(out[2].comment, '', 'empty brackets cleared for all')
 
--- User-phrase / sentence marks (formerly is_in_user_dict), and they win over hints.
+-- User phrases and sentences are no longer marked. A matching correction
+-- still replaces the comment; an unmarked sentence stays empty.
 env = make_env({ input = 'hundun' })
 out = run(env, {
     make_cand('馄饨', '［hun dun］', 'user_phrase', 'hun dun'),
     make_cand('馄饨馄饨', '', 'sentence', 'hun dun'),
     make_cand('馄饨', '', 'phrase', 'hun dun'),
 })
-assert_eq(out[1].comment, '*', 'user_phrase star')
-assert_eq(out[2].comment, '∞', 'sentence mark')
+assert_eq(out[1].comment, '馄(hun)饨(tun)', 'user_phrase is not starred')
+assert_eq(out[2].comment, '', 'sentence is not marked')
 assert_eq(out[3].comment, '馄(hun)饨(tun)', 'regular still hinted')
+
+env = make_env({ input = 'haha' })
+out = run(env, {
+    make_cand('哈哈', '', 'user_phrase', 'haha'),
+    make_cand('哈哈哈哈', '［］', 'sentence', 'haha'),
+})
+assert_eq(out[1].comment, '', 'plain user_phrase has no star')
+assert_eq(out[2].comment, '', 'sentence brackets are cleared, not marked')
 
 -- Streaming: only pull the first page, the rest of the dict is not iterated.
 local many = {}

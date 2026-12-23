@@ -1,5 +1,5 @@
 --[[
-	错音错字提示，并标记用户词（*）与用户句子（∞）。
+	错音错字提示。用户词与用户句子不再附加标记。
 	示例：「给予」的正确读音是 ji yu，当用户输入 gei yu 时，在候选项的 comment 显示正确读音
 	示例：「按耐」的正确写法是「按捺」，当用户输入「按耐」时，在候选项的 comment 显示正确写法
 
@@ -108,22 +108,17 @@ end
 
 function M.func(input, env)
     for cand in input:iter() do
-        -- Same observable marks as the old is_in_user_dict filter, applied first
-        -- so a user-phrase comment "*" is not overwritten by a correction hint.
-        if cand.type == "user_phrase" then
-            cand:get_genuine().comment = "*"
-        elseif cand.type == "sentence" then
-            cand:get_genuine().comment = "∞"
-        else
-            local correction_comment, hinted_pinyin = find_correction(cand, env)
-            if correction_comment then
-                cand:get_genuine().comment = string.gsub(M.style, "{comment}", correction_comment)
-            elseif hinted_pinyin then
-                if env.keep_comment then
-                    cand:get_genuine().comment = string.gsub(M.style, "{comment}", hinted_pinyin)
-                else
-                    cand:get_genuine().comment = ""
-                end
+        -- User phrases and sentences used to be marked "*" / "∞". Those marks
+        -- are no longer written. Correction hints and leftover ［］ clearing
+        -- still apply to every candidate type.
+        local correction_comment, hinted_pinyin = find_correction(cand, env)
+        if correction_comment then
+            cand:get_genuine().comment = string.gsub(M.style, "{comment}", correction_comment)
+        elseif hinted_pinyin then
+            if env.keep_comment then
+                cand:get_genuine().comment = string.gsub(M.style, "{comment}", hinted_pinyin)
+            else
+                cand:get_genuine().comment = ""
             end
         end
         yield(cand)

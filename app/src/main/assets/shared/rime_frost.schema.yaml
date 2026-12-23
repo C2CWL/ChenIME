@@ -79,7 +79,7 @@ engine:
     - lua_translator@*calculator    # 计算器
   filters:
     - lua_filter@*chen_timing@chen_xlt               # 诊断：翻译器耗时（不含输入内容）
-    - lua_filter@*corrector                          # 错音错字提示，并标记用户词 * / 句子 ∞
+    - lua_filter@*corrector                          # 错音错字提示（不标记用户词和句子）
     - lua_filter@*autocap_filter                     # 英文自动大写
     - lua_filter@*v_filter                           # v 模式 symbols 优先
     - lua_filter@*chen_conservative_correction      # 纠错不抢原候选首位

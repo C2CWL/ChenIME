@@ -45,8 +45,8 @@ end
 local function run(env, cands, stop_after)
     M.init(env)
     M.corrections = {
-        ['hun dun'] = { { text = '馄饨', comment = '馄(hun)饨(tun)' } },
-        ['hundun'] = { { text = '馄饨', comment = '馄(hun)饨(tun)' } },
+        ['hun dun'] = { { text = '饯饨', comment = '饯(hun)饨(tun)' } },
+        ['hundun'] = { { text = '饯饨', comment = '饯(hun)饨(tun)' } },
         ['gei yu'] = { { text = '给予', comment = 'jǐ yǔ' } },
         ['geiyu'] = { { text = '给予', comment = 'jǐ yǔ' } },
     }
@@ -72,11 +72,11 @@ end
 -- Old path: ［pinyin］ comment still works, and unmatched comments are cleared.
 local env = make_env()
 local out = run(env, {
-    make_cand('馄饨', '［hun dun］'),
+    make_cand('饯饨', '［hun dun］'),
     make_cand('混沌', '［hun dun］'),
     make_cand('你好', '［ni hao］'),
 })
-assert_eq(out[1].comment, '馄(hun)饨(tun)', 'hinted wonton')
+assert_eq(out[1].comment, '饯(hun)饨(tun)', 'hinted wonton')
 assert_eq(out[2].comment, '', 'other word sharing the pinyin is cleared')
 assert_eq(out[3].comment, '', 'unrelated pinyin is cleared')
 
@@ -88,16 +88,16 @@ assert_eq(out[1].comment, 'ni hao', 'keep_comments')
 -- New path: no spelling_hints comment, look up by preedit (with spaces).
 env = make_env()
 out = run(env, {
-    make_cand('馄饨', '', 'phrase', 'hun dun'),
+    make_cand('饯饨', '', 'phrase', 'hun dun'),
     make_cand('混沌', '', 'phrase', 'hun dun'),
 })
-assert_eq(out[1].comment, '馄(hun)饨(tun)', 'preedit spaced')
+assert_eq(out[1].comment, '饯(hun)饨(tun)', 'preedit spaced')
 assert_eq(out[2].comment, '', 'preedit other text stays empty')
 
 -- New path: compact preedit and compact input both match a spaced table key.
 env = make_env({ input = 'hundun' })
-out = run(env, { make_cand('馄饨', '', 'phrase', 'hundun') })
-assert_eq(out[1].comment, '馄(hun)饨(tun)', 'compact preedit')
+out = run(env, { make_cand('饯饨', '', 'phrase', 'hundun') })
+assert_eq(out[1].comment, '饯(hun)饨(tun)', 'compact preedit')
 
 env = make_env({ input = 'geiyu' })
 out = run(env, { make_cand('给予', '', 'phrase', '') })
@@ -117,16 +117,25 @@ out = run(env, {
 assert_eq(out[1].comment, '', 'empty brackets cleared')
 assert_eq(out[2].comment, '', 'empty brackets cleared for all')
 
--- User-phrase / sentence marks (formerly is_in_user_dict), and they win over hints.
+-- User phrases and sentences are no longer marked. A matching correction
+-- still replaces the comment; an unmarked sentence stays empty.
 env = make_env({ input = 'hundun' })
 out = run(env, {
-    make_cand('馄饨', '［hun dun］', 'user_phrase', 'hun dun'),
-    make_cand('馄饨馄饨', '', 'sentence', 'hun dun'),
-    make_cand('馄饨', '', 'phrase', 'hun dun'),
+    make_cand('饯饨', '［hun dun］', 'user_phrase', 'hun dun'),
+    make_cand('饯饨饯饨', '', 'sentence', 'hun dun'),
+    make_cand('饯饨', '', 'phrase', 'hun dun'),
 })
-assert_eq(out[1].comment, '*', 'user_phrase star')
-assert_eq(out[2].comment, '∞', 'sentence mark')
-assert_eq(out[3].comment, '馄(hun)饨(tun)', 'regular still hinted')
+assert_eq(out[1].comment, '饯(hun)饨(tun)', 'user_phrase is not starred')
+assert_eq(out[2].comment, '', 'sentence is not marked')
+assert_eq(out[3].comment, '饯(hun)饨(tun)', 'regular still hinted')
+
+env = make_env({ input = 'haha' })
+out = run(env, {
+    make_cand('哈哈', '', 'user_phrase', 'haha'),
+    make_cand('哈哈哈哈', '［］', 'sentence', 'haha'),
+})
+assert_eq(out[1].comment, '', 'plain user_phrase has no star')
+assert_eq(out[2].comment, '', 'sentence brackets are cleared, not marked')
 
 -- Streaming: only pull the first page, the rest of the dict is not iterated.
 local many = {}

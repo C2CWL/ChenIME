@@ -109,17 +109,16 @@ end
 function M.func(input, env)
     for cand in input:iter() do
         -- User phrases and sentences used to be marked "*" / "∞". Those marks
-        -- are no longer shown; correction hints still apply to every other type.
-        if cand.type ~= "user_phrase" and cand.type ~= "sentence" then
-            local correction_comment, hinted_pinyin = find_correction(cand, env)
-            if correction_comment then
-                cand:get_genuine().comment = string.gsub(M.style, "{comment}", correction_comment)
-            elseif hinted_pinyin then
-                if env.keep_comment then
-                    cand:get_genuine().comment = string.gsub(M.style, "{comment}", hinted_pinyin)
-                else
-                    cand:get_genuine().comment = ""
-                end
+        -- are no longer written. Correction hints and leftover ［］ clearing
+        -- still apply to every candidate type.
+        local correction_comment, hinted_pinyin = find_correction(cand, env)
+        if correction_comment then
+            cand:get_genuine().comment = string.gsub(M.style, "{comment}", correction_comment)
+        elseif hinted_pinyin then
+            if env.keep_comment then
+                cand:get_genuine().comment = string.gsub(M.style, "{comment}", hinted_pinyin)
+            else
+                cand:get_genuine().comment = ""
             end
         end
         yield(cand)

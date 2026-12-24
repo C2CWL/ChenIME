@@ -266,31 +266,7 @@ class KeyboardWindow(di: DI) :
         return final
     }
 
-    internal fun startNumberPadSlash(): Boolean {
-        if (currentKeyboardId != "number") return false
-        val status = rime.peek { statusCached }
-        if (status.isComposing || !keyboardAsciiState.allowsSlashShortcut(status.schemaId)) return false
-        val type = service.currentInputEditorInfo?.inputType ?: return false
-        if (type and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_TEXT) return false
-        when (type and InputType.TYPE_MASK_VARIATION) {
-            InputType.TYPE_TEXT_VARIATION_NORMAL, InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE,
-            InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE, InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT,
-            -> Unit
-
-            else -> return false
-        }
-        // Keep dates, fractions and paths literal. Never query password editors.
-        val before = service.currentInputConnection?.getTextBeforeCursor(1, 0) ?: return false
-        val last = before.lastOrNull()
-        if (last != null && (last.isDigit() || last in 'a'..'z' || last in 'A'..'Z' || last == '/')) return false
-        switchKeyboard("default") {
-            // attachKeyboard queued mode restoration first on the same serialized queue.
-            service.postRimeJob { processKey('/'.code) }
-        }
-        return true
-    }
-
-    fun switchKeyboard(to: String, afterAttach: (() -> Unit)? = null) {
+    fun switchKeyboard(to: String) {
         val target = evalKeyboard(to)
         ContextCompat.getMainExecutor(service).execute {
             if (cachedKeyboards.containsKey(target)) {
@@ -298,7 +274,6 @@ class KeyboardWindow(di: DI) :
             }
             detachCurrentView()
             attachKeyboard(target)
-            afterAttach?.invoke()
         }
         Timber.d("Switched to keyboard: $target")
     }

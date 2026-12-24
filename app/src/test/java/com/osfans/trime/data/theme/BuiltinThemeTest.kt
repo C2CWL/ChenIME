@@ -207,7 +207,7 @@ class BuiltinThemeTest :
                     numberKeys[10].click shouldBe KeyActionToken.Plain("Ifly_back")
                     numberKeys[10].rowSpan shouldBe 2
                     val slash = numberKeys[9]
-                    slash.click shouldBe KeyActionToken.Plain("slash")
+                    slash.click shouldBe KeyActionToken.Plain("Literal_slash")
                     val space = numberKeys[15]
                     space.click shouldBe KeyActionToken.Plain("Ifly_space")
                     space.longClick shouldBe KeyActionToken.Plain("Mode_switch")
@@ -218,7 +218,7 @@ class BuiltinThemeTest :
                     val operatorPopups = mapOf(
                         "plus" to listOf("±", "×", "="),
                         "minus" to listOf("_", "−", "—"),
-                        "slash" to listOf("÷", "\\", "|"),
+                        "Literal_slash" to listOf("÷", "\\", "|"),
                     )
                     operatorPopups.forEach { (operator, symbols) ->
                         val key = numberKeys.single { it.click == KeyActionToken.Plain(operator) }
@@ -242,7 +242,7 @@ class BuiltinThemeTest :
                     movedSymbols.keyBackColor shouldBe "bgn"
                     movedSymbols.keyTextColor shouldBe "tgn"
                     numberKeys.single { it.click == KeyActionToken.Plain(".") }
-                        .longClick shouldBe KeyActionToken.Plain("/")
+                        .longClick shouldBe KeyActionToken.Plain("Literal_slash")
                 }
                 for (layout in letterLayouts) {
                     val shift = layouts.getValue(layout).keys.first { it.click == KeyActionToken.Plain("Shift_L") }
@@ -406,6 +406,7 @@ class BuiltinThemeTest :
                         "Literal_plus" to "+",
                         "Literal_minus" to "-",
                         "Literal_multiply" to "×",
+                        "Literal_slash" to "/",
                         "Literal_divide" to "÷",
                         "Literal_equal" to "=",
                     )) {

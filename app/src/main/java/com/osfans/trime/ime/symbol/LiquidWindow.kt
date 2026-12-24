@@ -18,7 +18,6 @@ import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.data.theme.model.LiquidKeyboard
 import com.osfans.trime.ime.core.TrimeInputMethodService
 import com.osfans.trime.ime.keyboard.CommonKeyboardActionListener
-import com.osfans.trime.ime.keyboard.EnglishMode
 import com.osfans.trime.ime.keyboard.KeyboardWindow
 import com.osfans.trime.ime.window.BoardWindow
 import com.osfans.trime.ime.window.BoardWindowManager
@@ -67,14 +66,6 @@ class LiquidWindow(di: DI) :
     var currentDataType: LiquidKeyboard.DataType = LiquidKeyboard.DataType.SINGLE
         private set
 
-    private var currentKeyboardId = ""
-
-    private fun canStartSlashShortcut(): Boolean {
-        if (currentKeyboardId == "web" || currentKeyboardId == "email" || isLocked) return false
-        val status = rime.peek { statusCached }
-        return status.schemaId == EnglishMode.CHINESE_SCHEMA && !status.isAsciiMode && !status.isComposing
-    }
-
     private val adapter by lazy {
         LiquidAdapter(scope) {
             when (currentDataType) {
@@ -87,12 +78,7 @@ class LiquidWindow(di: DI) :
                 }
 
                 else -> {
-                    if (this.text == "/" && canStartSlashShortcut()) {
-                        // Start /nl, /ts, etc. through Rime, like long-press F.
-                        service.postRimeJob { processKey('/'.code) }
-                    } else {
-                        service.commitText(this.text)
-                    }
+                    service.commitText(this.text)
                     if (currentDataType != LiquidKeyboard.DataType.HISTORY) {
                         symbolHistory.insert(this.text)
                         symbolHistory.save()
@@ -158,7 +144,7 @@ class LiquidWindow(di: DI) :
         historyJob?.cancel()
         val tag = scope.theme.liquidKeyboard.getTagList().getOrNull(i) ?: return
         currentDataType = tag.type
-        currentKeyboardId = scope.theme.liquidKeyboard.getKeyboardId(i)
+        val currentKeyboardId = scope.theme.liquidKeyboard.getKeyboardId(i)
         adapter.useEmailLayout = currentKeyboardId == "email"
         liquidLayout.tabsUi.activateTab(i)
         when (tag.type) {

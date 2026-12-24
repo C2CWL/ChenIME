@@ -8,12 +8,10 @@ import io.kotest.matchers.shouldBe
 
 class InputStartKeyboardTest :
     StringSpec({
-        "number pad slash restores only Chinese letter mode" {
+        "number pad restores the previous letter mode" {
             for (ascii in listOf(true, false)) {
                 val state = KeyboardAsciiState()
                 state.select(true, ascii) shouldBe true
-                state.allowsSlashShortcut(EnglishMode.CHINESE_SCHEMA) shouldBe !ascii
-                state.allowsSlashShortcut(EnglishMode.SCHEMA) shouldBe false
                 state.select(false, true) shouldBe ascii
             }
         }

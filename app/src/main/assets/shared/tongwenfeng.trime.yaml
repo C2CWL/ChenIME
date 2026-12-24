@@ -1278,7 +1278,7 @@ preset_keyboards:
 
       - {click: Keyboard_default, long_click: ':', key_back_color: bgn, key_text_color: 'tgn', width: 18}
       - {click: Keyboard_bqrw, label_symbol: "简洁", long_click: "{hide_key_symbol}{hide_key_hint}", swipe_down: Color_switch, swipe_up: Color_switch, width: 11.5, key_text_size: "18", key_back_color: bgn, key_text_color: tgn}
-      - {click: ., long_click: '/', popup: [period, Literal_chinese_period, Literal_ellipsis], key_back_color: bgn, key_text_color: tgn, width: 19.5}
+      - {click: ., long_click: Literal_slash, popup: [period, Literal_chinese_period, Literal_ellipsis], key_back_color: bgn, key_text_color: tgn, width: 19.5}
       - {click: 0, long_click: cut, width: 19.5}
       - {click: '=', long_click: '≠', popup: [Literal_equal, Literal_multiply, Literal_divide, Literal_plus], key_back_color: bgn, key_text_color: tgn, width: 19.5}
       - {click: Return, long_click: Menu, key_back_color: benter, key_text_color: tenter, width: 12}
@@ -4056,6 +4056,7 @@ preset_keys:
   Literal_plus: {label: "+", commit: "+"}
   Literal_minus: {label: "-", commit: "-"}
   Literal_multiply: {label: "×", commit: "×"}
+  Literal_slash: {label: "/", commit: "/"}
   Literal_divide: {label: "÷", commit: "÷"}
   Literal_equal: {label: "=", commit: "="}
   # Route only unambiguous hint punctuation through Rime.
